@@ -1,0 +1,14 @@
+/*
+ * 試験場の3Dを描く場所。白い施設の壁のような、明るい灰色にする（今の見た目の青いグラデーションとは変える）
+ * 上をわずかに明るく、下をわずかに暗くして、床に奥行きを出す
+ */
+.stage {
+	position: relative;
+	height: min(72dvh, 800px);
+	min-height: 360px;
+	overflow: hidden;
+	border-radius: var(--mantine-radius-lg);
+	background: linear-gradient(180deg, #e9eef3 0%, #d3dbe3 65%, #c2ccd6 100%);
+	/* 指で回す操作を、ページのスクロールに取られないようにする */
+	touch-action: none;
+}

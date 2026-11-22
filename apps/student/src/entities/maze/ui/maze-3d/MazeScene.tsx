@@ -73,7 +73,7 @@ function MazeModel({ maze }: Props) {
 type CameraRigProps = { size: number; layerCount: number };
 
 // カメラを最初の位置に置き、迷路の中心を軸に指で回せるようにする
-function CameraRig({ size, layerCount }: CameraRigProps) {
+export function CameraRig({ size, layerCount }: CameraRigProps) {
 	const camera = useThree((state) => state.camera);
 	const invalidate = useThree((state) => state.invalidate);
 	const width = useThree((state) => state.size.width);

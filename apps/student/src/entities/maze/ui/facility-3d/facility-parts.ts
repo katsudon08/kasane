@@ -21,7 +21,6 @@ import {
 	MeshBasicMaterial,
 	MeshStandardMaterial,
 	Path,
-	PlaneGeometry,
 	RepeatWrapping,
 	RingGeometry,
 	SRGBColorSpace,
@@ -184,8 +183,8 @@ export const BATTERY_SPACER_GEOMETRY = new CylinderGeometry(
 	BATTERY_SEGMENTS,
 );
 export const BATTERY_SPACER_OFFSETS = [-0.5, 0.5].map((step) => step * (CELL_HEIGHT + BATTERY_GAP));
-// カメラは斜め上から見下ろすので、電池を少し後ろに倒して窓を向ける
-export const BATTERY_TILT = -0.35;
+// マスの上に浮かせる印（電池・エレベーターのボタン）は、カメラが斜め上から見下ろすので、少し後ろに倒して表を向ける
+export const MARKER_TILT = -0.35;
 
 // テレポート: エレベーター。鉄の床板、四隅の柱、上の枠、その上に上下の印の看板。枠の上は壁の上にそろえる
 const RAIL_HEIGHT = WALL_HEIGHT;
@@ -213,7 +212,67 @@ export const LIFT_RAIL_POSITIONS: [number, number, number][] = [
 	[-LIFT_RAIL_OFFSET, 0, LIFT_RAIL_OFFSET],
 	[LIFT_RAIL_OFFSET, 0, LIFT_RAIL_OFFSET],
 ];
-export const LIFT_SIGN_GEOMETRY = new PlaneGeometry(0.46, 0.46);
+
+/*
+ * エレベーターのボタン。2Dの印（暗い角丸の四角に▲・▼）を、そのまま立体に起こす
+ * - 暗い角丸のボタンの本体を、一回り大きい鉄の縁にはめる
+ * - 三角は本体の表から少し浮き出させ、光らせる
+ * - 三角は底の側が重く見えるので、重心と範囲の中央の差の半分だけ、とがった側へずらす（2Dの印と同じ）
+ */
+function roundedSquare(size: number, radius: number): Shape {
+	const h = size / 2;
+	return new Shape()
+		.moveTo(-h + radius, -h)
+		.lineTo(h - radius, -h)
+		.quadraticCurveTo(h, -h, h, -h + radius)
+		.lineTo(h, h - radius)
+		.quadraticCurveTo(h, h, h - radius, h)
+		.lineTo(-h + radius, h)
+		.quadraticCurveTo(-h, h, -h, h - radius)
+		.lineTo(-h, -h + radius)
+		.quadraticCurveTo(-h, -h, -h + radius, -h);
+}
+
+const BUTTON_DEPTH = 0.08;
+const BUTTON_BEVEL = 0.015;
+export const LIFT_BUTTON_GEOMETRY = new ExtrudeGeometry(roundedSquare(0.42, 0.09), {
+	depth: BUTTON_DEPTH,
+	bevelEnabled: true,
+	bevelSize: BUTTON_BEVEL,
+	bevelThickness: BUTTON_BEVEL,
+	bevelSegments: 3,
+	curveSegments: 8,
+}).translate(0, 0, -BUTTON_DEPTH / 2);
+export const LIFT_BEZEL_GEOMETRY = new ExtrudeGeometry(roundedSquare(0.54, 0.13), {
+	depth: 0.05,
+	bevelEnabled: true,
+	bevelSize: 0.012,
+	bevelThickness: 0.012,
+	bevelSegments: 3,
+	curveSegments: 8,
+}).translate(0, 0, -BUTTON_DEPTH / 2 - 0.05);
+
+const ARROW_WIDTH = 0.24;
+const ARROW_HEIGHT = 0.2;
+const ARROW_SHIFT = (ARROW_HEIGHT * (2 / 3 - 1 / 2)) / 2;
+function arrowGeometry(up: boolean): ExtrudeGeometry {
+	const sign = up ? 1 : -1;
+	const center = sign * ARROW_SHIFT;
+	const shape = new Shape()
+		.moveTo(0, center + (sign * ARROW_HEIGHT) / 2)
+		.lineTo(ARROW_WIDTH / 2, center - (sign * ARROW_HEIGHT) / 2)
+		.lineTo(-ARROW_WIDTH / 2, center - (sign * ARROW_HEIGHT) / 2)
+		.closePath();
+	return new ExtrudeGeometry(shape, {
+		depth: 0.035,
+		bevelEnabled: true,
+		bevelSize: 0.008,
+		bevelThickness: 0.008,
+		bevelSegments: 2,
+	}).translate(0, 0, BUTTON_DEPTH / 2 + BUTTON_BEVEL - 0.01);
+}
+export const LIFT_ARROW_UP_GEOMETRY = arrowGeometry(true);
+export const LIFT_ARROW_DOWN_GEOMETRY = arrowGeometry(false);
 
 // 鍵: カードキー。床に光る輪を描き、その上に傾けて浮かせる
 export const KEY_CARD_GEOMETRY = new BoxGeometry(0.5, 0.32, 0.03);
@@ -221,9 +280,6 @@ export const KEY_SPOT_GEOMETRY = flat(new RingGeometry(0.2, 0.24, 40), 0.004);
 export const KEY_CARD_HEIGHT = 0.5;
 // カメラ（手前の斜め上）に表を向けつつ、少しひねって厚みを見せる
 export const KEY_CARD_ROTATION: [number, number, number] = [-0.75, 0.35, 0.12];
-
-// 「1F」「2F」の看板（横:縦 = 2:1。文字を描いた絵と同じ比）
-export const LABEL_SIGN_GEOMETRY = new PlaneGeometry(1.2, 0.6);
 
 // 模様
 
@@ -453,33 +509,6 @@ function treadTexture(): CanvasTexture {
 	return toTexture(canvas);
 }
 
-// エレベーターの看板。エレベーターのボタンと同じ三角の印で、上へと下へを形でも分ける
-function liftSignTexture(up: boolean): CanvasTexture {
-	const size = 128;
-	const [canvas, context] = canvas2d(size);
-	context.fillStyle = "#141a21";
-	context.beginPath();
-	context.roundRect(4, 4, size - 8, size - 8, 18);
-	context.fill();
-	context.strokeStyle = "#3b4652";
-	context.lineWidth = 4;
-	context.stroke();
-	context.fillStyle = up ? LIFT_UP : LIFT_DOWN;
-	context.beginPath();
-	if (up) {
-		context.moveTo(64, 30);
-		context.lineTo(100, 92);
-		context.lineTo(28, 92);
-	} else {
-		context.moveTo(64, 98);
-		context.lineTo(100, 36);
-		context.lineTo(28, 36);
-	}
-	context.closePath();
-	context.fill();
-	return toTexture(canvas);
-}
-
 // カードキーの表と裏。白いカードに、青の帯と金色のICチップ
 function keyCardTexture(): CanvasTexture {
 	const width = 256;
@@ -530,8 +559,10 @@ export type FacilityMaterials = {
 	batteryCell: MeshStandardMaterial;
 	liftPlate: Material[];
 	liftRail: MeshStandardMaterial;
-	liftSignUp: MeshStandardMaterial;
-	liftSignDown: MeshStandardMaterial;
+	liftButton: MeshStandardMaterial;
+	liftBezel: MeshStandardMaterial;
+	liftArrowUp: MeshStandardMaterial;
+	liftArrowDown: MeshStandardMaterial;
 	keyCard: Material[];
 	keySpot: MeshStandardMaterial;
 };
@@ -542,29 +573,11 @@ const WALL_SIDE_TEXTURE = wallSideTexture();
 const WALL_TOP_TEXTURE = wallTopTexture();
 const HAZARD_TEXTURE = hazardTexture();
 const TREAD_TEXTURE = treadTexture();
-const LIFT_UP_TEXTURE = liftSignTexture(true);
-const LIFT_DOWN_TEXTURE = liftSignTexture(false);
 const KEY_CARD_TEXTURE = keyCardTexture();
 
 // 箱の面の並びは +x, -x, +y（上）, -y（下）, +z, -z
 function boxFaces(side: Material, top: Material, bottom: Material = side): Material[] {
 	return [side, side, top, bottom, side, side];
-}
-
-// 模様をそのまま光らせる材質（画面や看板）。明るい部分ほど光って見える
-function screenMaterial(
-	texture: CanvasTexture,
-	common: { transparent: boolean; opacity: number },
-): MeshStandardMaterial {
-	return new MeshStandardMaterial({
-		...common,
-		map: texture,
-		emissive: "#ffffff",
-		emissiveMap: texture,
-		emissiveIntensity: 0.85,
-		toneMapped: false,
-		side: DoubleSide,
-	});
 }
 
 function createMaterials(opacity: number): FacilityMaterials {
@@ -643,8 +656,32 @@ function createMaterials(opacity: number): FacilityMaterials {
 			metalness: 0.6,
 			roughness: 0.4,
 		}),
-		liftSignUp: screenMaterial(LIFT_UP_TEXTURE, common),
-		liftSignDown: screenMaterial(LIFT_DOWN_TEXTURE, common),
+		liftButton: new MeshStandardMaterial({
+			...common,
+			color: "#141a21",
+			metalness: 0.3,
+			roughness: 0.4,
+		}),
+		liftBezel: new MeshStandardMaterial({
+			...common,
+			color: "#9aa3ad",
+			metalness: 0.5,
+			roughness: 0.35,
+		}),
+		liftArrowUp: new MeshStandardMaterial({
+			...common,
+			color: LIFT_UP,
+			emissive: LIFT_UP,
+			emissiveIntensity: 0.9,
+			toneMapped: false,
+		}),
+		liftArrowDown: new MeshStandardMaterial({
+			...common,
+			color: LIFT_DOWN,
+			emissive: LIFT_DOWN,
+			emissiveIntensity: 0.9,
+			toneMapped: false,
+		}),
 		keyCard: [cardEdge, cardEdge, cardEdge, cardEdge, card, card],
 		keySpot: new MeshStandardMaterial({
 			...common,

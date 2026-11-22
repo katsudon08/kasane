@@ -4,9 +4,8 @@
  * 穴は、落とし穴と今のブラックホールを切り替えて比べられるようにする
  */
 import type { Direction, Position } from "@kasane/core";
-import { Billboard } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { Suspense, memo, useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import { Vector3 } from "three";
 import type { Group } from "three";
@@ -24,7 +23,6 @@ import {
 	BATTERY_SPACER_GEOMETRY,
 	BATTERY_SPACER_OFFSETS,
 	BATTERY_TERMINAL_GEOMETRY,
-	BATTERY_TILT,
 	BATTERY_TOP_CAP_GEOMETRY,
 	DECK_GEOMETRY,
 	GOAL_PAD_GEOMETRY,
@@ -39,8 +37,12 @@ import {
 	LIFT_RAIL_OFFSET,
 	LIFT_RAIL_GEOMETRY,
 	LIFT_RAIL_POSITIONS,
-	LIFT_SIGN_GEOMETRY,
+	LIFT_ARROW_DOWN_GEOMETRY,
+	LIFT_ARROW_UP_GEOMETRY,
+	LIFT_BEZEL_GEOMETRY,
+	LIFT_BUTTON_GEOMETRY,
 	MARKER_HEIGHT,
+	MARKER_TILT,
 	PIT_HAZARD_GEOMETRY,
 	PIT_INNER_GEOMETRY,
 	PIT_RIM_GEOMETRY,
@@ -155,7 +157,7 @@ export const FacilityLayer = memo(function FacilityLayer({
 					<mesh geometry={GOAL_RING_GEOMETRY} material={materials.goalRing} />
 					{/* 窓を縦の軸だけでカメラのほうへ回し、どこから見ても電池の印に見えるようにする */}
 					<FaceCameraYaw height={MARKER_HEIGHT}>
-						<group rotation-x={BATTERY_TILT}>
+						<group rotation-x={MARKER_TILT}>
 							<mesh geometry={BATTERY_SHELL_GEOMETRY} material={materials.batteryFrame} />
 							<mesh geometry={BATTERY_TOP_CAP_GEOMETRY} material={materials.batteryFrame} />
 							<mesh geometry={BATTERY_BOTTOM_CAP_GEOMETRY} material={materials.batteryFrame} />
@@ -206,10 +208,7 @@ export const FacilityLayer = memo(function FacilityLayer({
 				</group>
 			))}
 
-			{/* 看板の材質はフォントを読み込んでから作るので、待つ間は看板だけ出さない */}
-			<Suspense fallback={null}>
-				<FacilityLabel size={size} layer={layer} />
-			</Suspense>
+			<FacilityLabel size={size} layer={layer} />
 		</group>
 	);
 });
@@ -221,7 +220,7 @@ type LiftProps = {
 	materials: FacilityMaterials;
 };
 
-// 階を移るエレベーター。鉄の床板と四隅の柱と上の枠、その上に上下の印の看板（常にカメラのほうを向く）
+// 階を移るエレベーター。鉄の床板と四隅の柱と上の枠、その上に上下の印のボタン
 function Lift({ size, position, up, materials }: LiftProps) {
 	return (
 		<group position={cellCenter(size, position)}>
@@ -254,12 +253,17 @@ function Lift({ size, position, up, materials }: LiftProps) {
 				material={materials.liftRail}
 				position-x={-LIFT_RAIL_OFFSET}
 			/>
-			<Billboard position-y={MARKER_HEIGHT}>
-				<mesh
-					geometry={LIFT_SIGN_GEOMETRY}
-					material={up ? materials.liftSignUp : materials.liftSignDown}
-				/>
-			</Billboard>
+			{/* ボタンは縦の軸だけでカメラのほうへ回し、少し後ろに倒して表を見せる（電池と同じ） */}
+			<FaceCameraYaw height={MARKER_HEIGHT}>
+				<group rotation-x={MARKER_TILT}>
+					<mesh geometry={LIFT_BEZEL_GEOMETRY} material={materials.liftBezel} />
+					<mesh geometry={LIFT_BUTTON_GEOMETRY} material={materials.liftButton} />
+					<mesh
+						geometry={up ? LIFT_ARROW_UP_GEOMETRY : LIFT_ARROW_DOWN_GEOMETRY}
+						material={up ? materials.liftArrowUp : materials.liftArrowDown}
+					/>
+				</group>
+			</FaceCameraYaw>
 		</group>
 	);
 }

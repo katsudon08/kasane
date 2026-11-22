@@ -183,16 +183,25 @@
 	inset: 0;
 }
 
-/* 右上のミニマップ */
+/* 右上のミニマップ。地図のマス目が主役なので、板の丸みは控えめにする */
 .minimap {
 	position: absolute;
 	top: 12px;
 	right: 12px;
 	width: min(30%, 168px);
 	padding: 6px;
-	border-radius: 12px;
+	border-radius: 6px;
 	background: #fff;
 	pointer-events: none;
+}
+
+/*
+ * 地図の絵は四角いまま置く
+ * 絵（SVG）そのものに丸みと余白を付けると、ブラウザーは中身を「丸み − 余白」の丸みで切り取り、四隅のマスが欠ける
+ */
+.minimapMap {
+	display: block;
+	width: 100%;
 }
 
 /* 右: 操作盤 */

@@ -72,6 +72,12 @@
 	pointer-events: none;
 }
 
+/* 地図の絵は四角いまま置く（絵そのものに丸みと余白を付けると、四隅のマスが欠ける） */
+.minimapMap {
+	display: block;
+	width: 100%;
+}
+
 .cameraNotice {
 	position: absolute;
 	right: var(--mantine-spacing-sm);

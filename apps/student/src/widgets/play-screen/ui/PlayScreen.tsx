@@ -143,7 +143,15 @@ export function PlayScreen({ target, maze, maxCards, header }: Props) {
 						preparing={run?.phase === "sending"}
 						onTurnEnd={onTurnEnd}
 					/>
-					<MazeMap maze={board} layer={robot.layer} robot={mapRobot} className={classes.minimap} />
+					{/* 丸みと余白は外側の板に付ける（地図の絵に付けると、四隅のマスが丸く切り取られる） */}
+					<div className={classes.minimap}>
+						<MazeMap
+							maze={board}
+							layer={robot.layer}
+							robot={mapRobot}
+							className={classes.minimapMap}
+						/>
+					</div>
 				</section>
 
 				<section className={classes.side} aria-label="カードの並び">

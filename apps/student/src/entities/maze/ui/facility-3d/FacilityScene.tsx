@@ -22,9 +22,14 @@ import classes from "./FacilityScene.module.css";
 
 type Props = { maze: Maze; holeStyle: HoleStyle };
 
-export function FacilityScene({ maze, holeStyle }: Props) {
+type SceneProps = Props & {
+	// 描く場所の見た目。渡さなければ、明るい灰色の背景の枠（プレイ画面ではカメラ映像に重ねるので、背景なしの場所を渡す）
+	className?: string;
+};
+
+export function FacilityScene({ maze, holeStyle, className }: SceneProps) {
 	return (
-		<div className={classes.stage}>
+		<div className={className ?? classes.stage}>
 			<Canvas
 				frameloop="demand"
 				// 白いコンクリートが灰色にくすまないよう、明るさを抑える変換（トーンマッピング）をかけない

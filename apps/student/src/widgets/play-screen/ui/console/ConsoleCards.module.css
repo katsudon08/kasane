@@ -1,0 +1,237 @@
+/*
+ * 操作盤のカードの並び（試作）
+ * - カードは平らな白い板。左から番号・命令のアイコンの札・名前
+ * - 情報の強弱: 名前（24px・太字・黒）がいちばん強く、番号と道具（ゴミ箱・開閉）は弱く（20px・細字・灰色、面なし）
+ * - 番号・アイコンの札・名前は一つの行の中に並べ、番号と名前のベースラインをそろえる
+ *   札は、名前の字の上下の中央に札の中央が来るように下げる（vertical-align）
+ * - 差し込み位置は、空いた差し込み口（青い点線の枠）で示す
+ * - 状態は色だけでなく、枠の形とアイコンも添える
+ */
+.list {
+	--indent: 34px;
+
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 12px 28px;
+}
+
+.row {
+	display: flex;
+	align-items: stretch;
+}
+
+/* 字下げのレール。くりかえしの中の命令をまとめる */
+.rail {
+	flex: 0 0 var(--indent);
+	background: linear-gradient(#2b3036, #2b3036) 10px 0 / 4px 100% no-repeat;
+}
+
+.card {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	min-height: 72px;
+	padding: 4px 4px 4px 8px;
+	border: 2px solid #d6dce2;
+	border-radius: 14px;
+	background: #fff;
+}
+
+/* カードの本体。押すとその直後が差し込み位置になる */
+.body {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-width: 0;
+	min-height: 64px;
+	padding: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.body:disabled {
+	cursor: default;
+}
+
+/* 番号・札・名前を並べる一つの行。名前は折り返さない（「くりかえす」が2行に割れると読みにくい） */
+.line {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+/*
+ * 番号（20px）は名前（24px）と同じ行のベースラインに乗るので、そのままだと字の中央が名前より下になる
+ * 字の形の中央（ベースラインから0.38em上）の差だけ持ち上げる
+ */
+.number {
+	display: inline-block;
+	min-width: 28px;
+	margin-right: 8px;
+	color: #8a949e;
+	font-size: 20px;
+	font-weight: 400;
+	text-align: center;
+	vertical-align: calc(0.38 * (24px - 20px));
+}
+
+/*
+ * 命令のアイコンの札。命令は青、くりかえしは黒
+ * 札は名前の字（24px）の1.7倍ほど（40px）にし、名前より目立たせない
+ * 札（高さ40px）の中央を、名前の字の中央（ベースラインから約0.38em上）にそろえる
+ * inline-blockの中にblockのアイコンだけを置くと、札のベースラインは札の下端になる（vertical-alignの基準が決まる）
+ * アイコン（24px）は、まわりの余白で札の中央に置く
+ */
+.badge {
+	display: inline-block;
+	padding: 8px;
+	margin-right: 12px;
+	border-radius: 10px;
+	background: #1c6dd0;
+	color: #fff;
+	vertical-align: calc(0.38em - 20px);
+}
+
+.card[data-type="repeat"] .badge {
+	background: #2b3036;
+}
+
+/* 「くりかえし終わり」は命令ではないので、低く控えめにする */
+.card[data-type="end"] {
+	min-height: 64px;
+	border-style: dashed;
+	background: #f6f8fa;
+}
+
+.card[data-type="end"] .line {
+	color: #5b6670;
+	font-size: 20px;
+	font-weight: 400;
+}
+
+/* 「くりかえし終わり」の札は32px（アイコン20px） */
+.card[data-type="end"] .badge {
+	padding: 6px;
+	border-radius: 8px;
+	background: #8a949e;
+	vertical-align: calc(0.38em - 16px);
+}
+
+/* 回数（押すと回数を変える）。白い面に枠、数字だけを太く大きく */
+.times {
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	min-width: 76px;
+	min-height: 64px;
+	padding: 0 10px;
+	border: 2px solid #c3cbd3;
+	border-radius: 12px;
+	background: #fff;
+	color: #1d2329;
+	font: inherit;
+	font-size: 20px;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+/* 数字と「回」は、ベースラインをそろえて一つのまとまりにし、まとまりを箱の中央に置く */
+.timesInner {
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+}
+
+/* 数字は字の高さだけを箱にする（ふつうの文字の箱は上下の余白が均等でなく、数字が上にずれる） */
+.timesCount {
+	display: block;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+.times:disabled {
+	cursor: default;
+}
+
+/* 道具（開閉・ゴミ箱）。面を付けず、灰色のアイコンだけにする */
+.tool {
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	padding: 0;
+	border: none;
+	border-radius: 12px;
+	background: transparent;
+	color: #8a949e;
+	cursor: pointer;
+}
+
+.tool:active:not(:disabled) {
+	background: #eef1f4;
+}
+
+.tool:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* 動かしている間の今のカード: 緑の太い縁と、▶の印 */
+.card[data-highlight="current"] {
+	border-color: #137537;
+	background: #dff5e7;
+	box-shadow: 0 0 0 2px #137537;
+}
+
+/* 止まったカード（ぶつかった・落ちた）: 赤の太い縁と、×の印 */
+.card[data-highlight="failed"] {
+	border-color: #8f1d18;
+	background: #fde7e6;
+	box-shadow: 0 0 0 2px #8f1d18;
+}
+
+/* 行の中のアイコン（画面全体のsvgはblockにしているので、ここだけ行の中に並べる） */
+.line .mark {
+	display: inline-block;
+	margin-left: 10px;
+	vertical-align: calc(0.38em - 12px);
+}
+
+.card[data-highlight="current"] .mark {
+	color: #137537;
+}
+
+.card[data-highlight="failed"] .mark {
+	color: #8f1d18;
+}
+
+/* 差し込み位置: 空いた差し込み口。青い点線の枠と「ここに入る」 */
+.slot {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 10px;
+	min-height: 60px;
+	padding: 0 16px;
+	border: 3px dashed #1c6dd0;
+	border-radius: 14px;
+	background: #e2eefc;
+	color: #124a8f;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.3;
+}

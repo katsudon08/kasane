@@ -1,0 +1,82 @@
+/*
+ * 「ロボットの試験場」の操作盤としてのプレイ画面の試作（UI設計の先行作業。仕様書の見た目とは別）
+ * チュートリアル5の迷路と、仮のカードの並びで描く。サーバーとカメラは要らない
+ * 「状態」で、つくる・動かす・止めた・ゴール・失敗を切り替える。つくるの間は、カードを押すと差し込み位置が動く
+ */
+import type { Program } from "@kasane/core";
+import { TUTORIALS } from "@kasane/core";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+
+import type { ConsolePhase } from "./console/PlayConsole";
+import { PlayConsole } from "./console/PlayConsole";
+
+// 1 前、2 くりかえす［3 前、4 右］、5 うめる、6 前、7 左
+const PROGRAM: Program = [
+	{ type: "forward" },
+	{ type: "repeat", times: 2, body: [{ type: "forward" }, { type: "right" }] },
+	{ type: "fill" },
+	{ type: "forward" },
+	{ type: "left" },
+];
+
+const PHASES = ["build", "running", "paused", "goal", "failure"] as const;
+
+type Args = { phase: ConsolePhase; tutorialNo: number };
+
+function Console({ phase, tutorialNo }: Args) {
+	const tutorial = TUTORIALS[tutorialNo - 1] ?? TUTORIALS[0];
+	if (tutorial === undefined) return null;
+	// 動かしている間は4まい目（くりかえしの中の「右に曲がる」）、失敗は6まい目でぶつかったことにする
+	const current =
+		phase === "running" || phase === "paused"
+			? { path: [1, 1], failed: false }
+			: phase === "failure"
+				? { path: [3], failed: true }
+				: null;
+
+	return (
+		<PlayConsole
+			// 状態を変えたら、差し込み位置と開閉を最初に戻す
+			key={phase}
+			tutorial={tutorial}
+			program={PROGRAM}
+			// くりかえしのすぐ後ろ（「くりかえし終わり」の下）に差し込み口を出す
+			initialCursor={[2]}
+			phase={phase}
+			current={current}
+			outcome="bump"
+			cardNumber={6}
+		/>
+	);
+}
+
+const meta = {
+	title: "lab/プレイ画面（操作盤）",
+	component: Console,
+	args: { phase: "build", tutorialNo: 5 },
+	argTypes: {
+		phase: {
+			name: "状態",
+			options: PHASES,
+			control: {
+				type: "inline-radio",
+				labels: {
+					build: "つくる",
+					running: "動かしている",
+					paused: "止めた",
+					goal: "ゴール",
+					failure: "失敗",
+				},
+			},
+		},
+		tutorialNo: { name: "問題", control: { type: "range", min: 1, max: TUTORIALS.length } },
+	},
+	parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof Console>;
+
+export default meta;
+
+export const Build: StoryObj<typeof meta> = {};
+export const Running: StoryObj<typeof meta> = { args: { phase: "running" } };
+export const Goal: StoryObj<typeof meta> = { args: { phase: "goal" } };
+export const Failure: StoryObj<typeof meta> = { args: { phase: "failure" } };

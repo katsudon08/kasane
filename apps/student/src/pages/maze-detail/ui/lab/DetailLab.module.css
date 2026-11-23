@@ -1,0 +1,156 @@
+/*
+ * 「ロボットの試験場」のしょうさい画面（UI設計の先行作業の試作）
+ * 色・ボタン・上部の決まりは、ホーム・プレイ画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びだけを置く
+ * 上部・3D・ボタンの行の3段。高さは画面いっぱいにし、3Dが残りをすべて使う
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	height: 100dvh;
+	min-height: 640px;
+	padding: 14px 18px 18px;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/*
+ * 試験場の3Dを描く場所。白い施設の壁のような明るい灰色にし、上をわずかに明るく、下をわずかに暗くして奥行きを出す
+ * 角はプレイ画面のモニターと同じ大きさ
+ */
+.stage {
+	--p: 8px;
+
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	border-radius: 18px;
+	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
+}
+
+.scene {
+	position: absolute;
+	inset: 0;
+	/* 指で回す操作を、ページのスクロールに取られないようにする */
+	touch-action: none;
+}
+
+/* ボタンの行。もんだいは主ボタンだけを真ん中に、じぶんのめいろは副ボタンを左に並べ、主ボタンを右の端に置く */
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.actions[data-kind="tutorial"] {
+	justify-content: center;
+}
+
+.actions[data-kind="tutorial"] .play {
+	flex: 0 0 440px;
+}
+
+.actions[data-kind="maze"] .play {
+	flex: 1 1 0;
+	min-width: 280px;
+}
+
+/* 消すは、ほかの副ボタンから離す。印だけを赤くして注意を示す（色だけに頼らず、ごみ箱の形も添える） */
+.delete {
+	margin-right: 24px;
+}
+
+.deleteIcon {
+	color: var(--red-edge);
+}
+
+/* QRコード・消す確認の幕。後ろを暗くして、真ん中に板を出す */
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	background: rgb(13 20 28 / 0.55);
+}
+
+.sheet {
+	--p: 8px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 20px;
+	/* 文言（24px・25字ほど）が1行に収まる幅 */
+	max-width: min(720px, calc(100vw - 48px));
+	padding: 28px 36px 32px;
+	border-width: 3px;
+	border-style: solid;
+	border-radius: 20px;
+}
+
+.sheet[data-tone="danger"] {
+	--frame-edge: var(--red-edge);
+}
+
+.sheetMessage {
+	margin: 0;
+	color: var(--ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.6;
+	text-align: center;
+}
+
+/* もどせない操作の印。赤の面に白いごみ箱 */
+.sheetIcon {
+	--p: 6px;
+
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	border-radius: 16px;
+	background: var(--red-edge);
+	color: #fff;
+}
+
+/* 2つのボタンは同じ幅で横に並べる */
+.sheetButtons {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+}
+
+/*
+ * QRは、画面の短い辺の7割を上限に、文言・名前・ボタン・余白（合わせて360pxほど）を引いた大きさにする
+ * マス目がにじまないよう、拡大しても縁をぼかさない
+ */
+.qr {
+	display: block;
+	width: min(70dvh, 70vw, calc(100dvh - 360px));
+	height: auto;
+	shape-rendering: crispEdges;
+}
+
+.qrName {
+	margin: 0;
+	color: var(--ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-align: center;
+}
+
+.sheetButton {
+	align-self: stretch;
+}

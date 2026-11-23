@@ -11,7 +11,15 @@ import { useState } from "react";
 
 import { FacilityScene, MazeMap, startLayer } from "../../../../entities/maze";
 import type { CurrentCard, Cursor } from "../../../../features/edit-program";
-import { LabButton, LabIcon, LabLook, LabNumber, labStyles } from "../../../../shared/ui/lab";
+import {
+	LabBackButton,
+	LabButton,
+	LabIcon,
+	LabLook,
+	LabNumber,
+	LabTitle,
+	labStyles,
+} from "../../../../shared/ui/lab";
 import { RubyText } from "../../../../shared/ui/ruby-text";
 import { OutcomeText } from "../Messages";
 import { ConsoleCards } from "./ConsoleCards";
@@ -64,23 +72,10 @@ export function PlayConsole({
 		<LabLook signature={signature}>
 			<div className={`${labStyles.root} ${classes.screen}`} data-signature={signature}>
 				<header className={classes.header}>
-					<button
-						type="button"
-						className={`${classes.back} ${labStyles.pixel}`}
-						aria-label="もどる"
-					>
-						<LabIcon
-							name="chevronLeft"
-							size={36}
-							fallback={<ChevronLeft aria-hidden size={40} strokeWidth={3} />}
-						/>
-					</button>
-					<h1 className={`${classes.sign} ${labStyles.display}`}>
-						<span className={`${classes.signNumber} ${labStyles.pixel}`}>
-							<LabNumber value={tutorial.no} size={28} trim={false} />
-						</span>
+					<LabBackButton label="もどる" />
+					<LabTitle no={tutorial.no}>
 						<RubyText value={tutorial.name} />
-					</h1>
+					</LabTitle>
 					{tutorial.maxCards !== null && (
 						<div className={`${classes.limit} ${labStyles.framed}`}>
 							<span className={classes.limitInner}>

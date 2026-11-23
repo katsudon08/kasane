@@ -1,5 +1,6 @@
 export { Digits } from "./Digits";
 export { LabButton } from "./LabButton";
+export { LabBackButton, LabTitle } from "./LabHeader";
 export { LabIcon, PixelIcon } from "./LabIcon";
 export { LabLook, useSignature } from "./LabLook";
 export { LabNumber } from "./LabNumber";

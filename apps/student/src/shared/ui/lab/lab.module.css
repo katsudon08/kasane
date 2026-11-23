@@ -1,6 +1,6 @@
 /*
  * 「ロボットの試験場」の児童画面で共通に使う、色・数字・ボタン（UI設計の先行作業の試作）
- * プレイ画面とホームの2つの画面で同じものが要るので、ここに切り出す
+ * プレイ画面・ホーム・しょうさい画面で同じものが要るので、ここに切り出す
  * - 色は安全色の役割にそろえる。緑は進む（動かす・次へ）、黄は一時停止（注意）、青は指示（差し込み位置・直す）、赤は止まった
  * - 立体に見せるのは3Dの迷路だけにし、画面の部品は平らにする（厚みや影で立体にすると、うるさく感じられた）
  * - 情報の強弱を3段階に分け、大きさ・太さ・色の濃さをそろえて変える
@@ -283,4 +283,79 @@
 	font-family: "BIZ UDPGothic", sans-serif;
 	font-weight: 700;
 	text-shadow: none;
+}
+
+/*
+ * 画面の上部（プレイ画面としょうさい画面で同じ）
+ * もどる: 面のないボタンに、棒のない「＜」
+ */
+.back {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	padding: 0;
+	border: none;
+	border-radius: 14px;
+	background: transparent;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.back:active {
+	background: var(--steel-2);
+}
+
+/*
+ * 画面の名前。地の色のまま、字の大きさと太さで目立たせる
+ * 番号の札と名前は一つの行に並べ、札の中央を名前の字の形の中央にそろえる
+ * BIZ UDPGothicの字の形の中央は、かな・漢字・数字とも、ベースラインから約0.38em上にある
+ */
+.sign {
+	--title-size: 30px;
+
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 0 4px;
+	overflow: hidden;
+	color: var(--ink);
+	font-size: var(--title-size);
+	font-weight: 700;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+/*
+ * 番号の札（44px）。overflowを切ると、札のベースラインは札の下端になる
+ * 札の下端を、名前の字の中央（ベースラインから0.38 × 30px上）から札の高さの半分だけ下に置く
+ * 数字は、札の高さと同じ行の高さで置く（このフォントは行の中の字の中央が0.38emの高さに来るので、数字が札の中央に来る）
+ */
+.signNumber {
+	--p: 4px;
+
+	display: inline-block;
+	min-width: 44px;
+	height: 44px;
+	margin-right: 14px;
+	padding: 0 10px;
+	overflow: hidden;
+	border-radius: 10px;
+	background: var(--navy);
+	color: #fff;
+	font-size: 28px;
+	line-height: 44px;
+	text-align: center;
+	vertical-align: calc(0.38 * var(--title-size) - 22px);
+}
+
+/* ピクセルの数字の札。ピクセルの字（高さ24px）を札の上下の真ん中に置く */
+[data-signature="true"] .signNumber svg {
+	margin: 10px auto 0;
+}
+
+/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+[data-signature="true"] .sign {
+	--title-size: 32px;
 }

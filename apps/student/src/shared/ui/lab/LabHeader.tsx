@@ -1,0 +1,44 @@
+/*
+ * 画面の上部の「もどる」と画面の名前（UI設計の先行作業の試作。プレイ画面としょうさい画面で同じ）
+ * - もどる: 棒のない「＜」。KASANEらしさを入れる画面ではピクセル絵
+ * - 画面の名前: 番号があれば紺の札に入れて前に置き、札の中央を名前の字の形の中央にそろえる
+ *   KASANEらしさを入れる画面では、ドット絵のフォントで描く（児童が入れた迷路の名前も同じ）
+ *   このフォントにない字（漢字は約6700字まで）は、BIZ UDPGothicで描かれる
+ */
+import { ChevronLeft } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { LabIcon } from "./LabIcon";
+import { LabNumber } from "./LabNumber";
+
+import classes from "./lab.module.css";
+
+export function LabBackButton({ label }: { label: string }) {
+	return (
+		<button type="button" className={`${classes.back} ${classes.pixel}`} aria-label={label}>
+			<LabIcon
+				name="chevronLeft"
+				size={36}
+				fallback={<ChevronLeft aria-hidden size={40} strokeWidth={3} />}
+			/>
+		</button>
+	);
+}
+
+type TitleProps = {
+	no?: number;
+	children: ReactNode;
+};
+
+export function LabTitle({ no, children }: TitleProps) {
+	return (
+		<h1 className={`${classes.sign} ${classes.display}`}>
+			{no !== undefined && (
+				<span className={`${classes.signNumber} ${classes.pixel}`}>
+					<LabNumber value={no} size={28} trim={false} />
+				</span>
+			)}
+			{children}
+		</h1>
+	);
+}

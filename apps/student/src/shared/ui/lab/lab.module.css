@@ -1,0 +1,163 @@
+/*
+ * 「ロボットの試験場」の児童画面で共通に使う、色・数字・ボタン（UI設計の先行作業の試作）
+ * プレイ画面とホームの2つの画面で同じものが要るので、ここに切り出す
+ * - 色は安全色の役割にそろえる。緑は進む（動かす・次へ）、黄は一時停止（注意）、青は指示（差し込み位置・直す）、赤は止まった
+ * - 立体に見せるのは3Dの迷路だけにし、画面の部品は平らにする（厚みや影で立体にすると、うるさく感じられた）
+ * - 情報の強弱を3段階に分け、大きさ・太さ・色の濃さをそろえて変える
+ *   - 1: 画面の名前（30px・太字）と主ボタン（26px・太字・色の面）
+ *   - 2: 内容（24px・太字・黒）
+ *   - 3: 副ボタン・番号・補足（20px・細字）。副ボタンは白い面に灰色の枠と濃い字にして、押せないボタンと見分けられるようにする
+ * - タップできる部分は64px四方以上、文字は20px以上
+ */
+
+/* 画面の一番外に付けて、色の決まりを配る */
+.root {
+	--ink: #1d2329;
+	--ink-soft: #5b6670;
+	--ink-faint: #8a949e;
+	--wall: #e4e9ee;
+	--steel-1: #eef1f4;
+	--steel-2: #dde2e7;
+	--steel-3: #c3cbd3;
+	--navy: #17305a;
+	--blue: #1c6dd0;
+	--blue-soft: #e2eefc;
+	--green: #1fae55;
+	--green-edge: #137537;
+	--green-soft: #dff5e7;
+	--amber: #f5b014;
+	--red-edge: #8f1d18;
+	--red-soft: #fde7e6;
+
+	background: var(--wall);
+	color: var(--ink);
+}
+
+/* アイコンはblockにして、文字の下の余白を持たせない（箱の中央に置いたときにずれない） */
+.root svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+/*
+ * 数字だけの箱。字の高さ（上端は大文字の高さ・下端はベースライン）だけを箱にして、上下の中央に置けるようにする
+ * ふつうの文字の箱は上下の余白が均等でないので、そのまま中央に置くと数字が上にずれる
+ */
+.digits {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+/* 上下はそのままで、左右だけをずらす数字（行の高さで中央に置く場所） */
+.shifted {
+	display: inline-block;
+}
+
+/*
+ * ボタン。ふつうは副ボタン（3段目）: 白い面に灰色の枠と、細字の濃い文字
+ * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける（薄い面だけの副ボタンは、押せないように見えた）
+ */
+.button {
+	--face: #fff;
+	--edge: var(--steel-3);
+	--text: #3d4751;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 64px;
+	padding: 6px 12px;
+	border: 2px solid var(--edge);
+	border-radius: 14px;
+	background: var(--face);
+	color: var(--text);
+	font: inherit;
+	font-size: 20px;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+/*
+ * 文言は、ベースラインの下の使われない余白を詰める（ルビは上に乗るので、詰めないとルビ込みのまとまりが上にずれる）
+ * かなはベースラインより少し下まではみ出すので、その分だけ下を空ける
+ */
+.label {
+	display: block;
+	padding-bottom: 0.1em;
+	text-box: trim-end text alphabetic;
+}
+
+.button:active:not(:disabled) {
+	filter: brightness(0.93);
+}
+
+.button:disabled {
+	--face: #f1f3f5;
+	--edge: #f1f3f5;
+	--text: #b3bac2;
+
+	cursor: default;
+}
+
+/* 主ボタン（1段目）: 高く、太字の文字と色の面 */
+.primary {
+	gap: 12px;
+	min-height: 84px;
+	font-size: 26px;
+	font-weight: 700;
+}
+
+/* 色の面のボタンは、枠を面と同じ色にする */
+.button[data-tone="go"]:not(:disabled) {
+	--face: var(--green);
+	--edge: var(--green);
+	--text: #fff;
+}
+
+.button[data-tone="hold"]:not(:disabled) {
+	--face: var(--amber);
+	--edge: var(--amber);
+	--text: var(--ink);
+}
+
+.button[data-tone="instruct"]:not(:disabled) {
+	--face: var(--blue);
+	--edge: var(--blue);
+	--text: #fff;
+}
+
+/* 次に押すもの。ゆっくり拡大縮小して目立たせる（児童画面で動かす3か所の一つ） */
+.next {
+	animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+	50% {
+		transform: scale(1.03);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.next {
+		animation: none;
+	}
+}
+
+/*
+ * ボタンの中のアイコンは、絵の左右の余白を打ち消して、アイコンと文言のまとまりが見た目で中央に来るようにする
+ * 値は大きさ30pxのときの、lucideの絵の左右の余白（シェブロンは左右とも約9px、再生の三角は左5px・右2.5px、一時停止は左右5px）
+ */
+.chevronIcon {
+	margin-inline: -9px;
+}
+
+.playIcon {
+	margin-right: -2.5px;
+	margin-left: -5px;
+}
+
+.pauseIcon {
+	margin-inline: -5px;
+}

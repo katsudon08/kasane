@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { CardName, programRows } from "../../../../features/edit-program";
 import type { CurrentCard, Cursor, ProgramRow } from "../../../../features/edit-program";
+import { Digits } from "../../../../shared/ui/lab";
 
 import classes from "./ConsoleCards.module.css";
 
@@ -208,7 +209,7 @@ function CardBody({ row, highlight, editable, onCursor, onToggle }: CardBodyProp
 						aria-label={`くりかえす回数（${command.times}回）を変える`}
 					>
 						<span className={classes.timesInner}>
-							<span className={classes.timesCount}>{command.times}</span>
+							<Digits value={command.times} className={classes.timesCount} />
 							<ruby>
 								回<rt>かい</rt>
 							</ruby>

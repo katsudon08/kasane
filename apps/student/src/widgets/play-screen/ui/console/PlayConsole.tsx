@@ -2,7 +2,7 @@
  * 「ロボットの試験場」の操作盤としてのプレイ画面（UI設計の先行作業の試作）
  * 仕様書README.mdの「プレイ」と同じ並び（左にカメラ映像と迷路の3D、右にカードの並びとボタン）のまま、見た目を試験場に変える
  * サーバーとカメラにはつながず、状態（つくる・動かす・ゴール・失敗）は外から渡す
- * 押しボタンの文言は一つのspanにまとめる（flexの子が文字とルビに分かれると、間にgapが入ってルビの前後が空く）
+ * 色・数字・ボタンは、ホームと共通の部品（shared/ui/lab）を使う
  */
 import type { Outcome, Program, Tutorial } from "@kasane/core";
 import { BatteryFull, ChevronLeft, ChevronRight, Pause, Play, TriangleAlert } from "lucide-react";
@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { FacilityScene, MazeMap, startLayer } from "../../../../entities/maze";
 import type { CurrentCard, Cursor } from "../../../../features/edit-program";
+import { Digits, LabButton, labStyles } from "../../../../shared/ui/lab";
 import { RubyText } from "../../../../shared/ui/ruby-text";
 import { OutcomeText } from "../Messages";
 import { ConsoleCards } from "./ConsoleCards";
@@ -56,20 +57,22 @@ export function PlayConsole({
 	};
 
 	return (
-		<div className={classes.screen}>
+		<div className={`${labStyles.root} ${classes.screen}`}>
 			<header className={classes.header}>
 				<button type="button" className={classes.back} aria-label="もどる">
 					<ChevronLeft aria-hidden size={40} strokeWidth={3} />
 				</button>
 				<h1 className={classes.sign}>
-					<span className={classes.signNumber}>{tutorial.no}</span>
+					<span className={classes.signNumber}>
+						<Digits value={tutorial.no} trim={false} />
+					</span>
 					<RubyText value={tutorial.name} />
 				</h1>
 				{tutorial.maxCards !== null && (
 					<div className={classes.limit}>
 						<span className={classes.limitInner}>
 							<span>カードは</span>
-							<span className={`${classes.limitCount} ${classes.digits}`}>{tutorial.maxCards}</span>
+							<Digits value={tutorial.maxCards} className={classes.limitCount} />
 							<span>まいまで</span>
 						</span>
 					</div>
@@ -110,6 +113,16 @@ export function PlayConsole({
 
 type ControlsProps = { phase: ConsolePhase; outcome: Outcome; cardNumber: number | null };
 
+const RUN_LABEL = (
+	<>
+		ロボットを
+		<ruby>
+			動<rt>うご</rt>
+		</ruby>
+		かす
+	</>
+);
+
 function Controls({ phase, outcome, cardNumber }: ControlsProps) {
 	if (phase === "goal" || phase === "failure") {
 		const goal = phase === "goal";
@@ -117,7 +130,7 @@ function Controls({ phase, outcome, cardNumber }: ControlsProps) {
 			<div className={classes.keys}>
 				<div
 					role="status"
-					className={`${classes.result} ${classes.primary}`}
+					className={`${classes.result} ${classes.wide}`}
 					data-tone={goal ? "goal" : "failure"}
 				>
 					<span className={classes.resultIcon}>
@@ -138,41 +151,41 @@ function Controls({ phase, outcome, cardNumber }: ControlsProps) {
 					</span>
 				</div>
 				{goal ? (
-					<button
-						type="button"
-						className={`${classes.key} ${classes.primary} ${classes.next}`}
-						data-tone="go"
+					<LabButton
+						tone="go"
+						primary
+						next
+						className={classes.wide}
+						end={
+							<ChevronRight
+								aria-hidden
+								size={30}
+								strokeWidth={3}
+								className={labStyles.chevronIcon}
+							/>
+						}
 					>
-						<span>
-							<ruby>
-								次<rt>つぎ</rt>
-							</ruby>
-							の
-							<ruby>
-								問題<rt>もんだい</rt>
-							</ruby>
-							に
-							<ruby>
-								進<rt>すす</rt>
-							</ruby>
-							む
-						</span>
-						<ChevronRight aria-hidden size={30} strokeWidth={3} className={classes.chevronIcon} />
-					</button>
+						<ruby>
+							次<rt>つぎ</rt>
+						</ruby>
+						の
+						<ruby>
+							問題<rt>もんだい</rt>
+						</ruby>
+						に
+						<ruby>
+							進<rt>すす</rt>
+						</ruby>
+						む
+					</LabButton>
 				) : (
-					<button
-						type="button"
-						className={`${classes.key} ${classes.primary} ${classes.next}`}
-						data-tone="instruct"
-					>
-						<span>
-							プログラムを
-							<ruby>
-								直<rt>なお</rt>
-							</ruby>
-							す
-						</span>
-					</button>
+					<LabButton tone="instruct" primary next className={classes.wide}>
+						プログラムを
+						<ruby>
+							直<rt>なお</rt>
+						</ruby>
+						す
+					</LabButton>
 				)}
 			</div>
 		);
@@ -181,40 +194,34 @@ function Controls({ phase, outcome, cardNumber }: ControlsProps) {
 	if (phase === "build") {
 		return (
 			<div className={classes.keys}>
-				<button type="button" className={classes.key}>
-					<span>
-						<ruby>
-							最後<rt>さいご</rt>
-						</ruby>
-						のカードを
-						<ruby>
-							消<rt>け</rt>
-						</ruby>
-						す
-					</span>
-				</button>
-				<button type="button" className={classes.key}>
-					<span>
-						カードを
-						<ruby>
-							全部<rt>ぜんぶ</rt>
-						</ruby>
-						<ruby>
-							消<rt>け</rt>
-						</ruby>
-						す
-					</span>
-				</button>
-				<button type="button" className={`${classes.key} ${classes.primary}`} data-tone="go">
-					<Play aria-hidden size={30} fill="currentColor" className={classes.playIcon} />
-					<span>
-						ロボットを
-						<ruby>
-							動<rt>うご</rt>
-						</ruby>
-						かす
-					</span>
-				</button>
+				<LabButton>
+					<ruby>
+						最後<rt>さいご</rt>
+					</ruby>
+					のカードを
+					<ruby>
+						消<rt>け</rt>
+					</ruby>
+					す
+				</LabButton>
+				<LabButton>
+					カードを
+					<ruby>
+						全部<rt>ぜんぶ</rt>
+					</ruby>
+					<ruby>
+						消<rt>け</rt>
+					</ruby>
+					す
+				</LabButton>
+				<LabButton
+					tone="go"
+					primary
+					className={classes.wide}
+					start={<Play aria-hidden size={30} fill="currentColor" className={labStyles.playIcon} />}
+				>
+					{RUN_LABEL}
+				</LabButton>
 			</div>
 		);
 	}
@@ -223,51 +230,57 @@ function Controls({ phase, outcome, cardNumber }: ControlsProps) {
 	const paused = phase === "paused";
 	return (
 		<div className={classes.keys}>
-			<button type="button" className={classes.key} disabled={!paused}>
-				<ChevronLeft aria-hidden size={30} strokeWidth={3} className={classes.chevronIcon} />
-				<span>
-					<ruby>
-						前<rt>まえ</rt>
-					</ruby>
-					にもどる
-				</span>
-			</button>
-			<button type="button" className={classes.key} disabled={!paused}>
-				<span>
-					<ruby>
-						次<rt>つぎ</rt>
-					</ruby>
-					に
-					<ruby>
-						進<rt>すす</rt>
-					</ruby>
-					む
-				</span>
-				<ChevronRight aria-hidden size={30} strokeWidth={3} className={classes.chevronIcon} />
-			</button>
+			<LabButton
+				disabled={!paused}
+				start={
+					<ChevronLeft aria-hidden size={30} strokeWidth={3} className={labStyles.chevronIcon} />
+				}
+			>
+				<ruby>
+					前<rt>まえ</rt>
+				</ruby>
+				にもどる
+			</LabButton>
+			<LabButton
+				disabled={!paused}
+				end={
+					<ChevronRight aria-hidden size={30} strokeWidth={3} className={labStyles.chevronIcon} />
+				}
+			>
+				<ruby>
+					次<rt>つぎ</rt>
+				</ruby>
+				に
+				<ruby>
+					進<rt>すす</rt>
+				</ruby>
+				む
+			</LabButton>
 			{paused ? (
-				<button type="button" className={`${classes.key} ${classes.primary}`} data-tone="go">
-					<Play aria-hidden size={30} fill="currentColor" className={classes.playIcon} />
-					<span>
-						ロボットを
-						<ruby>
-							動<rt>うご</rt>
-						</ruby>
-						かす
-					</span>
-				</button>
+				<LabButton
+					tone="go"
+					primary
+					className={classes.wide}
+					start={<Play aria-hidden size={30} fill="currentColor" className={labStyles.playIcon} />}
+				>
+					{RUN_LABEL}
+				</LabButton>
 			) : (
-				<button type="button" className={`${classes.key} ${classes.primary}`} data-tone="hold">
-					<Pause aria-hidden size={30} fill="currentColor" className={classes.pauseIcon} />
-					<span>
-						<ruby>
-							一時<rt>いちじ</rt>
-						</ruby>
-						<ruby>
-							停止<rt>ていし</rt>
-						</ruby>
-					</span>
-				</button>
+				<LabButton
+					tone="hold"
+					primary
+					className={classes.wide}
+					start={
+						<Pause aria-hidden size={30} fill="currentColor" className={labStyles.pauseIcon} />
+					}
+				>
+					<ruby>
+						一時<rt>いちじ</rt>
+					</ruby>
+					<ruby>
+						停止<rt>ていし</rt>
+					</ruby>
+				</LabButton>
 			)}
 		</div>
 	);

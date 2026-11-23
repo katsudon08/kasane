@@ -1,0 +1,229 @@
+/*
+ * 「ロボットの試験場」のホーム（UI設計の先行作業の試作）
+ * 色・数字・ボタンの決まりは、プレイ画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと部品だけを置く
+ * - 情報の強弱: 見出し（28px・太字）、問題の番号（56px・太字）、カードの名前（20px・太字）、補足とボタン（20px・細字）
+ * - 主に押すものは一つ。問題が残っている間は「次の問題」のカード、全部クリアした直後は「新しい迷路を作る」のカード
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-height: 100dvh;
+	padding: 18px 24px 28px;
+}
+
+/* 名前の札。頭文字の丸と名前 */
+.nameTag {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	align-self: flex-start;
+	min-height: 56px;
+	padding: 6px 20px 6px 8px;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+/*
+ * 頭文字の丸（40px）。字は丸の高さと同じ行の高さで置く
+ * このフォントは行の中の字の形の中央が丸の中央に来る（字の箱が上0.88em・下0.12emで、形の中央は0.38emの高さ）
+ */
+.initial {
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--navy);
+	color: #fff;
+	font-size: 22px;
+	line-height: 40px;
+	text-align: center;
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+/* 見出しの行。見出しは左、ボタンは右端 */
+.sectionHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 64px;
+}
+
+.sectionTitle {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+/*
+ * 見出しの横の補足。鍵の印と文、まだない間は緑の文
+ * 鍵の印は文と同じ行に置き、印の中央を字の形の中央（ベースラインから0.38em上）にそろえる
+ */
+.note {
+	margin: 0;
+	color: var(--ink-soft);
+	font-size: 20px;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.note svg {
+	display: inline-block;
+	margin-right: 8px;
+	vertical-align: calc(0.38em - 12px);
+}
+
+.note[data-tone="go"] {
+	color: var(--green-edge);
+	font-weight: 700;
+}
+
+/* 横に送る棚。白い板の端が、送れる範囲を示す */
+.shelf {
+	display: flex;
+	gap: 12px;
+	padding: 14px;
+	overflow-x: auto;
+	border-radius: 18px;
+	background: #fff;
+}
+
+/*
+ * 棚のカード。どの種類も同じ大きさ（幅236px）・同じ作りにする
+ * 上にサムネイル（高さ140px）、その右上に状態の印、下に名前（高さ42px）
+ */
+.card {
+	display: flex;
+	flex: 0 0 236px;
+	flex-direction: column;
+	gap: 8px;
+	width: 236px;
+	padding: 10px;
+	border: 2px solid var(--steel-2);
+	border-radius: 16px;
+	background: #fff;
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+/* サムネイル。真ん中に番号・地図・アイコンを置く */
+.thumb {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 140px;
+	overflow: hidden;
+	border-radius: 10px;
+	background: var(--steel-1);
+	color: var(--ink-soft);
+}
+
+/* 地図は高さいっぱいの正方形にする（地図の絵には丸みを付けない。付けると四隅のマスが欠ける） */
+.thumbMap {
+	display: block;
+	height: 100%;
+	aspect-ratio: 1;
+}
+
+/* 状態の印。どのカードでもサムネイルの右上の同じ場所 */
+.mark {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+}
+
+/*
+ * 名前。字の大きさの2倍ほどの行の高さにし、ルビの読みを行の上の余白に収める
+ * こうすると、ルビのある名前もない名前も、字が同じ高さに並ぶ。長い名前は「…」で省略する（カーソルを当てると全部出る）
+ */
+.name {
+	display: block;
+	height: 42px;
+	padding: 0 4px;
+	overflow: hidden;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 42px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* 問題の番号 */
+.tutorialNumber {
+	color: var(--ink);
+	font-size: 56px;
+	font-weight: 700;
+}
+
+/* クリア済み: 黄色の星 */
+.card[data-state="cleared"] .mark {
+	color: var(--amber);
+}
+
+/* 次に押すもの（次の問題・全部クリアした直後の「作る」）: 緑の縁とサムネイル、白い番号とアイコン */
+.card[data-state="next"] {
+	border-color: var(--green);
+}
+
+.card[data-state="next"] .thumb {
+	background: var(--green);
+	color: #fff;
+}
+
+.card[data-state="next"] .tutorialNumber,
+.card[data-state="next"] .mark {
+	color: #fff;
+}
+
+.card[data-state="next"] .name {
+	color: var(--green-edge);
+}
+
+/* 「作る」: 薄い緑のサムネイルに緑のアイコン */
+.card[data-kind="create"][data-state="ready"] .thumb {
+	background: var(--green-soft);
+	color: var(--green-edge);
+}
+
+/* まだ使えない: 全体を薄い灰色にし、右上に鍵。押せない */
+.card[data-state="locked"] {
+	border-color: var(--steel-1);
+	background: var(--steel-1);
+	color: #aab2bb;
+	cursor: default;
+}
+
+.card[data-state="locked"] .thumb {
+	background: #e3e7eb;
+	color: #aab2bb;
+}
+
+.card[data-state="locked"] .tutorialNumber,
+.card[data-state="locked"] .mark {
+	color: #aab2bb;
+}
+
+/* 見出しと補足を、ベースラインをそろえて横に並べる */
+.headGroup {
+	display: flex;
+	align-items: baseline;
+	gap: 18px;
+	min-width: 0;
+}

@@ -14,6 +14,11 @@
  *   - 「問題を全部クリアすると作れるよ」などの補足は、見出しの横に、見出しとベースラインをそろえて出す
  *     - 見出しを読んだ流れのまま、カードを見る前に状態の理由が目に入る（見出し → 補足 → カード）
  *     - 見出しの行に置くので、補足が出たり消えたりしても棚の位置はずれない
+ *
+ * KASANEらしさ（signature）を入れると、次の3つを足す（今の形と見比べるため、切り替えられるようにする）
+ * - ピクセルの角: 棚・カード・サムネイル・名前の札・ボタンの角を、丸ではなく2段の階段で欠く
+ * - 重ね: 主に押すもの一つ（次の問題のカード、全部クリアした直後の「作る」のカード）だけに、色の層をずらして重ねる
+ * - ピクセルの数字: 問題の番号を、3Dの「1F」と同じピクセルの字で描く
  */
 import type { Maze, RubyText as RubyTextValue } from "@kasane/core";
 import { TUTORIALS, canCreateMaze } from "@kasane/core";
@@ -21,7 +26,15 @@ import { Play, Plus, QrCode, SkipForward, Star } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { MazeMap, startLayer } from "../../../../entities/maze";
-import { Digits, LabButton, LockIcon, labStyles } from "../../../../shared/ui/lab";
+import {
+	LabButton,
+	LabIcon,
+	LabLook,
+	LabNumber,
+	LockIcon,
+	labStyles,
+	useSignature,
+} from "../../../../shared/ui/lab";
 import { RubyText } from "../../../../shared/ui/ruby-text";
 import { tutorialCardState } from "../../lib/tutorial-card-state";
 
@@ -33,6 +46,7 @@ type Props = {
 	name: string;
 	clearedCount: number;
 	mazes: readonly LabMaze[];
+	signature: boolean;
 };
 
 // 自分の迷路の場所の状態。作れない・まだ一つもない（全部クリアした直後）・ある
@@ -48,130 +62,162 @@ function plainText(value: RubyTextValue): string {
 	return value.map(({ text }) => text).join("");
 }
 
-export function HomeLab({ name, clearedCount, mazes }: Props) {
+export function HomeLab({ name, clearedCount, mazes, signature }: Props) {
 	const allCleared = clearedCount >= TUTORIALS.length;
 	const mazesState = mazesStateOf(clearedCount, mazes);
 
 	return (
-		<main className={`${labStyles.root} ${classes.screen}`}>
-			<NameTag name={name} />
+		<LabLook signature={signature}>
+			<main className={`${labStyles.root} ${classes.screen}`} data-signature={signature}>
+				<NameTag name={name} />
 
-			<section className={classes.section}>
-				<div className={classes.sectionHead}>
-					<h2 className={classes.sectionTitle}>
-						<ruby>
-							問題<rt>もんだい</rt>
-						</ruby>
-					</h2>
-					{!allCleared && <SkipButton />}
-				</div>
-				<div className={classes.shelf}>
-					{TUTORIALS.map((tutorial) => {
-						const state = tutorialCardState(tutorial.no, clearedCount);
-						return (
-							<ShelfCard
-								key={tutorial.no}
-								kind="tutorial"
-								state={state}
-								title={`${tutorial.no}. ${plainText(tutorial.name)}`}
-								thumb={<Digits value={tutorial.no} className={classes.tutorialNumber} />}
-								mark={
-									state === "cleared" ? (
-										<Star aria-hidden size={28} fill="currentColor" />
-									) : state === "next" ? (
-										<Play aria-hidden size={28} fill="currentColor" />
-									) : (
-										<LockIcon size={28} />
-									)
-								}
-							>
-								<RubyText value={tutorial.name} />
-							</ShelfCard>
-						);
-					})}
-				</div>
-			</section>
-
-			<section className={classes.section}>
-				<div className={classes.sectionHead}>
-					<div className={classes.headGroup}>
-						<h2 className={classes.sectionTitle}>
+				<section className={classes.section}>
+					<div className={classes.sectionHead}>
+						<h2 className={`${classes.sectionTitle} ${labStyles.display}`}>
 							<ruby>
-								自分<rt>じぶん</rt>
+								問題<rt>もんだい</rt>
 							</ruby>
-							の
+						</h2>
+						{!allCleared && <SkipButton />}
+					</div>
+					<div className={`${classes.shelf} ${labStyles.pixel}`}>
+						{TUTORIALS.map((tutorial) => {
+							const state = tutorialCardState(tutorial.no, clearedCount);
+							return (
+								<ShelfCard
+									key={tutorial.no}
+									kind="tutorial"
+									state={state}
+									title={`${tutorial.no}. ${plainText(tutorial.name)}`}
+									thumb={
+										<LabNumber value={tutorial.no} size={64} className={classes.tutorialNumber} />
+									}
+									mark={
+										state === "cleared" ? (
+											<LabIcon
+												name="star"
+												size={27}
+												fallback={<Star aria-hidden size={28} fill="currentColor" />}
+											/>
+										) : state === "next" ? (
+											<LabIcon
+												name="play"
+												size={27}
+												fallback={<Play aria-hidden size={28} fill="currentColor" />}
+											/>
+										) : (
+											<LabIcon name="lock" size={27} fallback={<LockIcon size={28} />} />
+										)
+									}
+								>
+									<RubyText value={tutorial.name} />
+								</ShelfCard>
+							);
+						})}
+					</div>
+				</section>
+
+				<section className={classes.section}>
+					<div className={classes.sectionHead}>
+						<div className={classes.headGroup}>
+							<h2 className={`${classes.sectionTitle} ${labStyles.display}`}>
+								<ruby>
+									自分<rt>じぶん</rt>
+								</ruby>
+								の
+								<ruby>
+									迷路<rt>めいろ</rt>
+								</ruby>
+							</h2>
+							<MazesNote state={mazesState} />
+						</div>
+					</div>
+					<div className={`${classes.shelf} ${labStyles.pixel}`}>
+						<ShelfCard
+							kind="create"
+							state={mazesState === "locked" ? "locked" : mazesState === "empty" ? "next" : "ready"}
+							title="新しい迷路を作る"
+							// アイコンの形の高さを、問題の番号の字の高さ（約47px）にそろえる
+							thumb={
+								<LabIcon
+									name="plus"
+									size={54}
+									fallback={<Plus aria-hidden size={76} strokeWidth={2.25} />}
+								/>
+							}
+							mark={
+								mazesState === "locked" ? (
+									<LabIcon name="lock" size={27} fallback={<LockIcon size={28} />} />
+								) : null
+							}
+						>
+							<ruby>
+								新<rt>あたら</rt>
+							</ruby>
+							しい
 							<ruby>
 								迷路<rt>めいろ</rt>
 							</ruby>
-						</h2>
-						<MazesNote state={mazesState} />
-					</div>
-				</div>
-				<div className={classes.shelf}>
-					<ShelfCard
-						kind="create"
-						state={mazesState === "locked" ? "locked" : mazesState === "empty" ? "next" : "ready"}
-						title="新しい迷路を作る"
-						// アイコンの形の高さを、問題の番号の字の高さ（約47px）にそろえる
-						thumb={<Plus aria-hidden size={76} strokeWidth={2.25} />}
-						mark={mazesState === "locked" ? <LockIcon size={28} /> : null}
-					>
-						<ruby>
-							新<rt>あたら</rt>
-						</ruby>
-						しい
-						<ruby>
-							迷路<rt>めいろ</rt>
-						</ruby>
-						を
-						<ruby>
-							作<rt>つく</rt>
-						</ruby>
-						る
-					</ShelfCard>
-					<ShelfCard
-						kind="import"
-						state={mazesState === "locked" ? "locked" : "ready"}
-						title="QRコードで迷路をもらう"
-						thumb={<QrCode aria-hidden size={58} strokeWidth={1.9} />}
-						mark={mazesState === "locked" ? <LockIcon size={28} /> : null}
-					>
-						QRコードで
-						<ruby>
-							迷路<rt>めいろ</rt>
-						</ruby>
-						をもらう
-					</ShelfCard>
-					{mazes.map((maze) => (
+							を
+							<ruby>
+								作<rt>つく</rt>
+							</ruby>
+							る
+						</ShelfCard>
 						<ShelfCard
-							key={maze.mazeId}
-							kind="maze"
-							state="ready"
-							// 児童が入れた名前は、テキストとして描く
-							title={maze.name}
+							kind="import"
+							state={mazesState === "locked" ? "locked" : "ready"}
+							title="QRコードで迷路をもらう"
 							thumb={
-								<MazeMap
-									maze={maze.data}
-									layer={startLayer(maze.data)}
-									className={classes.thumbMap}
+								<LabIcon
+									name="qr"
+									size={54}
+									fallback={<QrCode aria-hidden size={58} strokeWidth={1.9} />}
 								/>
 							}
-							mark={null}
+							mark={
+								mazesState === "locked" ? (
+									<LabIcon name="lock" size={27} fallback={<LockIcon size={28} />} />
+								) : null
+							}
 						>
-							{maze.name}
+							QRコードで
+							<ruby>
+								迷路<rt>めいろ</rt>
+							</ruby>
+							をもらう
 						</ShelfCard>
-					))}
-				</div>
-			</section>
-		</main>
+						{mazes.map((maze) => (
+							<ShelfCard
+								key={maze.mazeId}
+								kind="maze"
+								state="ready"
+								// 児童が入れた名前は、テキストとして描く
+								title={maze.name}
+								thumb={
+									<MazeMap
+										maze={maze.data}
+										layer={startLayer(maze.data)}
+										className={classes.thumbMap}
+									/>
+								}
+								mark={null}
+							>
+								{maze.name}
+							</ShelfCard>
+						))}
+					</div>
+				</section>
+			</main>
+		</LabLook>
 	);
 }
 
 // 名前の札。頭文字の丸と名前。児童が入れた名前は、テキストとして描く
 function NameTag({ name }: { name: string }) {
 	return (
-		<div className={classes.nameTag}>
-			<span className={classes.initial} aria-hidden>
+		<div className={`${classes.nameTag} ${labStyles.pixel}`}>
+			<span className={`${classes.initial} ${labStyles.pixel}`} aria-hidden>
 				{name.slice(0, 1)}
 			</span>
 			<span>{name}</span>
@@ -181,7 +227,9 @@ function NameTag({ name }: { name: string }) {
 
 function SkipButton() {
 	return (
-		<LabButton start={<SkipForward aria-hidden size={26} />}>
+		<LabButton
+			start={<LabIcon name="skip" size={27} fallback={<SkipForward aria-hidden size={26} />} />}
+		>
 			<ruby>
 				問題<rt>もんだい</rt>
 			</ruby>
@@ -199,7 +247,7 @@ function MazesNote({ state }: { state: MazesState }) {
 	if (state === "locked") {
 		return (
 			<p className={classes.note}>
-				<LockIcon size={24} />
+				<LabIcon name="lock" size={24} fallback={<LockIcon size={24} />} />
 				<span>
 					<ruby>
 						問題<rt>もんだい</rt>
@@ -253,20 +301,24 @@ type ShelfCardProps = {
  * 上にサムネイル（真ん中に番号・地図・アイコン）、その右上に状態の印、下に名前
  */
 function ShelfCard({ kind, state, title, thumb, mark, children }: ShelfCardProps) {
-	return (
+	const signature = useSignature();
+	const card = (
 		<button
 			type="button"
-			className={`${classes.card} ${state === "next" ? labStyles.next : ""}`}
+			className={`${classes.card} ${labStyles.framed} ${state === "next" ? labStyles.next : ""}`}
 			data-kind={kind}
 			data-state={state}
 			disabled={state === "locked"}
 			title={title}
 		>
-			<span className={classes.thumb}>
+			<span className={`${classes.thumb} ${labStyles.pixel}`}>
 				{thumb}
 				{mark !== null && <span className={classes.mark}>{mark}</span>}
 			</span>
 			<span className={classes.name}>{children}</span>
 		</button>
 	);
+	// 主に押すもの一つにだけ、重ねを付ける（KASANEらしさを入れる画面だけ）
+	if (!(signature && state === "next")) return card;
+	return <span className={`${classes.cardSlot} ${labStyles.layers}`}>{card}</span>;
 }

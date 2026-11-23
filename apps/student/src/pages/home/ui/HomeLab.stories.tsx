@@ -25,11 +25,12 @@ const MAZES: LabMaze[] = MAZE_NAMES.flatMap((name, index) => {
 	return tutorial === undefined ? [] : [{ mazeId: `maze-${index}`, name, data: tutorial.maze }];
 });
 
-type Args = { state: (typeof STATES)[number]; name: string };
+type Args = { state: (typeof STATES)[number]; kasane: boolean; name: string };
 
-function Home({ state, name }: Args) {
+function Home({ state, kasane, name }: Args) {
 	return (
 		<HomeLab
+			signature={kasane}
 			name={name}
 			clearedCount={state === "midway" ? 3 : TUTORIALS.length}
 			mazes={state === "withMazes" ? MAZES : []}
@@ -40,8 +41,9 @@ function Home({ state, name }: Args) {
 const meta = {
 	title: "lab/ホーム画面",
 	component: Home,
-	args: { state: "midway", name: "たろう" },
+	args: { state: "midway", kasane: true, name: "たろう" },
 	argTypes: {
+		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの数字）", control: "boolean" },
 		state: {
 			name: "状態",
 			options: STATES,

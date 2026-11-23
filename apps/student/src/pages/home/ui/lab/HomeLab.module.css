@@ -91,6 +91,8 @@
 
 /* 横に送る棚。白い板の端が、送れる範囲を示す */
 .shelf {
+	--p: 8px;
+
 	display: flex;
 	gap: 12px;
 	padding: 14px;
@@ -104,23 +106,34 @@
  * 上にサムネイル（高さ140px）、その右上に状態の印、下に名前（高さ42px）
  */
 .card {
+	--p: 7px;
+	--frame-edge: var(--steel-2);
+	--frame-face: #fff;
+
 	display: flex;
 	flex: 0 0 236px;
 	flex-direction: column;
 	gap: 8px;
 	width: 236px;
 	padding: 10px;
-	border: 2px solid var(--steel-2);
+	border-width: 2px;
+	border-style: solid;
 	border-radius: 16px;
-	background: #fff;
 	color: var(--ink);
 	font: inherit;
 	text-align: left;
 	cursor: pointer;
 }
 
+/* 重ねを付けた主のカードを包む要素。棚の中で、カードと同じ幅を取る */
+.cardSlot {
+	flex: 0 0 236px;
+}
+
 /* サムネイル。真ん中に番号・地図・アイコンを置く */
 .thumb {
+	--p: 5px;
+
 	position: relative;
 	display: grid;
 	place-items: center;
@@ -179,7 +192,7 @@
 
 /* 次に押すもの（次の問題・全部クリアした直後の「作る」）: 緑の縁とサムネイル、白い番号とアイコン */
 .card[data-state="next"] {
-	border-color: var(--green);
+	--frame-edge: var(--green);
 }
 
 .card[data-state="next"] .thumb {
@@ -204,8 +217,9 @@
 
 /* まだ使えない: 全体を薄い灰色にし、右上に鍵。押せない */
 .card[data-state="locked"] {
-	border-color: var(--steel-1);
-	background: var(--steel-1);
+	--frame-edge: var(--steel-1);
+	--frame-face: var(--steel-1);
+
 	color: #aab2bb;
 	cursor: default;
 }
@@ -226,4 +240,9 @@
 	align-items: baseline;
 	gap: 18px;
 	min-width: 0;
+}
+
+/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+[data-signature="true"] .sectionTitle {
+	font-size: 32px;
 }

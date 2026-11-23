@@ -28,6 +28,10 @@
 }
 
 .card {
+	--p: 6px;
+	--frame-edge: #d6dce2;
+	--frame-face: #fff;
+
 	display: flex;
 	flex: 1;
 	align-items: center;
@@ -35,9 +39,11 @@
 	min-width: 0;
 	min-height: 72px;
 	padding: 4px 4px 4px 8px;
-	border: 2px solid #d6dce2;
+	border-width: 2px;
+	border-style: solid;
+	border-color: var(--frame-edge);
 	border-radius: 14px;
-	background: #fff;
+	background: var(--frame-face);
 }
 
 /* カードの本体。押すとその直後が差し込み位置になる */
@@ -94,6 +100,8 @@
  * アイコン（24px）は、まわりの余白で札の中央に置く
  */
 .badge {
+	--p: 4px;
+
 	display: inline-block;
 	padding: 8px;
 	margin-right: 12px;
@@ -109,9 +117,17 @@
 
 /* 「くりかえし終わり」は命令ではないので、低く控えめにする */
 .card[data-type="end"] {
+	--frame-edge: #d6dce2;
+	--frame-face: #f6f8fa;
+
 	min-height: 64px;
 	border-style: dashed;
-	background: #f6f8fa;
+}
+
+/* 「くりかえし終わり」と差し込み口は点線の枠なので、ピクセルの角のかわりに角を立てる */
+[data-signature="true"] .card[data-type="end"],
+[data-signature="true"] .slot {
+	border-radius: 0;
 }
 
 .card[data-type="end"] .line {
@@ -130,15 +146,19 @@
 
 /* 回数（押すと回数を変える）。白い面に枠、数字だけを太く大きく */
 .times {
+	--p: 4px;
+	--frame-edge: #c3cbd3;
+	--frame-face: #fff;
+
 	display: grid;
 	flex: 0 0 auto;
 	place-items: center;
 	min-width: 76px;
 	min-height: 64px;
 	padding: 0 10px;
-	border: 2px solid #c3cbd3;
+	border-width: 2px;
+	border-style: solid;
 	border-radius: 12px;
-	background: #fff;
 	color: #1d2329;
 	font: inherit;
 	font-size: 20px;
@@ -168,6 +188,8 @@
 
 /* 道具（開閉・ゴミ箱）。面を付けず、灰色のアイコンだけにする */
 .tool {
+	--p: 4px;
+
 	display: grid;
 	flex: 0 0 auto;
 	place-items: center;
@@ -192,15 +214,17 @@
 
 /* 動かしている間の今のカード: 緑の太い縁と、▶の印 */
 .card[data-highlight="current"] {
-	border-color: #137537;
-	background: #dff5e7;
+	--frame-edge: #137537;
+	--frame-face: #dff5e7;
+
 	box-shadow: 0 0 0 2px #137537;
 }
 
 /* 止まったカード（ぶつかった・落ちた）: 赤の太い縁と、×の印 */
 .card[data-highlight="failed"] {
-	border-color: #8f1d18;
-	background: #fde7e6;
+	--frame-edge: #8f1d18;
+	--frame-face: #fde7e6;
+
 	box-shadow: 0 0 0 2px #8f1d18;
 }
 
@@ -234,4 +258,24 @@
 	font-size: 20px;
 	font-weight: 700;
 	line-height: 1.3;
+}
+
+/*
+ * ピクセル絵のアイコン（18px・1マス2px）を入れる札（KASANEらしさを入れる画面だけ）
+ * ピクセル絵は9×9マスいっぱいに描くので、線のアイコンより札の中の余白を広く取る
+ * 命令の札は40px（余白11px）、「くりかえし終わり」の札は34px（余白8px）
+ */
+[data-signature="true"] .badge {
+	padding: 11px;
+	vertical-align: calc(0.38em - 20px);
+}
+
+[data-signature="true"] .card[data-type="end"] .badge {
+	padding: 8px;
+	vertical-align: calc(0.38em - 17px);
+}
+
+/* 行の中の印（▶・×）。27pxのピクセル絵の中央を、字の形の中央にそろえる */
+[data-signature="true"] .line .mark {
+	vertical-align: calc(0.38em - 13.5px);
 }

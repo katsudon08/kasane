@@ -1,0 +1,191 @@
+/*
+ * 結果の帯（UI設計の先行作業の試作。KASANEらしさを入れる画面だけ）
+ * 画面の横いっぱいの帯を、画面の上下の真ん中に出す（モーダル）。後ろは暗くして、結果に目を向けさせる
+ * - 失敗: 黄色と黒の規制線のテープで帯の上下を挟む。テープには「ストップ」をくり返し書く
+ * - ゴール: ゴールのチェッカーフラッグ（白と黒のマス）で帯の上下を挟む
+ * 帯の中は、左から「何が起きたかの印」「文」「次に押すボタン」の順（目が左から右へ動く順）
+ */
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	align-items: center;
+	overflow: hidden;
+	background: rgb(13 20 28 / 0.55);
+}
+
+.band {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* テープ。画面の左右の外まで伸ばし、少し傾けて貼ったように見せる */
+.tape {
+	position: relative;
+	z-index: 1;
+	height: 52px;
+	margin-inline: -5vw;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+/*
+ * テープは中心で回すので、端ほど帯から浮く。浮く分（画面の幅の半分×傾きのtan）より多く帯に重ねて、隙間を作らない
+ * 上は1.6°（tan≒0.028）で、画面の端で1.4vw浮く。下は1.2°（tan≒0.021）で1.05vw浮く
+ */
+.tape[data-at="top"] {
+	margin-bottom: calc(-6px - 1.4vw);
+	transform: rotate(-1.6deg);
+	animation: tape-in-left 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tape[data-at="bottom"] {
+	margin-top: calc(-6px - 1.05vw);
+	transform: rotate(1.2deg);
+	animation: tape-in-right 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 出てくるとき: 帯が上下に開き、テープが左右から貼られる */
+@keyframes tape-in-left {
+	from {
+		transform: translateX(-100%) rotate(-1.6deg);
+	}
+}
+
+@keyframes tape-in-right {
+	from {
+		transform: translateX(100%) rotate(1.2deg);
+	}
+}
+
+@keyframes body-open {
+	from {
+		transform: scaleY(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tape[data-at="top"],
+	.tape[data-at="bottom"],
+	.body {
+		animation: none;
+	}
+}
+
+/* 規制線のテープ: 黄色の地に黒い字と、上下の黒い線 */
+.band[data-kind="failure"] .tape {
+	border-block: 4px solid #1d2126;
+	background: #f5c400;
+	color: #1d2126;
+	/* ドット絵のフォント。32px（1マス2px）で描く */
+	font-size: 32px;
+	letter-spacing: 0.1em;
+	line-height: 44px;
+}
+
+.tapeWord {
+	display: inline-block;
+	padding: 0 18px;
+}
+
+/* 言葉と言葉の間の黒い四角（ピクセルの点） */
+.tapeWord::after {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-left: 36px;
+	background: #1d2126;
+	/* 四角の中央を、字の形の中央（ベースラインから0.38em上）にそろえる */
+	vertical-align: calc(0.38em - 5px);
+	content: "";
+}
+
+/* ゴールのテープ: 白と黒のマス（1マス14px）のチェッカーフラッグ */
+.band[data-kind="goal"] .tape {
+	height: 50px;
+	border-block: 4px solid #1d2126;
+	background:
+		conic-gradient(#1d2126 25%, #fff 0 50%, #1d2126 0 75%, #fff 0) 0 0 / 28px 28px,
+		#fff;
+}
+
+/* 帯の中。暗い地に白い字 */
+.body {
+	display: flex;
+	align-items: center;
+	gap: 28px;
+	/* 上下は、テープが一番深くかぶる端（重ねた分＋浮く分）よりも、中身を内側に置く */
+	padding: calc(16px + 2.8vw) max(40px, 6vw);
+	color: #fff;
+	animation: body-open 200ms ease-out both;
+}
+
+.band[data-kind="failure"] .body {
+	background: #1d2126;
+}
+
+.band[data-kind="goal"] .body {
+	background: var(--navy);
+}
+
+/* 何が起きたかの印（ピクセル絵 72px） */
+.icon {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 104px;
+	height: 104px;
+	background: rgb(255 255 255 / 0.08);
+	clip-path: var(--pixel-clip);
+	--p: 8px;
+}
+
+.band[data-kind="failure"] .icon {
+	color: #f5c400;
+}
+
+.band[data-kind="goal"] .icon {
+	color: #2fd36b;
+}
+
+/* 文。ルビ込みの行で、左寄せ */
+.message {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.6;
+	/* 文節の切れ目で折り返す（「あ／たり」のように言葉の途中で切らない） */
+	word-break: auto-phrase;
+	text-wrap: pretty;
+}
+
+/* ゴールの文は大きくし、入口の「KASANE」と同じく水色と濃い青の層を右下へずらして重ねる */
+.band[data-kind="goal"] .message {
+	/* ドット絵のフォント。48px（1マス3px）で描く */
+	font-size: 48px;
+	/*
+	 * 太字（右へ1マスずらした字）と、その太字を右下へ1マス・2マスずらした水色と濃い青の層
+	 * 影は字の形だけから作られるので、層にも太字の分（右へ1マス）を足す
+	 */
+	text-shadow:
+		3px 0 0 currentColor,
+		3px 3px 0 var(--kasane-sky),
+		6px 3px 0 var(--kasane-sky),
+		6px 6px 0 var(--kasane-deep),
+		9px 6px 0 var(--kasane-deep);
+}
+
+/* ルビは小さいので重ねない（にじんで読めなくなる） */
+.band[data-kind="goal"] .message rt {
+	text-shadow: none;
+}
+
+.action {
+	flex-shrink: 0;
+	min-width: 320px;
+}

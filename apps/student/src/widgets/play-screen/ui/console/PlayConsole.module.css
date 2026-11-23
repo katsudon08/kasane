@@ -65,6 +65,8 @@
  * 数字は、札の高さと同じ行の高さで置く（このフォントは行の中の字の中央が0.38emの高さに来るので、数字が札の中央に来る）
  */
 .signNumber {
+	--p: 4px;
+
 	display: inline-block;
 	min-width: 44px;
 	height: 44px;
@@ -82,12 +84,16 @@
 
 /* カードの上限。補足なので面を付けず、数字だけを大きく太くする */
 .limit {
+	--frame-edge: var(--steel-3);
+	--frame-face: var(--wall);
+
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
 	min-height: 64px;
 	padding: 0 16px;
-	border: 2px solid var(--steel-3);
+	border-width: 2px;
+	border-style: solid;
 	border-radius: 14px;
 	color: var(--ink-soft);
 	font-size: 20px;
@@ -125,6 +131,8 @@
 
 /* 左: モニター。カメラ映像と迷路の3Dを重ねる */
 .monitor {
+	--p: 8px;
+
 	position: relative;
 	min-height: 0;
 	overflow: hidden;
@@ -145,6 +153,8 @@
 
 /* 右上のミニマップ。地図のマス目が主役なので、板の丸みは控えめにする */
 .minimap {
+	--p: 4px;
+
 	position: absolute;
 	top: 12px;
 	right: 12px;
@@ -166,6 +176,8 @@
 
 /* 右: 操作盤 */
 .console {
+	--p: 8px;
+
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -177,6 +189,8 @@
 
 /* カードを差しておく受け皿。床のパネルと同じ方眼を薄く引く */
 .tray {
+	--p: 6px;
+
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
@@ -200,14 +214,17 @@
 
 /* 結果。状態は色だけでなく、アイコンと縁の形も添える */
 .result {
+	--frame-edge: var(--tone-edge);
+	--frame-face: var(--tone-soft);
+
 	display: flex;
 	align-items: center;
 	gap: 14px;
 	min-height: 84px;
 	padding: 10px 16px;
-	border: 2px solid var(--tone-edge);
+	border-width: 2px;
+	border-style: solid;
 	border-radius: 14px;
-	background: var(--tone-soft);
 	color: var(--tone-edge);
 	font-size: 22px;
 	font-weight: 700;
@@ -227,6 +244,8 @@
 }
 
 .resultIcon {
+	--p: 5px;
+
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
@@ -235,4 +254,14 @@
 	border-radius: 12px;
 	background: var(--tone-edge);
 	color: #fff;
+}
+
+/* ピクセルの数字の札。ピクセルの字（高さ24px）を札の上下の真ん中に置く */
+[data-signature="true"] .signNumber svg {
+	margin: 10px auto 0;
+}
+
+/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+[data-signature="true"] .sign {
+	--title-size: 32px;
 }

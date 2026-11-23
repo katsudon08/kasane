@@ -21,9 +21,9 @@ const PROGRAM: Program = [
 
 const PHASES = ["build", "running", "paused", "goal", "failure"] as const;
 
-type Args = { phase: ConsolePhase; tutorialNo: number };
+type Args = { phase: ConsolePhase; tutorialNo: number; kasane: boolean };
 
-function Console({ phase, tutorialNo }: Args) {
+function Console({ phase, tutorialNo, kasane }: Args) {
 	const tutorial = TUTORIALS[tutorialNo - 1] ?? TUTORIALS[0];
 	if (tutorial === undefined) return null;
 	// 動かしている間は4まい目（くりかえしの中の「右に曲がる」）、失敗は6まい目でぶつかったことにする
@@ -46,6 +46,7 @@ function Console({ phase, tutorialNo }: Args) {
 			current={current}
 			outcome="bump"
 			cardNumber={6}
+			signature={kasane}
 		/>
 	);
 }
@@ -53,8 +54,9 @@ function Console({ phase, tutorialNo }: Args) {
 const meta = {
 	title: "lab/プレイ画面（操作盤）",
 	component: Console,
-	args: { phase: "build", tutorialNo: 5 },
+	args: { phase: "build", tutorialNo: 5, kasane: true },
 	argTypes: {
+		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの数字）", control: "boolean" },
 		phase: {
 			name: "状態",
 			options: PHASES,

@@ -161,17 +161,6 @@ const ICONS = {
 		".##...##.",
 		".#....##.",
 	],
-	battery: [
-		"...###...",
-		".#######.",
-		".#.....#.",
-		".#.###.#.",
-		".#.....#.",
-		".#.###.#.",
-		".#.....#.",
-		".#.###.#.",
-		".#######.",
-	],
 	cross: [
 		".........",
 		".##...##.",
@@ -213,13 +202,35 @@ function rowsOf(name: PixelIconName): readonly string[] {
 	return ICONS[name];
 }
 
-// アイコンの埋めるマスの位置（左上を0とし、右と下へ数える）
-export function pixelIconCells(name: PixelIconName): (readonly [number, number])[] {
+/*
+ * ゴールの電池（結果の帯のゴールだけで使う）。幅はアイコンと同じ9マスで、縦だけ1マス高い10マス
+ * 3D・2Dの迷路の電池と同じく目盛りを3本にし、枠と目盛り・目盛りどうしの間をどれも1マスにするには、高さが10マス要る
+ */
+export const GOAL_BATTERY: readonly string[] = [
+	"...###...",
+	".#######.",
+	".#.....#.",
+	".#.###.#.",
+	".#.....#.",
+	".#.###.#.",
+	".#.....#.",
+	".#.###.#.",
+	".#.....#.",
+	".#######.",
+];
+
+// 絵の埋めるマスの位置（左上を0とし、右と下へ数える）。「#」が埋めるマス
+export function pixelArtCells(rows: readonly string[]): (readonly [number, number])[] {
 	const cells: (readonly [number, number])[] = [];
-	rowsOf(name).forEach((row, y) => {
+	rows.forEach((row, y) => {
 		for (let x = 0; x < row.length; x++) {
 			if (row.charAt(x) === "#") cells.push([x, y]);
 		}
 	});
 	return cells;
+}
+
+// アイコンの埋めるマスの位置
+export function pixelIconCells(name: PixelIconName): (readonly [number, number])[] {
+	return pixelArtCells(rowsOf(name));
 }

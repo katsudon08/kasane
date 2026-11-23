@@ -7,4 +7,5 @@ export { LockIcon } from "./LockIcon";
 export { PixelDigits } from "./PixelDigits";
 export { default as labStyles } from "./lab.module.css";
 export { PIXEL_GLYPH_HEIGHT, PIXEL_GLYPH_WIDTH, pixelCells } from "./pixel-font";
+export { GOAL_BATTERY, pixelArtCells } from "./pixel-icons";
 export type { PixelIconName } from "./pixel-icons";

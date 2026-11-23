@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react";
 
-import { PixelIcon, labStyles } from "../../../../shared/ui/lab";
+import { GOAL_BATTERY, PixelIcon, labStyles, pixelArtCells } from "../../../../shared/ui/lab";
 
 import classes from "./ResultBanner.module.css";
 
@@ -33,7 +33,7 @@ export function ResultBanner({ kind, message, action }: Props) {
 				<Tape kind={kind} at="top" />
 				<div className={classes.body}>
 					<span className={classes.icon}>
-						<PixelIcon name={kind === "goal" ? "battery" : "alert"} size={72} />
+						{kind === "goal" ? <GoalBattery /> : <PixelIcon name="alert" size={72} />}
 					</span>
 					{/* ゴールの一言は見出しなので、ドット絵のフォントにする。失敗の説明は読ませる文なので、そのまま */}
 					<p
@@ -48,6 +48,29 @@ export function ResultBanner({ kind, message, action }: Props) {
 				<Tape kind={kind} at="bottom" />
 			</div>
 		</div>
+	);
+}
+
+// 1マス8px（失敗の印の72pxのアイコンと同じ点の大きさ）
+const BATTERY_CELL = 8;
+
+// ゴールの電池。目盛り3本を均等に入れるため、アイコンより縦に1マス高い（9×10マス）
+function GoalBattery() {
+	const height = GOAL_BATTERY.length;
+	const width = GOAL_BATTERY[0]?.length ?? 0;
+	return (
+		<svg
+			width={width * BATTERY_CELL}
+			height={height * BATTERY_CELL}
+			viewBox={`0 0 ${width} ${height}`}
+			fill="currentColor"
+			shapeRendering="crispEdges"
+			aria-hidden
+		>
+			{pixelArtCells(GOAL_BATTERY).map(([x, y]) => (
+				<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} />
+			))}
+		</svg>
 	);
 }
 

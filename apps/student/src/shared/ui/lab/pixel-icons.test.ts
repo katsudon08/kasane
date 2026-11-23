@@ -21,7 +21,6 @@ const NAMES: PixelIconName[] = [
 	"trash",
 	"alert",
 	"skip",
-	"battery",
 	"cross",
 	"qr",
 ];
@@ -55,7 +54,7 @@ describe("pixelIconCells", () => {
 	});
 
 	it("左右対称に描いたアイコンは、形の範囲が左右の真ん中にある", () => {
-		for (const name of ["arrowUp", "plus", "star", "lock", "pause", "alert", "battery"] as const) {
+		for (const name of ["arrowUp", "plus", "star", "lock", "pause", "alert"] as const) {
 			const xs = pixelIconCells(name).map(([x]) => x);
 			expect(Math.min(...xs) + Math.max(...xs)).toBe(PIXEL_ICON_SIZE - 1);
 		}

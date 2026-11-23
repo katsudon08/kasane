@@ -28,9 +28,97 @@
 	--amber: #f5b014;
 	--red-edge: #8f1d18;
 	--red-soft: #fde7e6;
+	--kasane-sky: #4dabf7;
+	--kasane-deep: #1452a8;
+
+	/*
+	 * ピクセルの角（KASANEらしさを入れる画面だけで使う）
+	 * 角を、1段の大きさ --p の2段の階段で欠く（入口の「KASANE」の文字や、立方体で組んだロボットと同じ形の言葉）
+	 * 角を丸めた四角は、どのアプリにもある形で、汎用的に見えるため
+	 */
+	--p: 4px;
+	--pixel-clip: polygon(
+		0 calc(var(--p) * 2),
+		var(--p) calc(var(--p) * 2),
+		var(--p) var(--p),
+		calc(var(--p) * 2) var(--p),
+		calc(var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) var(--p),
+		calc(100% - var(--p)) var(--p),
+		calc(100% - var(--p)) calc(var(--p) * 2),
+		100% calc(var(--p) * 2),
+		100% calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) 100%,
+		calc(var(--p) * 2) 100%,
+		calc(var(--p) * 2) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p) * 2),
+		0 calc(100% - var(--p) * 2)
+	);
 
 	background: var(--wall);
 	color: var(--ink);
+}
+
+/*
+ * ピクセルの角にする部品（KASANEらしさを入れる画面だけ）
+ * - pixel: 面だけの部品。角を階段で欠く
+ * - framed: 枠のある部品。枠の色の面を階段で欠き、その内側に面の色の層を同じ階段で欠いて重ねる（枠も階段に沿う）
+ *   枠の色は --frame-edge、面の色は --frame-face、枠の太さはborderの太さ
+ */
+[data-signature="true"] .pixel {
+	border-radius: 0;
+	clip-path: var(--pixel-clip);
+}
+
+.framed {
+	position: relative;
+	border-color: var(--frame-edge);
+	background: var(--frame-face);
+}
+
+[data-signature="true"] .framed {
+	border-color: transparent;
+	border-radius: 0;
+	background: var(--frame-edge);
+	clip-path: var(--pixel-clip);
+}
+
+[data-signature="true"] .framed::before {
+	position: absolute;
+	inset: 0;
+	background: var(--frame-face);
+	clip-path: var(--pixel-clip);
+	content: "";
+}
+
+[data-signature="true"] .framed > * {
+	position: relative;
+}
+
+/*
+ * 重ね（KASANEらしさを入れる画面で、主に押すもの一つだけに使う）
+ * 入口の「KASANE」の文字と同じく、水色と濃い青の層を右下へずらして後ろに重ねる。影ではなく、平らな色の層
+ * 包む要素に付ける（重ねる層は、包まれた部品の形をなぞる）
+ */
+.layers {
+	display: block;
+	align-self: stretch;
+	filter: drop-shadow(4px 4px 0 var(--kasane-sky)) drop-shadow(4px 4px 0 var(--kasane-deep));
+}
+
+/*
+ * KASANEらしさを入れる画面の地。8pxごとに小さなドットを敷き、ドット絵の画面の上にいるように見せる
+ * ドットは字の読みやすさを邪魔しないよう、ごく薄くする
+ */
+.root[data-signature="true"] {
+	background:
+		radial-gradient(circle, rgb(23 48 90 / 0.09) 1px, transparent 1.4px) 0 0 / 8px 8px,
+		var(--wall);
 }
 
 /* アイコンはblockにして、文字の下の余白を持たせない（箱の中央に置いたときにずれない） */
@@ -59,9 +147,12 @@
  * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける（薄い面だけの副ボタンは、押せないように見えた）
  */
 .button {
+	--p: 5px;
 	--face: #fff;
 	--edge: var(--steel-3);
 	--text: #3d4751;
+	--frame-edge: var(--edge);
+	--frame-face: var(--face);
 
 	display: flex;
 	align-items: center;
@@ -69,9 +160,10 @@
 	gap: 8px;
 	min-height: 64px;
 	padding: 6px 12px;
-	border: 2px solid var(--edge);
+	/* 枠の色と面の色はframedが付ける（border-colorを上書きしないよう、太さと線の種類だけを書く） */
+	border-width: 2px;
+	border-style: solid;
 	border-radius: 14px;
-	background: var(--face);
 	color: var(--text);
 	font: inherit;
 	font-size: 20px;
@@ -160,4 +252,35 @@
 
 .pauseIcon {
 	margin-inline: -5px;
+}
+
+/* ボタンの中のピクセル絵のアイコン（27px）。再生・一時停止・山形は、9マスの左右2マスずつ（6px）が空いているので打ち消す */
+.pixelInButton {
+	margin-inline: -6px;
+}
+
+.layers > .button {
+	width: 100%;
+}
+
+/*
+ * 見出しの言葉（KASANEらしさを入れる画面だけ）。ドット絵のフォントで描く
+ * 読ませる文（結果の説明・ボタン・名前）は、読みやすさを優先してBIZ UDPGothicのまま
+ * ルビは字が小さく、ドット絵だと点がつぶれて読めないので、BIZ UDPGothicのまま
+ */
+[data-signature="true"] .display {
+	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
+	font-weight: 400;
+	font-synthesis: none;
+	/*
+	 * 太字のかわりに、同じ字を右へ1マス（1/16em）ずらして重ね、縦の線を2マスの太さにする
+	 * ドット絵の太字の作り方で、点の形がにじまない（見出しは本文の太字より細く見えないようにする）
+	 */
+	text-shadow: 0.0625em 0 0 currentColor;
+}
+
+[data-signature="true"] .display rt {
+	font-family: "BIZ UDPGothic", sans-serif;
+	font-weight: 700;
+	text-shadow: none;
 }

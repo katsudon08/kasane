@@ -1,4 +1,10 @@
 export { Digits } from "./Digits";
 export { LabButton } from "./LabButton";
+export { LabIcon, PixelIcon } from "./LabIcon";
+export { LabLook, useSignature } from "./LabLook";
+export { LabNumber } from "./LabNumber";
 export { LockIcon } from "./LockIcon";
+export { PixelDigits } from "./PixelDigits";
 export { default as labStyles } from "./lab.module.css";
+export { PIXEL_GLYPH_HEIGHT, PIXEL_GLYPH_WIDTH, pixelCells } from "./pixel-font";
+export type { PixelIconName } from "./pixel-icons";

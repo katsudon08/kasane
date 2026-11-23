@@ -4,8 +4,12 @@
  * - toneで色の役割を決める。go（緑・進む）、hold（黄・一時停止）、instruct（青・指示）。なければ副ボタン
  * - primaryで主ボタンの大きさ（高さ84px・26px・太字）にする
  * - nextで、次に押すボタンとしてゆっくり拡大縮小させる
+ * - KASANEらしさを入れる画面では、角をピクセルの角にし、主ボタンには重ね（後ろにずらした色の層）を付ける
+ *   重ねは包む要素に付けるので、そのときはclassNameを包む要素に付ける（並べ方の指定が包む要素に効くように）
  */
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+import { useSignature } from "./LabLook";
 
 import classes from "./lab.module.css";
 
@@ -31,14 +35,24 @@ export function LabButton({
 	type = "button",
 	...rest
 }: Props) {
-	const names = [classes.button, primary && classes.primary, next && classes.next, className]
+	const signature = useSignature();
+	const layered = signature && primary;
+	const names = [
+		classes.button,
+		classes.framed,
+		primary && classes.primary,
+		next && classes.next,
+		!layered && className,
+	]
 		.filter(Boolean)
 		.join(" ");
-	return (
+	const button = (
 		<button type={type} className={names} data-tone={tone} {...rest}>
 			{start}
 			<span className={classes.label}>{children}</span>
 			{end}
 		</button>
 	);
+	if (!layered) return button;
+	return <span className={[classes.layers, className].filter(Boolean).join(" ")}>{button}</span>;
 }

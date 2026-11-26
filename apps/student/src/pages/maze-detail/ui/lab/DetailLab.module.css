@@ -70,23 +70,14 @@
 }
 
 /*
- * QRは、画面の短い辺の7割を上限に、文言・名前・ボタン・余白（合わせて360pxほど）を引いた大きさにする
+ * QRは、画面の短い辺の7割を上限に、文言・ボタン・余白（合わせて310pxほど）を引いた大きさにする
  * マス目がにじまないよう、拡大しても縁をぼかさない
  */
 .qr {
 	display: block;
-	width: min(70dvh, 70vw, calc(100dvh - 360px));
+	width: min(70dvh, 70vw, calc(100dvh - 310px));
 	height: auto;
 	shape-rendering: crispEdges;
-}
-
-.qrName {
-	margin: 0;
-	color: var(--ink);
-	font-size: 24px;
-	font-weight: 700;
-	line-height: 1.3;
-	text-align: center;
 }
 
 .sheetButton {

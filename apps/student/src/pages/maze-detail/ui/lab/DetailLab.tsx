@@ -174,7 +174,11 @@ export function DetailLab({ target, initialOverlay, signature }: Props) {
 // QRの周りの白い余白（マスの数）。カメラがQRの端を見分けられるようにする
 const QUIET_ZONE = 4;
 
-// 「この迷路をQRコードで見せる」。QRは画面の短い辺の7割を上限に、文言・名前・ボタンの分を引いた高さに収める
+/*
+ * 「この迷路をQRコードで見せる」。QRは画面の短い辺の7割を上限に、文言・ボタンの分を引いた高さに収める
+ * QRの下に迷路の名前は出さない（見せる側は名前の出るしょうさい画面から開き、もらう側も読み取るとすぐ名前の出る画面へ移る）
+ * 名前を出さない分、QRを大きくして、教室でも読み取りやすくする（仕様書ではQRの下に名前を出すので、試作だけの変更）
+ */
 function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: () => void }) {
 	const value = useMemo(() => encodeMazeQr(name, maze), [name, maze]);
 	return (
@@ -196,8 +200,6 @@ function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: (
 				role="img"
 				className={classes.qr}
 			/>
-			{/* 児童が入れた名前は、テキストとして描く */}
-			<p className={classes.qrName}>{name}</p>
 			<LabButton tone="instruct" primary className={classes.sheetButton} onClick={onClose}>
 				<ruby>
 					閉<rt>と</rt>

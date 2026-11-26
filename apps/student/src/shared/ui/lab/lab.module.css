@@ -365,3 +365,28 @@
 [data-signature="true"] .sign {
 	--title-size: 32px;
 }
+
+/*
+ * 迷路の2Dの枠（めいろをつくるのマス目・プレイのミニマップ・ホームの迷路の絵で同じ）
+ * 同じ地図を縮めて描くので、枠の太さ・角の丸み・ピクセルの角の段も、地図の大きさに比例させる
+ * 割合は、横長のタブレット（1180×820）のエディタで、枠を含めた一辺528pxに対して、太さ10px・段4px
+ * --map-size に、枠を含めた一辺の長さを渡す（%は使わない。ピクセルの角の計算で、部品自身の大きさの割合になってしまうため）
+ */
+.mapFrame {
+	--map-frame: calc(var(--map-size) * 10 / 528);
+
+	box-sizing: border-box;
+	width: var(--map-size);
+	height: var(--map-size);
+	padding: var(--map-frame);
+	border-radius: var(--map-frame);
+	background: #3d4751;
+}
+
+/* ピクセルの角。段も地図の大きさに比例させる */
+[data-signature="true"] .mapFrame {
+	--p: calc(var(--map-size) * 4 / 528);
+
+	border-radius: 0;
+	clip-path: var(--pixel-clip);
+}

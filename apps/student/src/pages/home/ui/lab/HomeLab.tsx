@@ -195,11 +195,13 @@ export function HomeLab({ name, clearedCount, mazes, signature }: Props) {
 								// 児童が入れた名前は、テキストとして描く
 								title={maze.name}
 								thumb={
-									<MazeMap
-										maze={maze.data}
-										layer={startLayer(maze.data)}
-										className={classes.thumbMap}
-									/>
+									<span className={`${labStyles.mapFrame} ${classes.thumbFrame}`}>
+										<MazeMap
+											maze={maze.data}
+											layer={startLayer(maze.data)}
+											className={classes.thumbMap}
+										/>
+									</span>
 								}
 								mark={null}
 							>

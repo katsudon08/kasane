@@ -91,7 +91,7 @@ export function PlayConsole({
 					<section className={`${classes.monitor} ${labStyles.pixel}`} aria-label="カメラと迷路">
 						<FacilityScene maze={tutorial.maze} holeStyle="pit" className={classes.scene} />
 						{/* 丸みと余白は外側の板に付ける（地図の絵に付けると、四隅のマスが丸く切り取られる） */}
-						<div className={`${classes.minimap} ${labStyles.pixel}`}>
+						<div className={`${labStyles.mapFrame} ${classes.minimap}`}>
 							<MazeMap
 								maze={tutorial.maze}
 								layer={startLayer(tutorial.maze)}

@@ -72,6 +72,8 @@
 	--p: 8px;
 
 	position: relative;
+	/* ミニマップの大きさを、モニターの幅の割合（cqw）で決めるため */
+	container-type: inline-size;
 	min-height: 0;
 	overflow: hidden;
 	border-radius: 18px;
@@ -91,15 +93,12 @@
 
 /* 右上のミニマップ。地図のマス目が主役なので、板の丸みは控えめにする */
 .minimap {
-	--p: 4px;
+	/* 枠を含めた一辺。モニターの幅の3割まで。枠の太さは、エディタのマス目と同じ割合で地図の大きさに比例する */
+	--map-size: min(30cqw, 168px);
 
 	position: absolute;
 	top: 12px;
 	right: 12px;
-	width: min(30%, 168px);
-	padding: 6px;
-	border-radius: 6px;
-	background: #fff;
 	pointer-events: none;
 }
 
@@ -110,6 +109,7 @@
 .minimapMap {
 	display: block;
 	width: 100%;
+	height: 100%;
 }
 
 /* 右: 操作盤 */

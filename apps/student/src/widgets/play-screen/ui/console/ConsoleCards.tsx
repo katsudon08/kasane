@@ -19,7 +19,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 
-import { CardName, programRows } from "../../../../features/edit-program";
+import { CardName, cardNumbers, pathKey, programRows } from "../../../../features/edit-program";
 import type { CurrentCard, Cursor, ProgramRow } from "../../../../features/edit-program";
 import { LabIcon, LabNumber, labStyles } from "../../../../shared/ui/lab";
 import type { PixelIconName } from "../../../../shared/ui/lab";
@@ -85,6 +85,8 @@ export function ConsoleCards({
 		() => programRows(program, { collapsed, cursor, current: currentPath }),
 		[program, collapsed, cursor, currentPath],
 	);
+	// 番号は、机に並べたカードの順に、「くりかえし終わり」も1枚として数える（カードの枚数の上限と同じ数え方）
+	const numbers = useMemo(() => cardNumbers(program), [program]);
 
 	// 差し込み口か、今のカード・止まったカードが見えるように、受け皿を送る
 	const list = useRef<HTMLDivElement>(null);
@@ -104,6 +106,7 @@ export function ConsoleCards({
 							<Rails depth={row.depth} />
 							<CardBody
 								row={row}
+								number={numbers.card.get(pathKey(row.path)) ?? row.number}
 								highlight={
 									current !== null && samePath(current.path, row.path)
 										? current.failed
@@ -128,7 +131,7 @@ export function ConsoleCards({
 									disabled={!editable}
 								>
 									<span className={classes.line}>
-										<span className={classes.number} />
+										<span className={classes.number}>{numbers.end.get(pathKey(row.path))}</span>
 										<span className={`${classes.badge} ${labStyles.pixel}`}>
 											<LabIcon
 												name="repeat"
@@ -180,14 +183,16 @@ function Rails({ depth }: { depth: number }) {
 
 type CardBodyProps = {
 	row: Extract<ProgramRow, { kind: "card" }>;
+	// 並べたカードの番号（くりかえし終わりも数える）
+	number: number;
 	highlight: "none" | "current" | "failed";
 	editable: boolean;
 	onCursor: (cursor: Cursor) => void;
 	onToggle: (path: number[]) => void;
 };
 
-function CardBody({ row, highlight, editable, onCursor, onToggle }: CardBodyProps) {
-	const { command, number, open, path } = row;
+function CardBody({ row, number, highlight, editable, onCursor, onToggle }: CardBodyProps) {
+	const { command, open, path } = row;
 	const Icon = CARD_ICONS[command.type];
 
 	return (

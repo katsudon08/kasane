@@ -10,13 +10,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ConsolePhase } from "./console/PlayConsole";
 import { PlayConsole } from "./console/PlayConsole";
 
-// 1 前、2 くりかえす［3 前、4 右］、5 うめる、6 前、7 左
+/*
+ * 1 前、2 くりかえす［3 前、4 右］、5 くりかえし終わり、6 うめる、7 前
+ * 番号は、くりかえし終わりも1枚と数える。問題5の上限（7まい）ちょうどにする
+ */
 const PROGRAM: Program = [
 	{ type: "forward" },
 	{ type: "repeat", times: 2, body: [{ type: "forward" }, { type: "right" }] },
 	{ type: "fill" },
 	{ type: "forward" },
-	{ type: "left" },
 ];
 
 const PHASES = ["build", "running", "paused", "goal", "failure"] as const;
@@ -26,7 +28,7 @@ type Args = { phase: ConsolePhase; tutorialNo: number; kasane: boolean };
 function Console({ phase, tutorialNo, kasane }: Args) {
 	const tutorial = TUTORIALS[tutorialNo - 1] ?? TUTORIALS[0];
 	if (tutorial === undefined) return null;
-	// 動かしている間は4まい目（くりかえしの中の「右に曲がる」）、失敗は6まい目でぶつかったことにする
+	// 動かしている間は4まい目（くりかえしの中の「右に曲がる」）、失敗は7まい目（最後の「前に進む」）でぶつかったことにする
 	const current =
 		phase === "running" || phase === "paused"
 			? { path: [1, 1], failed: false }
@@ -45,7 +47,7 @@ function Console({ phase, tutorialNo, kasane }: Args) {
 			phase={phase}
 			current={current}
 			outcome="bump"
-			cardNumber={6}
+			cardNumber={7}
 			signature={kasane}
 		/>
 	);

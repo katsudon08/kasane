@@ -279,3 +279,16 @@
 [data-signature="true"] .line .mark {
 	vertical-align: calc(0.38em - 13.5px);
 }
+
+/*
+ * カードの番号（KASANEらしさを入れる画面だけ）。見出しと同じドット絵のフォントで描く
+ * 補足なので太字にせず、灰色のまま。名前と同じ24pxにすると、字の形の中央（ベースラインから約0.38em）が名前とそろう
+ * 24pxは1点が1.5pxだが、タブレットの画面（1pxに2画素）では1点が3画素になり、点がにじまない
+ */
+[data-signature="true"] .number {
+	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
+	font-size: 24px;
+	font-weight: 400;
+	font-synthesis: none;
+	vertical-align: 0;
+}

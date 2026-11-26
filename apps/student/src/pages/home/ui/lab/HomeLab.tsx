@@ -88,9 +88,16 @@ export function HomeLab({ name, clearedCount, mazes, signature }: Props) {
 									key={tutorial.no}
 									kind="tutorial"
 									state={state}
-									title={`${tutorial.no}. ${plainText(tutorial.name)}`}
+									title={`Lv.${tutorial.no} ${plainText(tutorial.name)}`}
 									thumb={
-										<LabNumber value={tutorial.no} size={64} className={classes.tutorialNumber} />
+										/*
+										 * 問題の番号を「Lv.」（レベル）として見せる。授業で児童が、番号を難しさの段階と受け取っていたため
+										 * 「Lv.」は番号より小さくし、番号とベースラインをそろえて、まとまりをサムネイルの真ん中に置く
+										 */
+										<span className={classes.level} data-digit={tutorial.no}>
+											<span className={`${classes.levelLabel} ${labStyles.display}`}>Lv.</span>
+											<LabNumber value={tutorial.no} size={64} className={classes.tutorialNumber} />
+										</span>
 									}
 									mark={
 										state === "cleared" ? (

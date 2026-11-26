@@ -362,9 +362,42 @@
 	vertical-align: calc(0.38 * var(--title-size) - 22px);
 }
 
-/* ドット絵のフォントの番号を、札（44px）の上下の真ん中に置く（字の高さは大文字の高さ0.787em） */
-[data-signature="true"] .signNumber .dotDigits {
-	margin-top: calc((44px - 0.787em) / 2);
+/* 札の中の「Lv.」。番号より小さくし、番号と同じ行に置く */
+.signLevelLabel {
+	margin-right: 2px;
+	font-size: 20px;
+}
+
+/*
+ * ドット絵のフォントの札の中: 「Lv.」と番号を、ベースラインをそろえて横に並べ、札（44px）の上下の真ん中に置く
+ * どちらも字の高さだけを箱にするので、まとまりの高さは番号（32px）の大文字の高さ（0.787em）になる
+ */
+[data-signature="true"] .signLevel {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	margin-top: calc((44px - 32px * 0.787) / 2);
+}
+
+/* 数字ごとの右の余白の違い（「1」は広く、「4」は狭い）で形が左右に寄る分を、半分だけずらして札の真ん中に置く */
+[data-signature="true"] .signLevel {
+	translate: -0.5px 0;
+}
+
+[data-signature="true"] .signLevel[data-digit="1"] {
+	translate: 1.5px 0;
+}
+
+[data-signature="true"] .signLevel[data-digit="4"] {
+	translate: -0.8px 0;
+}
+
+[data-signature="true"] .signLevelLabel {
+	display: block;
+	/* 20pxの決まりより大きく、1点が1.5px（タブレットでは3画素）になる24px */
+	font-size: 24px;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
 }
 
 /* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */

@@ -189,11 +189,48 @@
 	white-space: nowrap;
 }
 
-/* 問題の番号 */
-.tutorialNumber {
+/* 問題の番号と「Lv.」。番号の前に「Lv.」を小さく置き、ベースラインをそろえる */
+.level {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
 	color: var(--ink);
+}
+
+.tutorialNumber {
 	font-size: 56px;
 	font-weight: 700;
+}
+
+/* 「Lv.」。字の高さだけを箱にして、番号とベースラインでそろえる */
+.levelLabel {
+	display: block;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+[data-signature="true"] .levelLabel {
+	font-size: 32px;
+}
+
+/*
+ * ドット絵のフォントで、「Lv.」と番号のまとまりの形を、サムネイルの左右の真ん中に置く
+ * まとまりの箱は真ん中にあるが、数字ごとに右の余白が違う（「1」は広く、「4」は狭い）ので、形は左右に寄る
+ * 余白の差の半分だけずらす（このフォントの数字の右の余白は、「1」が0.152em、「4」が0.002em、ほかは0.028em。番号は64px）
+ */
+[data-signature="true"] .level {
+	translate: -0.55px 0;
+}
+
+[data-signature="true"] .level[data-digit="1"] {
+	translate: 3.4px 0;
+}
+
+[data-signature="true"] .level[data-digit="4"] {
+	translate: -1.4px 0;
 }
 
 /* クリア済み: 黄色の星 */
@@ -211,7 +248,7 @@
 	color: #fff;
 }
 
-.card[data-state="next"] .tutorialNumber,
+.card[data-state="next"] .level,
 .card[data-state="next"] .mark {
 	color: #fff;
 }
@@ -240,7 +277,7 @@
 	color: #aab2bb;
 }
 
-.card[data-state="locked"] .tutorialNumber,
+.card[data-state="locked"] .level,
 .card[data-state="locked"] .mark {
 	color: #aab2bb;
 }

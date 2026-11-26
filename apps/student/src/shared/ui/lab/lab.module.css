@@ -356,9 +356,9 @@
 	vertical-align: calc(0.38 * var(--title-size) - 22px);
 }
 
-/* ピクセルの数字の札。ピクセルの字（高さ24px）を札の上下の真ん中に置く */
-[data-signature="true"] .signNumber svg {
-	margin: 10px auto 0;
+/* ドット絵のフォントの番号を、札（44px）の上下の真ん中に置く（字の高さは大文字の高さ0.787em） */
+[data-signature="true"] .signNumber .dotDigits {
+	margin-top: calc((44px - 0.787em) / 2);
 }
 
 /* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
@@ -465,4 +465,16 @@
 
 	border-radius: 0;
 	clip-path: var(--pixel-clip);
+}
+
+/*
+ * ドット絵のフォントの数字（KASANEらしさを入れる画面。LabNumberが付ける）
+ * 上下: 字の高さ（大文字の高さとベースライン）だけを箱にし、数字の形がベースラインより下へ出る分（0.028em）の半分だけ上げる
+ * 左右: このフォントの数字は左右の余白が同じ。太字にするために右へ1マス（1/16em）ずらして重ねた分の半分だけ左へずらす
+ */
+.dotDigits {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+	translate: -0.03125em -0.014em;
 }

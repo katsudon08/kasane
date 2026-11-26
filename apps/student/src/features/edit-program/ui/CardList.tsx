@@ -1,7 +1,8 @@
 /*
  * カードの並び（仕様書README.mdの「プログラムをつくる」「ロボットを動かす」）
  * - 木構造をそのまま表示する。くりかえしの中の命令は字下げし、エディタのインデントの線のような縦線を引く
- * - 左端に番号（木を上から数えた順）、右端にゴミ箱。くりかえしは回数のボタンと開閉ボタン
+ * - 左端に番号（机に並べたカードを上から数えた順。「くりかえし終わり」も1枚と数え、番号を振る）、右端にゴミ箱
+ *   くりかえしは回数のボタンと開閉ボタン
  * - 開いているくりかえしの中の命令の下に、「くりかえし終わり」の行を出す
  * - カードを押すと、そのカードの直後が差し込み位置になる。差し込み位置は太い青の線と「ここに入る」の印で示す
  * - 動かしている間の今のカードは枠と色とアイコンで示す（止まったカードは赤）
@@ -12,6 +13,7 @@ import { ActionIcon, UnstyledButton } from "@mantine/core";
 import { ArrowRight, ChevronDown, ChevronRight, CircleX, Play, Trash2 } from "lucide-react";
 import { memo, useEffect, useMemo, useRef } from "react";
 
+import { cardNumbers, pathKey } from "../lib/card-numbers";
 import type { Cursor } from "../lib/program-edit";
 import { programRows } from "../lib/program-rows";
 import type { ProgramRow } from "../lib/program-rows";
@@ -82,6 +84,8 @@ export function CardList({
 		() => programRows(program, { collapsed, cursor, current: currentPath }),
 		[program, collapsed, cursor, currentPath],
 	);
+	// 番号は、カードの枚数の上限や失敗の文言と同じく、「くりかえし終わり」も1枚と数える
+	const numbers = useMemo(() => cardNumbers(program), [program]);
 
 	// 差し込み位置か今のカードが見えるように、並びを送る
 	const list = useRef<HTMLDivElement>(null);
@@ -102,7 +106,7 @@ export function CardList({
 							<CardRow
 								command={row.command}
 								path={row.path}
-								number={row.number}
+								number={numbers.card.get(pathKey(row.path)) ?? row.number}
 								depth={row.depth}
 								open={row.open}
 								cursor={row.cursor}
@@ -123,6 +127,7 @@ export function CardList({
 						)}
 						{row.kind === "end" && (
 							<EndRow
+								number={numbers.end.get(pathKey(row.path))}
 								depth={row.depth}
 								cursor={row.cursor}
 								editable={editable}
@@ -283,6 +288,8 @@ const CardRow = memo(function CardRow({
 }, sameRow);
 
 type EndRowProps = {
+	// 「くりかえし終わり」のカードの番号
+	number: number | undefined;
 	depth: number;
 	cursor: Cursor;
 	editable: boolean;
@@ -290,7 +297,7 @@ type EndRowProps = {
 };
 
 // 開いているくりかえしの「くりかえし終わり」。押すと、くりかえしの直後が差し込み位置になる
-const EndRow = memo(function EndRow({ depth, cursor, editable, onCursor }: EndRowProps) {
+const EndRow = memo(function EndRow({ number, depth, cursor, editable, onCursor }: EndRowProps) {
 	return (
 		<div className={classes.row}>
 			<Guides depth={depth} />
@@ -301,7 +308,7 @@ const EndRow = memo(function EndRow({ depth, cursor, editable, onCursor }: EndRo
 					disabled={!editable}
 					aria-label="くりかえしの後ろに入れる"
 				>
-					<span className={classes.number} />
+					<span className={classes.number}>{number}</span>
 					<span className={classes.name}>
 						<CardName type="end" />
 					</span>

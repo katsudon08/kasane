@@ -1,0 +1,350 @@
+/*
+ * 「ロボットの試験場」のめいろをつくる / 変える画面（UI設計の先行作業の試作）
+ * 色・ボタン・上部・確認の板は、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと部品だけを置く
+ * - 情報の強弱: 画面の名前（32px）、マス目と主ボタン、道具・階・大きさ（20px・太字）、見出し（20px・灰色）
+ * - タップできる部分は64px四方以上
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	height: 100dvh;
+	min-height: 640px;
+	padding: 14px 18px 18px;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* 迷路の名前。見出しを左、入力欄を右に置く */
+.nameField {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 12px;
+}
+
+.nameLabel {
+	color: var(--ink-soft);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+.nameBox {
+	--p: 4px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	width: 320px;
+	min-height: 60px;
+	border-width: 2px;
+	border-style: solid;
+	border-radius: 12px;
+}
+
+/* 書いている間は、縁を青にして、今ここに字が入ることを示す */
+.nameBox:focus-within {
+	--frame-edge: var(--blue);
+}
+
+.nameInput {
+	width: 100%;
+	min-width: 0;
+	padding: 0 16px;
+	border: 0;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	font-size: 22px;
+	font-weight: 700;
+	outline: none;
+}
+
+/* 左にマス目の板、右に道具の板。プレイ画面と同じく半分ずつ */
+.main {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 18px;
+	min-height: 0;
+}
+
+.board,
+.console {
+	--p: 8px;
+
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-height: 0;
+	padding: 16px;
+	border-radius: 18px;
+	background: #fff;
+}
+
+.board {
+	position: relative;
+}
+
+/* 階の切り替え: 減らす（−）・1F 2F 3F・足す（＋）を一列に並べる */
+.layerControls {
+	display: flex;
+	flex-shrink: 0;
+	justify-content: center;
+	gap: 10px;
+}
+
+.tabs {
+	display: flex;
+	gap: 6px;
+}
+
+/* 階・大きさ・道具・足す減らすのボタンは、白い面に灰色の枠（副ボタンと同じ） */
+.step,
+.tab,
+.size,
+.tool {
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 64px;
+	padding: 4px 12px;
+	border-width: 2px;
+	border-style: solid;
+	border-radius: 14px;
+	color: var(--ink);
+	font: inherit;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.step {
+	--p: 5px;
+
+	width: 64px;
+	padding: 0;
+}
+
+.tab {
+	--p: 5px;
+
+	width: 84px;
+}
+
+/* 選んでいるもの（今の階・大きさ・道具）は、青の枠と色の面。今の階と大きさは青の塗りつぶし */
+.tab[data-selected],
+.size[data-selected] {
+	--frame-edge: var(--blue);
+	--frame-face: var(--blue);
+
+	color: #fff;
+}
+
+.tool[data-selected] {
+	--frame-edge: var(--blue);
+	--frame-face: var(--blue-soft);
+
+	border-width: 4px;
+	color: #0b3d80;
+}
+
+/* まだない階・形を変えた後の大きさは、点線の枠で薄く（押せない） */
+.tab:disabled,
+.size:disabled {
+	--frame-edge: var(--steel-3);
+	--frame-face: var(--steel-1);
+
+	border-style: dashed;
+	color: var(--ink-faint);
+	cursor: default;
+}
+
+[data-signature="true"] .tab:disabled,
+[data-signature="true"] .size:disabled {
+	--frame-edge: var(--steel-2);
+}
+
+/* マス目を置く場所。残りの高さと幅のうち、短いほうに合わせた正方形にする */
+.gridArea {
+	display: grid;
+	flex: 1;
+	place-items: center;
+	min-height: 0;
+	container-type: size;
+}
+
+/*
+ * マス目の枠（共通の迷路の2Dの枠）。残りの高さと幅のうち、短いほうに合わせた正方形にする
+ * 枠の太さは地図の大きさに比例し、横長のタブレットで10pxになる
+ */
+.grid {
+	--map-size: min(100cqw, 100cqh);
+}
+
+.gridInner {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+.gridMap {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.gridCells {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+}
+
+.gridCell {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.gridCell:focus-visible {
+	outline: 4px solid var(--blue);
+	outline-offset: -4px;
+}
+
+/* 置けない理由の札を置く場所。マス目の下の端に重ね、下のマスのタップは邪魔しない */
+.notice {
+	position: absolute;
+	right: 16px;
+	bottom: 16px;
+	left: 16px;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+
+/*
+ * 置けない理由の札。黄と黒の規制線の縞で縁取る（プレイ画面の失敗の帯と同じ言葉）
+ * KASANEらしさを入れない画面では、縞のかわりに黄色の太い枠にする
+ */
+.noticeCard {
+	--p: 6px;
+	--frame-edge: repeating-linear-gradient(-45deg, #f5c400 0 10px, #1d2126 10px 20px);
+	--frame-face: #fffbea;
+
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: 100%;
+	padding: 12px 18px;
+	border: 6px solid var(--amber);
+	border-radius: 14px;
+	background: #fffbea;
+}
+
+[data-signature="true"] .noticeCard {
+	border-color: transparent;
+}
+
+.noticeIcon {
+	--p: 4px;
+
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	background: var(--amber);
+	color: var(--ink);
+}
+
+.noticeText {
+	margin: 0;
+	color: var(--ink);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+/* 右の道具の板。見出しを上に置いた区切りを縦に並べ、主ボタンをいちばん下に置く */
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.sectionLabel {
+	color: var(--ink-soft);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+.sizes {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.size {
+	--p: 5px;
+
+	gap: 10px;
+}
+
+/* 大きさの見本の方眼。選んでいるときは白、ほかは青 */
+.sizeGrid {
+	color: var(--blue);
+}
+
+.size[data-selected] .sizeGrid {
+	color: #fff;
+}
+
+.size:disabled .sizeGrid {
+	color: var(--ink-faint);
+}
+
+.palette {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.tool {
+	--p: 5px;
+
+	justify-content: flex-start;
+	gap: 12px;
+	min-height: 72px;
+	padding: 6px 10px;
+}
+
+/* 道具の印。マス目のマスと同じ絵を、同じ四角のまま描く（角を丸めたり欠いたりしない） */
+.toolIcon {
+	display: block;
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+}
+
+.toolIcon > svg {
+	width: 100%;
+	height: 100%;
+}
+
+.save {
+	display: grid;
+	margin-top: auto;
+}

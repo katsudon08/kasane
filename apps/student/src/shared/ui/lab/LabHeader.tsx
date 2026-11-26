@@ -13,9 +13,14 @@ import { LabNumber } from "./LabNumber";
 
 import classes from "./lab.module.css";
 
-export function LabBackButton({ label }: { label: string }) {
+export function LabBackButton({ label, onClick }: { label: string; onClick?: () => void }) {
 	return (
-		<button type="button" className={`${classes.back} ${classes.pixel}`} aria-label={label}>
+		<button
+			type="button"
+			className={`${classes.back} ${classes.pixel}`}
+			aria-label={label}
+			onClick={onClick}
+		>
 			<LabIcon
 				name="chevronLeft"
 				size={36}

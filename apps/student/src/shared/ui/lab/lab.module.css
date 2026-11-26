@@ -114,7 +114,13 @@
 .layers {
 	display: block;
 	align-self: stretch;
-	filter: drop-shadow(4px 4px 0 var(--kasane-sky)) drop-shadow(4px 4px 0 var(--kasane-deep));
+	/*
+	 * ずらす幅は、包んだ部品のピクセルの角の段と同じにする（ボタンは5px）
+	 * 段と違う幅でずらすと、右上と左下で、層の階段が部品の階段から外れて細い切れ端が出る
+	 * 段の違う部品を包むときは、包む要素で --layer-step を決める
+	 */
+	filter: drop-shadow(var(--layer-step, 5px) var(--layer-step, 5px) 0 var(--kasane-sky))
+		drop-shadow(var(--layer-step, 5px) var(--layer-step, 5px) 0 var(--kasane-deep));
 }
 
 /*

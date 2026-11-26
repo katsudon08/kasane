@@ -1,14 +1,18 @@
 /*
  * 「ロボットの試験場」のめいろをつくる / 変える画面の試作（UI設計の先行作業。仕様書の見た目とは別）
  * 編集は本物の処理を使うので、マスをタップして塗れる。サーバーには送らない
- * 「画面」で、新しく作る（5×5・1階・すべてゆか）と、変える（問題5の迷路・2階）を切り替える
+ * 「画面」で、新しく作る（5×5・1階・すべてゆかから）と、変える（問題5の迷路・2階）を切り替える
+ * 「段階」で、作る流れのどこから見るか（大きさを選ぶ・作っている間・名前を決める）を選ぶ
  */
 import { TUTORIALS } from "@kasane/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { createMaze } from "../../../features/edit-maze";
 import type { EditError } from "../../../features/edit-maze";
+import type { EditorPhase } from "./lab/EditorLab";
 import { EditorLab } from "./lab/EditorLab";
+
+const PHASES = ["size", "edit", "name"] as const;
 
 const ERRORS = [
 	"none",
@@ -20,19 +24,23 @@ const ERRORS = [
 
 type Args = {
 	kind: "new" | "edit";
+	phase: EditorPhase;
 	leaving: boolean;
 	error: (typeof ERRORS)[number];
 	kasane: boolean;
 };
 
-function Editor({ kind, leaving, error, kasane }: Args) {
+function Editor({ kind, phase, leaving, error, kasane }: Args) {
 	const maze = kind === "new" ? createMaze(5) : (TUTORIALS[4]?.maze ?? createMaze(5));
 	const pinnedError: EditError | null = error === "none" ? null : error;
+	// 変えるときは大きさを選ばないので、大きさの段階からは始めない
+	const initialPhase = kind === "edit" && phase === "size" ? "edit" : phase;
 	return (
 		<EditorLab
 			// 状態を変えたら、最初の形に戻す
-			key={`${kind}-${String(leaving)}-${error}`}
+			key={`${kind}-${initialPhase}-${String(leaving)}-${error}`}
 			kind={kind}
+			initialPhase={initialPhase}
 			initialName={kind === "new" ? "めいろ1" : "ぐるぐるめいろ"}
 			initialMaze={maze}
 			leaving={leaving}
@@ -45,7 +53,7 @@ function Editor({ kind, leaving, error, kasane }: Args) {
 const meta = {
 	title: "lab/めいろをつくる",
 	component: Editor,
-	args: { kind: "new", leaving: false, error: "none", kasane: true },
+	args: { kind: "new", phase: "size", leaving: false, error: "none", kasane: true },
 	argTypes: {
 		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		kind: {
@@ -54,6 +62,14 @@ const meta = {
 			control: {
 				type: "inline-radio",
 				labels: { new: "めいろをつくる", edit: "めいろを変える" },
+			},
+		},
+		phase: {
+			name: "段階",
+			options: PHASES,
+			control: {
+				type: "inline-radio",
+				labels: { size: "大きさを選ぶ", edit: "作っている間", name: "名前を決める" },
 			},
 		},
 		leaving: { name: "やめる確認を開く", control: "boolean" },
@@ -79,10 +95,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const New: Story = {};
+export const ChooseSize: Story = {};
 
-export const Edit: Story = { args: { kind: "edit" } };
+export const New: Story = { args: { phase: "edit" } };
 
-export const CannotPlace: Story = { args: { kind: "edit", error: "teleportTargetBlocked" } };
+export const Naming: Story = { args: { phase: "name" } };
 
-export const Leaving: Story = { args: { leaving: true } };
+export const Edit: Story = { args: { kind: "edit", phase: "edit" } };
+
+export const CannotPlace: Story = {
+	args: { kind: "edit", phase: "edit", error: "teleportTargetBlocked" },
+};
+
+export const Leaving: Story = { args: { phase: "edit", leaving: true } };

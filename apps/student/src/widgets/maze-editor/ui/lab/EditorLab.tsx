@@ -1,13 +1,15 @@
 /*
  * 「ロボットの試験場」のめいろをつくる / 変える画面の試作（UI設計の先行作業。仕様書の見た目とは別）
  * 編集は本物の処理（editorReducer・features/edit-maze）を使うので、Storybookの中で実際にマスを塗れる。サーバーには送らない
- * - 上部はプレイ画面・しょうさい画面と同じ（もどる・画面の名前）。右の端に「迷路の名前」の入力欄
+ * 一度しか使わないものを、作っている間の画面から外し、作る流れを3つに分ける（仕様書では同じ画面に置くので、試作だけの変更）
+ * 1. 作り始め（新しく作るときだけ）: 「どの大きさの迷路を作る？」と聞き、大きさの見本を押すと作り始める
+ * 2. 作っている間: 階の切り替え・マス目・3Dの見本・道具・「できあがり」だけを置く
+ * 3. できあがり: 名前を決める板を出し、名前を決めてから終える
+ * - 上部はプレイ画面・しょうさい画面と同じ（もどる・画面の名前）
  * - 迷路のマス（マス目と道具の印）は、迷路の2Dと同じ四角のまま。マス目を囲む枠は、ほかの板と同じくピクセルの角にする
- * - 左はマス目の板: 階の切り替え（−・1F 2F 3F・＋）とマス目。置けないときは、マス目の下に規制線のテープの札で理由を出す
- *   （プレイ画面の失敗の帯と同じ言葉の小さな形。モーダルにはせず、3秒ほどで消す）
- * - 右は道具の板: 大きさ（新しく作るときだけ）・作っている迷路の3Dの見本・道具・主ボタン「できあがり」
- *   大きさと道具はボタンの形と絵で分かるので、見出しは置かない。3Dの見本が残りの高さを使う
- * - もどるを押すと、やめる確認を出す（注意なので黄色）
+ * - 選んでいるものの色を分ける。塗る道具は青、今の階は紺（どちらも青だと、どれが塗る道具か一目で分からなかった）
+ * - 置けないときは、マス目の下に規制線のテープの札で理由を出す（モーダルにはせず、3秒ほどで消す）
+ * - もどるを押すと、作っている間はやめる確認を出す（注意なので黄色）
  */
 import { WALL } from "@kasane/core";
 import type { Cell, Maze } from "@kasane/core";
@@ -16,7 +18,7 @@ import { memo, useCallback, useEffect, useReducer, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 import { CellIcon, FacilityScene, MazeMap } from "../../../../entities/maze";
-import { EditErrorText, MAX_LAYERS } from "../../../../features/edit-maze";
+import { EditErrorText, MAX_LAYERS, createMaze } from "../../../../features/edit-maze";
 import type { EditError, MazeSize } from "../../../../features/edit-maze";
 import { NAME_MAX_LENGTH, nameOf } from "../../../../shared/lib/name";
 import {
@@ -26,6 +28,7 @@ import {
 	LabIcon,
 	LabLook,
 	LabNumber,
+	LabSheet,
 	LabTitle,
 	labStyles,
 } from "../../../../shared/ui/lab";
@@ -83,8 +86,16 @@ const TOOLS: readonly { cell: Cell; label: ReactNode; spoken?: string }[] = [
 	{ cell: "key", label: "かぎ" },
 ];
 
+// 作る流れの段階。size: 大きさを選ぶ、edit: 作っている間、name: 名前を決める
+export type EditorPhase = "size" | "edit" | "name";
+
+// 大きさの見本。大きさごとの、作り始めの迷路（すべてゆか・左上にスタート・右下にゴール）
+const SIZE_PREVIEWS = SIZES.map((size) => ({ size, maze: createMaze(size) }));
+
 type Props = {
 	kind: "new" | "edit";
+	// 最初の段階（変えるときは、大きさを選ばないので edit か name）
+	initialPhase: EditorPhase;
 	initialName: string;
 	initialMaze: Maze;
 	// 最初からやめる確認を開いておくか
@@ -96,6 +107,7 @@ type Props = {
 
 export function EditorLab({
 	kind,
+	initialPhase,
 	initialName,
 	initialMaze,
 	leaving: initialLeaving,
@@ -103,10 +115,11 @@ export function EditorLab({
 	signature,
 }: Props) {
 	const [state, dispatch] = useReducer(editorReducer, initialMaze, initialEditorState);
-	const { maze, layer, edited, error } = state;
+	const { maze, layer, error } = state;
 	const [tool, setTool] = useState<Cell>(WALL);
 	const [input, setInput] = useState(initialName);
 	const [leaving, setLeaving] = useState(initialLeaving);
+	const [phase, setPhase] = useState<EditorPhase>(initialPhase);
 	const reason = pinnedError ?? error?.reason ?? null;
 
 	useEffect(() => {
@@ -115,7 +128,6 @@ export function EditorLab({
 		return () => clearTimeout(timer);
 	}, [error]);
 
-	const size = maze.layers[0]?.length ?? 0;
 	// マス目を描き直さないよう、道具が変わったときだけ関数を作り直す
 	const onTap = useCallback(
 		(y: number, x: number) => dispatch({ type: "cellTapped", y, x, tool }),
@@ -133,7 +145,8 @@ export function EditorLab({
 				<header className={classes.header}>
 					<LabBackButton
 						label={kind === "new" ? "ホームにもどる" : "迷路のしょうさいにもどる"}
-						onClick={() => setLeaving(true)}
+						// 大きさを選ぶ間は、まだ何も作っていないので確かめない（試作では何もしない）
+						onClick={() => phase !== "size" && setLeaving(true)}
 					/>
 					<LabTitle>
 						<ruby>
@@ -156,122 +169,194 @@ export function EditorLab({
 							</>
 						)}
 					</LabTitle>
-					<label className={classes.nameField}>
-						<span className={classes.nameLabel}>
-							<ruby>
-								迷路<rt>めいろ</rt>
-							</ruby>
-							の
-							<ruby>
-								名前<rt>なまえ</rt>
-							</ruby>
-						</span>
-						<span className={`${classes.nameBox} ${labStyles.framed}`}>
-							<input
-								className={classes.nameInput}
-								value={input}
-								maxLength={NAME_MAX_LENGTH}
-								onChange={(event) => setInput(event.currentTarget.value)}
-							/>
-						</span>
-					</label>
 				</header>
 
-				<div className={classes.main}>
-					<section className={`${classes.board} ${labStyles.pixel}`} aria-label="マス目">
-						<div className={classes.layerControls}>
-							<StepButton label="階を減らす" onClick={() => dispatch({ type: "layerRemoved" })}>
-								<LabIcon name="minus" size={27} fallback={<Minus aria-hidden size={32} />} />
-							</StepButton>
-							<div className={classes.tabs} role="group" aria-label="階">
-								{Array.from({ length: MAX_LAYERS }, (_, index) => (
+				{phase === "size" ? (
+					<SizeStep
+						onChoose={(size) => {
+							dispatch({ type: "sizeChosen", size });
+							setPhase("edit");
+						}}
+					/>
+				) : (
+					<div className={classes.main}>
+						<section className={`${classes.board} ${labStyles.pixel}`} aria-label="マス目">
+							<div className={classes.layerControls}>
+								<StepButton label="階を減らす" onClick={() => dispatch({ type: "layerRemoved" })}>
+									<LabIcon name="minus" size={27} fallback={<Minus aria-hidden size={32} />} />
+								</StepButton>
+								<div className={classes.tabs} role="group" aria-label="階">
+									{Array.from({ length: MAX_LAYERS }, (_, index) => (
+										<button
+											// 階は並びが変わらないので、位置をkeyにする
+											key={index}
+											type="button"
+											className={`${classes.tab} ${labStyles.framed}`}
+											data-selected={index === layer || undefined}
+											disabled={index >= maze.layers.length}
+											aria-pressed={index === layer}
+											onClick={() => dispatch({ type: "layerChosen", layer: index })}
+										>
+											<LabNumber value={`${index + 1}F`} size={28} pixel />
+										</button>
+									))}
+								</div>
+								<StepButton label="階を足す" onClick={() => dispatch({ type: "layerAdded" })}>
+									<LabIcon name="plus" size={27} fallback={<Plus aria-hidden size={32} />} />
+								</StepButton>
+							</div>
+							<div className={classes.gridArea}>
+								<EditableGrid maze={maze} layer={layer} onTap={onTap} />
+							</div>
+							{/* 置けない理由。マス目の下の端に重ねて出し、下のマスのタップは邪魔しない */}
+							<div className={classes.notice}>
+								{reason !== null && <EditNotice reason={reason} />}
+							</div>
+						</section>
+
+						<section className={`${classes.console} ${labStyles.pixel}`} aria-label="道具">
+							{/*
+							 * 作っている迷路の3Dの見本。塗るたびに形が変わり、指で回して確かめられる
+							 * 仕様書では3Dはしょうさいとプレイだけなので、試せるようにした試作（この画面の<Canvas>はこれ一つ）
+							 */}
+							<div className={`${classes.preview} ${labStyles.pixel}`}>
+								<FacilityScene maze={maze} holeStyle="pit" className={classes.previewScene} />
+							</div>
+							{/* 道具は、ボタンの形と絵で分かるので、見出しを置かない（読み上げには名前を付ける） */}
+							<div className={classes.palette} role="group" aria-label="道具">
+								{TOOLS.map(({ cell, label, spoken }) => (
 									<button
-										// 階は並びが変わらないので、位置をkeyにする
-										key={index}
+										key={cell}
 										type="button"
-										className={`${classes.tab} ${labStyles.framed}`}
-										data-selected={index === layer || undefined}
-										disabled={index >= maze.layers.length}
-										aria-pressed={index === layer}
-										onClick={() => dispatch({ type: "layerChosen", layer: index })}
+										className={`${classes.tool} ${labStyles.framed}`}
+										data-selected={cell === tool || undefined}
+										aria-pressed={cell === tool}
+										aria-label={spoken}
+										onClick={() => setTool(cell)}
 									>
-										<LabNumber value={`${index + 1}F`} size={28} pixel />
+										<span className={classes.toolIcon}>
+											<CellIcon cell={cell} startDirection={maze.startDirection} />
+										</span>
+										{/* 名前の行は、ルビのある名前と同じ高さを取り、下端にそろえる（絵の位置を札どうしでそろえる） */}
+										<span className={classes.toolName}>
+											<span>{label}</span>
+										</span>
 									</button>
 								))}
 							</div>
-							<StepButton label="階を足す" onClick={() => dispatch({ type: "layerAdded" })}>
-								<LabIcon name="plus" size={27} fallback={<Plus aria-hidden size={32} />} />
-							</StepButton>
-						</div>
-						<div className={classes.gridArea}>
-							<EditableGrid maze={maze} layer={layer} onTap={onTap} />
-						</div>
-						{/* 置けない理由。マス目の下の端に重ねて出し、下のマスのタップは邪魔しない */}
-						<div className={classes.notice}>
-							{reason !== null && <EditNotice reason={reason} />}
-						</div>
-					</section>
-
-					<section className={`${classes.console} ${labStyles.pixel}`} aria-label="道具">
-						{/* 大きさと道具は、ボタンの形と絵で分かるので、見出しを置かない（読み上げには名前を付ける） */}
-						{kind === "new" && (
-							<div className={classes.sizes} role="group" aria-label="大きさ">
-								{SIZES.map((candidate) => (
-									<button
-										key={candidate}
-										type="button"
-										className={`${classes.size} ${labStyles.framed}`}
-										data-selected={candidate === size || undefined}
-										// 一度でも形を変えた後は、今の大きさのほかは選べない（途中で変えると形が崩れるため）
-										disabled={edited && candidate !== size}
-										aria-pressed={candidate === size}
-										onClick={() => dispatch({ type: "sizeChosen", size: candidate })}
-									>
-										{/* 階の「1F」と同じピクセルの字で描く（この画面で選ぶボタンの字をそろえる） */}
-										<LabNumber value={`${candidate}×${candidate}`} size={28} pixel />
-									</button>
-								))}
+							<div className={classes.save}>
+								<LabButton tone="go" primary onClick={() => setPhase("name")}>
+									できあがり
+								</LabButton>
 							</div>
-						)}
-						{/*
-						 * 作っている迷路の3Dの見本。塗るたびに形が変わり、指で回して確かめられる
-						 * 仕様書では3Dはしょうさいとプレイだけなので、試せるようにした試作（この画面の<Canvas>はこれ一つ）
-						 */}
-						<div className={`${classes.preview} ${labStyles.pixel}`}>
-							<FacilityScene maze={maze} holeStyle="pit" className={classes.previewScene} />
-						</div>
-						<div className={classes.palette} role="group" aria-label="道具">
-							{TOOLS.map(({ cell, label, spoken }) => (
-								<button
-									key={cell}
-									type="button"
-									className={`${classes.tool} ${labStyles.framed}`}
-									data-selected={cell === tool || undefined}
-									aria-pressed={cell === tool}
-									aria-label={spoken}
-									onClick={() => setTool(cell)}
-								>
-									<span className={classes.toolIcon}>
-										<CellIcon cell={cell} startDirection={maze.startDirection} />
-									</span>
-									{/* 名前の行は、ルビのある名前と同じ高さを取り、下端にそろえる（絵の位置を札どうしでそろえる） */}
-									<span className={classes.toolName}>
-										<span>{label}</span>
-									</span>
-								</button>
-							))}
-						</div>
-						<div className={classes.save}>
-							<LabButton tone="go" primary disabled={nameOf(input) === null}>
-								できあがり
-							</LabButton>
-						</div>
-					</section>
-				</div>
+						</section>
+					</div>
+				)}
 
+				{phase === "name" && (
+					<NameSheet value={input} onChange={setInput} onBack={() => setPhase("edit")} />
+				)}
 				{leaving && <LeaveConfirm onStay={() => setLeaving(false)} />}
 			</div>
 		</LabLook>
+	);
+}
+
+/*
+ * 作り始め: 大きさを選ぶ。見本は、作り始めの迷路そのもの（左上にスタート・右下にゴール）
+ * 1マスの大きさをそろえて描くので、大きい迷路ほど見本も大きくなり、数字を読まなくても大きさの違いが分かる
+ * 押すとすぐに作り始める（大きさは、塗った後は変えられないので、ここで一度だけ選ぶ）
+ */
+function SizeStep({ onChoose }: { onChoose: (size: MazeSize) => void }) {
+	return (
+		<section className={classes.sizeStep} aria-label="大きさ">
+			<p className={classes.sizeQuestion}>
+				どの
+				<ruby>
+					大<rt>おお</rt>
+				</ruby>
+				きさの
+				<ruby>
+					迷路<rt>めいろ</rt>
+				</ruby>
+				を
+				<ruby>
+					作<rt>つく</rt>
+				</ruby>
+				る？
+			</p>
+			<div className={classes.sizeChoices}>
+				{SIZE_PREVIEWS.map(({ size, maze }) => (
+					<button
+						key={size}
+						type="button"
+						className={`${classes.sizeChoice} ${labStyles.framed}`}
+						onClick={() => onChoose(size)}
+					>
+						<span className={classes.sizeStage}>
+							<span
+								className={`${labStyles.mapFrame} ${classes.sizeMap}`}
+								style={{ "--cells": size } as CSSProperties}
+							>
+								<MazeMap maze={maze} layer={0} className={classes.sizeMapImage} />
+							</span>
+						</span>
+						{/* 階の「1F」と同じピクセルの字で描く */}
+						<LabNumber value={`${size}×${size}`} size={36} pixel />
+					</button>
+				))}
+			</div>
+		</section>
+	);
+}
+
+/*
+ * できあがり: 名前を決める板。名前は、作り終えるときに一度だけ決める
+ * 名前が空のあいだは、できあがりを押せない
+ */
+function NameSheet({
+	value,
+	onChange,
+	onBack,
+}: {
+	value: string;
+	onChange: (value: string) => void;
+	onBack: () => void;
+}) {
+	return (
+		<LabSheet label="迷路の名前を決める">
+			<label className={classes.nameField}>
+				<span className={labStyles.sheetMessage}>
+					<ruby>
+						迷路<rt>めいろ</rt>
+					</ruby>
+					に
+					<ruby>
+						名前<rt>なまえ</rt>
+					</ruby>
+					をつけてね
+				</span>
+				<span className={`${classes.nameBox} ${labStyles.framed}`}>
+					<input
+						className={classes.nameInput}
+						value={value}
+						maxLength={NAME_MAX_LENGTH}
+						onChange={(event) => onChange(event.currentTarget.value)}
+					/>
+				</span>
+			</label>
+			<div className={labStyles.sheetButtons}>
+				<LabButton onClick={onBack}>
+					<ruby>
+						作<rt>つく</rt>
+					</ruby>
+					るのにもどる
+				</LabButton>
+				<LabButton tone="go" primary disabled={nameOf(value) === null}>
+					できあがり
+				</LabButton>
+			</div>
+		</LabSheet>
 	);
 }
 

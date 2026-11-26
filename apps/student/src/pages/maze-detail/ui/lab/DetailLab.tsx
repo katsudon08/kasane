@@ -17,8 +17,10 @@ import { encodeMazeQr } from "../../../../features/share-maze";
 import {
 	LabBackButton,
 	LabButton,
+	LabConfirm,
 	LabIcon,
 	LabLook,
+	LabSheet,
 	LabTitle,
 	labStyles,
 } from "../../../../shared/ui/lab";
@@ -176,50 +178,45 @@ const QUIET_ZONE = 4;
 function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: () => void }) {
 	const value = useMemo(() => encodeMazeQr(name, maze), [name, maze]);
 	return (
-		<div className={classes.backdrop} role="dialog" aria-modal="true" aria-label="迷路のQRコード">
-			<div className={`${classes.sheet} ${labStyles.framed}`}>
-				<p className={classes.sheetMessage}>
-					<ruby>
-						友<rt>とも</rt>
-					</ruby>
-					だちのタブレットで、このQRコードを
-					<ruby>
-						写<rt>うつ</rt>
-					</ruby>
-					してもらってね
-				</p>
-				<QRCodeSVG
-					value={value}
-					marginSize={QUIET_ZONE}
-					title="迷路のQRコード"
-					role="img"
-					className={classes.qr}
-				/>
-				{/* 児童が入れた名前は、テキストとして描く */}
-				<p className={classes.qrName}>{name}</p>
-				<LabButton tone="instruct" primary className={classes.sheetButton} onClick={onClose}>
-					<ruby>
-						閉<rt>と</rt>
-					</ruby>
-					じる
-				</LabButton>
-			</div>
-		</div>
+		<LabSheet label="迷路のQRコード">
+			<p className={labStyles.sheetMessage}>
+				<ruby>
+					友<rt>とも</rt>
+				</ruby>
+				だちのタブレットで、このQRコードを
+				<ruby>
+					写<rt>うつ</rt>
+				</ruby>
+				してもらってね
+			</p>
+			<QRCodeSVG
+				value={value}
+				marginSize={QUIET_ZONE}
+				title="迷路のQRコード"
+				role="img"
+				className={classes.qr}
+			/>
+			{/* 児童が入れた名前は、テキストとして描く */}
+			<p className={classes.qrName}>{name}</p>
+			<LabButton tone="instruct" primary className={classes.sheetButton} onClick={onClose}>
+				<ruby>
+					閉<rt>と</rt>
+				</ruby>
+				じる
+			</LabButton>
+		</LabSheet>
 	);
 }
 
-/*
- * 「この迷路を消す」の確認。もどせない操作なので、ごみ箱の印と赤の縁で注意を示す
- * 安全な側（迷路を残す）を右に置いて主ボタンにし、もどせない側（迷路を消す）は左に副ボタンで置く
- */
+// 「この迷路を消す」の確認。もどせない操作なので、赤い縁と、赤の面に白いごみ箱の印で注意を示す
 function DeleteSheet({ onCancel }: { onCancel: () => void }) {
 	return (
-		<div className={classes.backdrop} role="dialog" aria-modal="true" aria-label="迷路を消す確認">
-			<div className={`${classes.sheet} ${labStyles.framed}`} data-tone="danger">
-				<span className={`${classes.sheetIcon} ${labStyles.pixel}`}>
-					<LabIcon name="trash" size={45} fallback={<Trash2 aria-hidden size={40} />} />
-				</span>
-				<p className={classes.sheetMessage}>
+		<LabConfirm
+			label="迷路を消す確認"
+			tone="danger"
+			icon={<LabIcon name="trash" size={45} fallback={<Trash2 aria-hidden size={40} />} />}
+			message={
+				<>
 					この
 					<ruby>
 						迷路<rt>めいろ</rt>
@@ -233,30 +230,33 @@ function DeleteSheet({ onCancel }: { onCancel: () => void }) {
 						元<rt>もと</rt>
 					</ruby>
 					にもどせないよ
-				</p>
-				<div className={classes.sheetButtons}>
-					<LabButton>
-						<ruby>
-							迷路<rt>めいろ</rt>
-						</ruby>
-						を
-						<ruby>
-							消<rt>け</rt>
-						</ruby>
-						す
-					</LabButton>
-					<LabButton tone="instruct" primary onClick={onCancel}>
-						<ruby>
-							迷路<rt>めいろ</rt>
-						</ruby>
-						を
-						<ruby>
-							残<rt>のこ</rt>
-						</ruby>
-						す
-					</LabButton>
-				</div>
-			</div>
-		</div>
+				</>
+			}
+			actionLabel={
+				<>
+					<ruby>
+						迷路<rt>めいろ</rt>
+					</ruby>
+					を
+					<ruby>
+						消<rt>け</rt>
+					</ruby>
+					す
+				</>
+			}
+			safeLabel={
+				<>
+					<ruby>
+						迷路<rt>めいろ</rt>
+					</ruby>
+					を
+					<ruby>
+						残<rt>のこ</rt>
+					</ruby>
+					す
+				</>
+			}
+			onSafe={onCancel}
+		/>
 	);
 }

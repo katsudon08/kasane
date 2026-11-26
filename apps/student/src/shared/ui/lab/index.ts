@@ -4,6 +4,7 @@ export { LabBackButton, LabTitle } from "./LabHeader";
 export { LabIcon, PixelIcon } from "./LabIcon";
 export { LabLook, useSignature } from "./LabLook";
 export { LabNumber } from "./LabNumber";
+export { LabConfirm, LabSheet } from "./LabSheet";
 export { LockIcon } from "./LockIcon";
 export { PixelDigits } from "./PixelDigits";
 export { default as labStyles } from "./lab.module.css";

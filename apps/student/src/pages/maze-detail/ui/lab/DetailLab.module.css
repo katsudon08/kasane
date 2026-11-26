@@ -69,68 +69,6 @@
 	color: var(--red-edge);
 }
 
-/* QRコード・消す確認の幕。後ろを暗くして、真ん中に板を出す */
-.backdrop {
-	position: fixed;
-	inset: 0;
-	z-index: 10;
-	display: grid;
-	place-items: center;
-	background: rgb(13 20 28 / 0.55);
-}
-
-.sheet {
-	--p: 8px;
-	--frame-edge: var(--steel-3);
-	--frame-face: #fff;
-
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 20px;
-	/* 文言（24px・25字ほど）が1行に収まる幅 */
-	max-width: min(720px, calc(100vw - 48px));
-	padding: 28px 36px 32px;
-	border-width: 3px;
-	border-style: solid;
-	border-radius: 20px;
-}
-
-.sheet[data-tone="danger"] {
-	--frame-edge: var(--red-edge);
-}
-
-.sheetMessage {
-	margin: 0;
-	color: var(--ink);
-	font-size: 24px;
-	font-weight: 700;
-	line-height: 1.6;
-	text-align: center;
-}
-
-/* もどせない操作の印。赤の面に白いごみ箱 */
-.sheetIcon {
-	--p: 6px;
-
-	display: grid;
-	place-items: center;
-	width: 72px;
-	height: 72px;
-	border-radius: 16px;
-	background: var(--red-edge);
-	color: #fff;
-}
-
-/* 2つのボタンは同じ幅で横に並べる */
-.sheetButtons {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	align-items: center;
-	gap: 16px;
-	width: 100%;
-}
-
 /*
  * QRは、画面の短い辺の7割を上限に、文言・名前・ボタン・余白（合わせて360pxほど）を引いた大きさにする
  * マス目がにじまないよう、拡大しても縁をぼかさない

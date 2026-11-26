@@ -367,6 +367,82 @@
 }
 
 /*
+ * 画面の上に出す板（QRコード・確認。しょうさい画面とめいろをつくる画面で同じ）
+ * 後ろを暗くして、真ん中にピクセルの角の白い板を出す
+ * toneで縁と印の色を決める。danger（赤・もどせない）、caution（黄・注意）
+ */
+.sheetBackdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	background: rgb(13 20 28 / 0.55);
+}
+
+.sheet {
+	--p: 8px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+	--tone-face: var(--steel-3);
+	--tone-text: var(--ink);
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 20px;
+	/* 文言（24px・25字ほど）が1行に収まる幅 */
+	max-width: min(720px, calc(100vw - 48px));
+	padding: 28px 36px 32px;
+	border-width: 3px;
+	border-style: solid;
+	border-radius: 20px;
+}
+
+.sheet[data-tone="danger"] {
+	--frame-edge: var(--red-edge);
+	--tone-face: var(--red-edge);
+	--tone-text: #fff;
+}
+
+.sheet[data-tone="caution"] {
+	--frame-edge: var(--amber);
+	--tone-face: var(--amber);
+	--tone-text: var(--ink);
+}
+
+.sheetMessage {
+	margin: 0;
+	color: var(--ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.6;
+	text-align: center;
+}
+
+/* 何についての確認かの印。toneの色の面に、印を描く */
+.sheetIcon {
+	--p: 6px;
+
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	border-radius: 16px;
+	background: var(--tone-face);
+	color: var(--tone-text);
+}
+
+/* 確認の2つのボタンは、同じ幅で横に並べる */
+.sheetButtons {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+}
+
+/*
  * 迷路の2Dの枠（めいろをつくるのマス目・プレイのミニマップ・ホームの迷路の絵で同じ）
  * 同じ地図を縮めて描くので、枠の太さ・角の丸み・ピクセルの角の段も、地図の大きさに比例させる
  * 割合は、横長のタブレット（1180×820）のエディタで、枠を含めた一辺528pxに対して、太さ10px・段4px

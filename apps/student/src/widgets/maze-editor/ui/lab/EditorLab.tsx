@@ -5,7 +5,8 @@
  * - 迷路のマス（マス目と道具の印）は、迷路の2Dと同じ四角のまま。マス目を囲む枠は、ほかの板と同じくピクセルの角にする
  * - 左はマス目の板: 階の切り替え（−・1F 2F 3F・＋）とマス目。置けないときは、マス目の下に規制線のテープの札で理由を出す
  *   （プレイ画面の失敗の帯と同じ言葉の小さな形。モーダルにはせず、3秒ほどで消す）
- * - 右は道具の板: 大きさ（新しく作るときだけ）・道具・主ボタン「できあがり」
+ * - 右は道具の板: 大きさ（新しく作るときだけ）・作っている迷路の3Dの見本・道具・主ボタン「できあがり」
+ *   大きさと道具はボタンの形と絵で分かるので、見出しは置かない。3Dの見本が残りの高さを使う
  * - もどるを押すと、やめる確認を出す（注意なので黄色）
  */
 import { WALL } from "@kasane/core";
@@ -14,7 +15,7 @@ import { Minus, Plus, TriangleAlert } from "lucide-react";
 import { memo, useCallback, useEffect, useReducer, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
-import { CellIcon, MazeMap } from "../../../../entities/maze";
+import { CellIcon, FacilityScene, MazeMap } from "../../../../entities/maze";
 import { EditErrorText, MAX_LAYERS } from "../../../../features/edit-maze";
 import type { EditError, MazeSize } from "../../../../features/edit-maze";
 import { NAME_MAX_LENGTH, nameOf } from "../../../../shared/lib/name";
@@ -37,7 +38,12 @@ const ERROR_DURATION_MS = 3000;
 
 const SIZES: readonly MazeSize[] = [5, 6, 7];
 
-const TOOLS: readonly { cell: Cell; label: ReactNode }[] = [
+/*
+ * 道具の名前。どれも札の中で1行に収まる短さにする
+ * テレポートは、絵（▲・▼）で行き先が分かるので「上へ」「下へ」だけにし、読み上げには「上へテレポート」と付ける
+ * （仕様書の名前は「上へテレポート」「下へテレポート」なので、試作だけの変更）
+ */
+const TOOLS: readonly { cell: Cell; label: ReactNode; spoken?: string }[] = [
 	{ cell: "floor", label: "ゆか" },
 	{ cell: "wall", label: "かべ" },
 	{
@@ -57,9 +63,10 @@ const TOOLS: readonly { cell: Cell; label: ReactNode }[] = [
 				<ruby>
 					上<rt>うえ</rt>
 				</ruby>
-				へテレポート
+				へ
 			</>
 		),
+		spoken: "上へテレポート",
 	},
 	{
 		cell: "teleportDown",
@@ -68,9 +75,10 @@ const TOOLS: readonly { cell: Cell; label: ReactNode }[] = [
 				<ruby>
 					下<rt>した</rt>
 				</ruby>
-				へテレポート
+				へ
 			</>
 		),
+		spoken: "下へテレポート",
 	},
 	{ cell: "key", label: "かぎ" },
 ];
@@ -187,7 +195,7 @@ export function EditorLab({
 										aria-pressed={index === layer}
 										onClick={() => dispatch({ type: "layerChosen", layer: index })}
 									>
-										<LabNumber value={`${index + 1}F`} size={28} />
+										<LabNumber value={`${index + 1}F`} size={28} pixel />
 									</button>
 								))}
 							</div>
@@ -205,58 +213,53 @@ export function EditorLab({
 					</section>
 
 					<section className={`${classes.console} ${labStyles.pixel}`} aria-label="道具">
+						{/* 大きさと道具は、ボタンの形と絵で分かるので、見出しを置かない（読み上げには名前を付ける） */}
 						{kind === "new" && (
-							<div className={classes.section}>
-								<span className={classes.sectionLabel}>
-									<ruby>
-										大<rt>おお</rt>
-									</ruby>
-									きさ
-								</span>
-								<div className={classes.sizes} role="group" aria-label="大きさ">
-									{SIZES.map((candidate) => (
-										<button
-											key={candidate}
-											type="button"
-											className={`${classes.size} ${labStyles.framed}`}
-											data-selected={candidate === size || undefined}
-											// 一度でも形を変えた後は、今の大きさのほかは選べない（途中で変えると形が崩れるため）
-											disabled={edited && candidate !== size}
-											aria-pressed={candidate === size}
-											onClick={() => dispatch({ type: "sizeChosen", size: candidate })}
-										>
-											<SizeGrid size={candidate} />
-											<span>
-												{candidate}×{candidate}
-											</span>
-										</button>
-									))}
-								</div>
-							</div>
-						)}
-						<div className={classes.section}>
-							<span className={classes.sectionLabel}>
-								<ruby>
-									道具<rt>どうぐ</rt>
-								</ruby>
-							</span>
-							<div className={classes.palette} role="group" aria-label="道具">
-								{TOOLS.map(({ cell, label }) => (
+							<div className={classes.sizes} role="group" aria-label="大きさ">
+								{SIZES.map((candidate) => (
 									<button
-										key={cell}
+										key={candidate}
 										type="button"
-										className={`${classes.tool} ${labStyles.framed}`}
-										data-selected={cell === tool || undefined}
-										aria-pressed={cell === tool}
-										onClick={() => setTool(cell)}
+										className={`${classes.size} ${labStyles.framed}`}
+										data-selected={candidate === size || undefined}
+										// 一度でも形を変えた後は、今の大きさのほかは選べない（途中で変えると形が崩れるため）
+										disabled={edited && candidate !== size}
+										aria-pressed={candidate === size}
+										onClick={() => dispatch({ type: "sizeChosen", size: candidate })}
 									>
-										<span className={classes.toolIcon}>
-											<CellIcon cell={cell} startDirection={maze.startDirection} />
-										</span>
-										<span>{label}</span>
+										{/* 階の「1F」と同じピクセルの字で描く（この画面で選ぶボタンの字をそろえる） */}
+										<LabNumber value={`${candidate}×${candidate}`} size={28} pixel />
 									</button>
 								))}
 							</div>
+						)}
+						{/*
+						 * 作っている迷路の3Dの見本。塗るたびに形が変わり、指で回して確かめられる
+						 * 仕様書では3Dはしょうさいとプレイだけなので、試せるようにした試作（この画面の<Canvas>はこれ一つ）
+						 */}
+						<div className={`${classes.preview} ${labStyles.pixel}`}>
+							<FacilityScene maze={maze} holeStyle="pit" className={classes.previewScene} />
+						</div>
+						<div className={classes.palette} role="group" aria-label="道具">
+							{TOOLS.map(({ cell, label, spoken }) => (
+								<button
+									key={cell}
+									type="button"
+									className={`${classes.tool} ${labStyles.framed}`}
+									data-selected={cell === tool || undefined}
+									aria-pressed={cell === tool}
+									aria-label={spoken}
+									onClick={() => setTool(cell)}
+								>
+									<span className={classes.toolIcon}>
+										<CellIcon cell={cell} startDirection={maze.startDirection} />
+									</span>
+									{/* 名前の行は、ルビのある名前と同じ高さを取り、下端にそろえる（絵の位置を札どうしでそろえる） */}
+									<span className={classes.toolName}>
+										<span>{label}</span>
+									</span>
+								</button>
+							))}
 						</div>
 						<div className={classes.save}>
 							<LabButton tone="go" primary disabled={nameOf(input) === null}>
@@ -329,32 +332,6 @@ const EditableGrid = memo(function EditableGrid({
 		</div>
 	);
 });
-
-// 大きさの見本。一辺のマスの数だけ、小さな方眼を描く（数字を読まなくても、大きさの違いが分かる）
-function SizeGrid({ size }: { size: number }) {
-	const cells = Array.from({ length: size * size }, (_, index) => index);
-	return (
-		<svg
-			width={28}
-			height={28}
-			viewBox={`0 0 ${size * 4} ${size * 4}`}
-			className={classes.sizeGrid}
-			shapeRendering="crispEdges"
-			aria-hidden
-		>
-			{cells.map((index) => (
-				<rect
-					key={index}
-					x={(index % size) * 4}
-					y={Math.floor(index / size) * 4}
-					width={3}
-					height={3}
-					fill="currentColor"
-				/>
-			))}
-		</svg>
-	);
-}
 
 /*
  * 置けない・減らせないときの理由の札。プレイ画面の失敗の帯と同じく、黄と黒の規制線の縞で縁取る

@@ -91,6 +91,28 @@
 	position: relative;
 }
 
+/*
+ * 作っている迷路の3Dの見本。右の板の残りの高さをすべて使う
+ * しょうさい画面の3Dの板と同じ、明るい灰色の地
+ */
+.preview {
+	--p: 6px;
+
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	border-radius: 14px;
+	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
+}
+
+.previewScene {
+	position: absolute;
+	inset: 0;
+	/* 指で回す操作を、ページのスクロールに取られないようにする */
+	touch-action: none;
+}
+
 /* 階の切り替え: 減らす（−）・1F 2F 3F・足す（＋）を一列に並べる */
 .layerControls {
 	display: flex;
@@ -128,10 +150,12 @@
 	cursor: pointer;
 }
 
+/* 階の切り替えの行は、右の大きさのボタンと同じ80pxの高さにそろえる（足す・減らすは正方形） */
 .step {
 	--p: 5px;
 
-	width: 64px;
+	width: 80px;
+	min-height: 80px;
 	padding: 0;
 }
 
@@ -139,6 +163,7 @@
 	--p: 5px;
 
 	width: 84px;
+	min-height: 80px;
 }
 
 /* 選んでいるもの（今の階・大きさ・道具）は、青の枠と色の面。今の階と大きさは青の塗りつぶし */
@@ -277,66 +302,54 @@
 	line-height: 1.6;
 }
 
-/* 右の道具の板。見出しを上に置いた区切りを縦に並べ、主ボタンをいちばん下に置く */
-.section {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.sectionLabel {
-	color: var(--ink-soft);
-	font-size: 20px;
-	font-weight: 700;
-	line-height: 1.6;
-}
-
 .sizes {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 8px;
 }
 
+/* 大きさのボタン。新しく作るときに最初に押すので、高くして押しやすくする（左の階の切り替えと同じ80px） */
 .size {
 	--p: 5px;
 
-	gap: 10px;
+	min-height: 80px;
 }
 
-/* 大きさの見本の方眼。選んでいるときは白、ほかは青 */
-.sizeGrid {
-	color: var(--blue);
-}
-
-.size[data-selected] .sizeGrid {
-	color: #fff;
-}
-
-.size:disabled .sizeGrid {
-	color: var(--ink-faint);
-}
-
+/* 道具は4つずつ2段に並べる（3Dの見本に高さを譲る）。2段の高さはそろえる */
 .palette {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
 	gap: 8px;
 }
 
+/*
+ * 道具の札。絵を上、名前を下に置く（名前はどれも1行）
+ * 3Dの見本に高さを譲るため、絵は36px、上下の余白と行の高さを詰める
+ */
 .tool {
 	--p: 5px;
 
-	justify-content: flex-start;
-	gap: 12px;
-	min-height: 72px;
-	padding: 6px 10px;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px 4px;
+	line-height: 1.2;
+	text-align: center;
 }
 
 /* 道具の印。マス目のマスと同じ絵を、同じ四角のまま描く（角を丸めたり欠いたりしない） */
+/* ルビ込みの行の高さ（20px×1.2＋ルビ）を、どの名前にも取る */
+.toolName {
+	display: grid;
+	align-items: end;
+	min-height: 32px;
+}
+
 .toolIcon {
 	display: block;
 	flex-shrink: 0;
-	width: 44px;
-	height: 44px;
+	width: 36px;
+	height: 36px;
 }
 
 .toolIcon > svg {
@@ -346,5 +359,4 @@
 
 .save {
 	display: grid;
-	margin-top: auto;
 }

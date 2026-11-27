@@ -20,6 +20,9 @@ import {
 	LabConfirm,
 	LabIcon,
 	LabLook,
+	LabNotice,
+	LabNoticeDock,
+	LabOffline,
 	LabSheet,
 	LabTitle,
 	labStyles,
@@ -32,18 +35,35 @@ export type DetailTarget =
 	| { kind: "tutorial"; no: number; name: Tutorial["name"]; maze: Maze }
 	| { kind: "maze"; name: string; maze: Maze };
 
-export type DetailOverlay = "none" | "qr" | "delete";
+// deleteOffline: 消す確認で「迷路を消す」を押したが、送れなかった
+export type DetailOverlay = "none" | "qr" | "delete" | "deleteOffline";
 
 type Props = {
 	target: DetailTarget;
 	// 最初に開いておくもの（QRコード・消す確認）
 	initialOverlay: DetailOverlay;
+	// 開いたときに読み込めなかった（迷路を出せないので、もどるだけを残して「つながらない」に差し替える）
+	loadFailed: boolean;
 	signature: boolean;
 };
 
-export function DetailLab({ target, initialOverlay, signature }: Props) {
+export function DetailLab({ target, initialOverlay, loadFailed, signature }: Props) {
 	const [overlay, setOverlay] = useState<DetailOverlay>(initialOverlay);
 	const close = () => setOverlay("none");
+
+	if (loadFailed) {
+		return (
+			<LabLook signature={signature}>
+				<div className={`${labStyles.root} ${classes.screen}`} data-signature={signature} lang="ja">
+					{/* 迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく */}
+					<header className={classes.header}>
+						<LabBackButton label="ホームにもどる" />
+					</header>
+					<LabOffline />
+				</div>
+			</LabLook>
+		);
+	}
 
 	return (
 		<LabLook signature={signature}>
@@ -165,7 +185,29 @@ export function DetailLab({ target, initialOverlay, signature }: Props) {
 				{target.kind === "maze" && overlay === "qr" && (
 					<QrSheet name={target.name} maze={target.maze} onClose={close} />
 				)}
-				{target.kind === "maze" && overlay === "delete" && <DeleteSheet onCancel={close} />}
+				{target.kind === "maze" && (overlay === "delete" || overlay === "deleteOffline") && (
+					<DeleteSheet onCancel={close} />
+				)}
+				{/* 送れなかったときは、板の中ではなく、ほかの画面と同じく画面の下の真ん中に札を出す（板より上に重ねる） */}
+				<LabNoticeDock>
+					{overlay === "deleteOffline" && (
+						<LabNotice>
+							インターネットにつながっていません。「
+							<ruby>
+								迷路<rt>めいろ</rt>
+							</ruby>
+							を
+							<ruby>
+								消<rt>け</rt>
+							</ruby>
+							す」をもう
+							<ruby>
+								一度<rt>いちど</rt>
+							</ruby>
+							おしてね
+						</LabNotice>
+					)}
+				</LabNoticeDock>
 			</div>
 		</LabLook>
 	);

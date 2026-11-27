@@ -1,0 +1,100 @@
+/*
+ * 「ロボットの試験場」の授業に参加する画面の試作（UI設計の先行作業。仕様書の見た目とは別）
+ * カメラとサーバーにはつながない。「段階」で、QRを写す・名前を入れるを切り替え、「失敗」で失敗の文言を出す
+ */
+import type { Meta, StoryObj } from "@storybook/react-vite";
+
+import type { JoinStep, NameFailure, ScanFailure } from "./lab/JoinLab";
+import { JoinLab } from "./lab/JoinLab";
+
+type Failure = Exclude<ScanFailure | NameFailure, "none"> | "none";
+
+const FAILURES = [
+	"none",
+	"invalidLesson",
+	"cameraUnavailable",
+	"lessonEnded",
+	"lessonFull",
+	"offline",
+] as const satisfies readonly Failure[];
+
+type Args = { step: JoinStep; failure: Failure; name: string; kasane: boolean };
+
+const SCAN_FAILURES: readonly Failure[] = ["invalidLesson", "cameraUnavailable"];
+
+function Join({ step, failure, name, kasane }: Args) {
+	// 失敗は、その段階で起きるものだけを出す
+	const scanFailure: ScanFailure =
+		failure === "invalidLesson" || failure === "cameraUnavailable" ? failure : "none";
+	const nameFailure: NameFailure =
+		failure === "lessonEnded" || failure === "lessonFull" || failure === "offline"
+			? failure
+			: "none";
+	return (
+		<JoinLab
+			// 状態を変えたら、入れた名前を最初に戻す
+			key={`${step}-${failure}-${name}`}
+			step={SCAN_FAILURES.includes(failure) ? "scan" : step}
+			scanFailure={scanFailure}
+			nameFailure={nameFailure}
+			initialName={name}
+			signature={kasane}
+		/>
+	);
+}
+
+const meta = {
+	title: "lab/授業に参加する",
+	component: Join,
+	args: { step: "scan", failure: "none", name: "", kasane: true },
+	argTypes: {
+		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
+		step: {
+			name: "段階",
+			options: ["scan", "name"],
+			control: {
+				type: "inline-radio",
+				labels: { scan: "QRを写す", name: "名前を入れる" },
+			},
+		},
+		failure: {
+			name: "失敗",
+			options: FAILURES,
+			control: {
+				type: "select",
+				labels: {
+					none: "なし",
+					invalidLesson: "このQRコードでは参加できない（QRを写す）",
+					cameraUnavailable: "カメラが使えない（QRを写す）",
+					lessonEnded: "授業が終わっている（名前を入れる）",
+					lessonFull: "これ以上参加できない（名前を入れる）",
+					offline: "インターネットにつながっていない（名前を入れる）",
+				},
+			},
+		},
+		name: { name: "最初に入っている名前" },
+	},
+	parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof Join>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Scan: Story = {};
+
+export const InvalidQr: Story = { args: { failure: "invalidLesson" } };
+
+export const Name: Story = { args: { step: "name", name: "たろう" } };
+
+export const EmptyName: Story = { args: { step: "name" } };
+
+export const Offline: Story = { args: { step: "name", name: "たろう", failure: "offline" } };
+
+export const CameraUnavailable: Story = { args: { failure: "cameraUnavailable" } };
+
+export const LessonEnded: Story = {
+	args: { step: "name", name: "たろう", failure: "lessonEnded" },
+};
+
+export const LessonFull: Story = { args: { step: "name", name: "たろう", failure: "lessonFull" } };

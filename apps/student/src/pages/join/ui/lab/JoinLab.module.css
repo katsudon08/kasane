@@ -1,0 +1,105 @@
+/*
+ * 「ロボットの試験場」の授業に参加する画面（UI設計の先行作業の試作）
+ * 色・ボタン・題・注意の札は、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びだけを置く
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	height: 100dvh;
+	min-height: 640px;
+	padding: 14px 18px 18px;
+}
+
+/* 題の行。ほかの画面（もどるボタン64px）と同じ高さにして、題の位置をそろえる */
+.header {
+	display: flex;
+	align-items: center;
+	min-height: 64px;
+}
+
+/* 2. 名前を入れる: 問い・名札・主ボタンを、画面の上下左右の真ん中に縦に並べる */
+.nameStep {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	min-height: 0;
+}
+
+.nameField {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	width: min(640px, 100%);
+}
+
+.nameQuestion {
+	color: var(--ink);
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+/*
+ * 名札。ホームの左上の名札と同じ形（紺の丸に頭文字、その横に名前）を、入力欄として大きく描く
+ * 書いている間は、縁を青にして、今ここに字が入ることを示す
+ */
+.nameTag {
+	--p: 8px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	width: 100%;
+	min-height: 100px;
+	padding: 14px 24px 14px 16px;
+	border-width: 3px;
+	border-style: solid;
+	border-radius: 999px;
+}
+
+.nameTag:focus-within {
+	--frame-edge: var(--blue);
+}
+
+/* 頭文字の丸（64px）。字は丸の高さと同じ行の高さで置く（このフォントは行の中の字の形の中央が丸の中央に来る） */
+.initial {
+	--p: 6px;
+
+	flex-shrink: 0;
+	width: 64px;
+	height: 64px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--navy);
+	color: #fff;
+	font-size: 34px;
+	font-weight: 700;
+	line-height: 64px;
+	text-align: center;
+}
+
+.nameInput {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	font-size: 34px;
+	font-weight: 700;
+	outline: none;
+}
+
+/* 主ボタン。名札と同じ幅にする */
+.start {
+	display: grid;
+	width: min(640px, 100%);
+}

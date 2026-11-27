@@ -7,6 +7,7 @@ import type { Program } from "@kasane/core";
 import { TUTORIALS } from "@kasane/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import type { Notice } from "../model/play-reducer";
 import type { ConsolePhase } from "./console/PlayConsole";
 import { PlayConsole } from "./console/PlayConsole";
 
@@ -23,9 +24,32 @@ const PROGRAM: Program = [
 
 const PHASES = ["build", "running", "paused", "goal", "failure"] as const;
 
-type Args = { phase: ConsolePhase; tutorialNo: number; kasane: boolean };
+// 知らせ（カードを入れられない・送れない）。画面の下の札で出す
+const NOTICES = ["none", "offline", "endOutsideRepeat", "tooManyCards", "tooDeep"] as const;
 
-function Console({ phase, tutorialNo, kasane }: Args) {
+function noticeOf(kind: (typeof NOTICES)[number]): Notice | null {
+	switch (kind) {
+		case "none":
+			return null;
+		case "offline":
+			return { kind: "offline" };
+		case "endOutsideRepeat":
+			return { kind: "endOutsideRepeat" };
+		case "tooManyCards":
+			return { kind: "programError", error: { kind: "tooManyCards", limit: 7 } };
+		case "tooDeep":
+			return { kind: "programError", error: { kind: "tooDeep", limit: 3 } };
+	}
+}
+
+type Args = {
+	phase: ConsolePhase;
+	tutorialNo: number;
+	notice: (typeof NOTICES)[number];
+	kasane: boolean;
+};
+
+function Console({ phase, tutorialNo, notice, kasane }: Args) {
 	const tutorial = TUTORIALS[tutorialNo - 1] ?? TUTORIALS[0];
 	if (tutorial === undefined) return null;
 	// 動かしている間は4まい目（くりかえしの中の「右に曲がる」）、失敗は7まい目（最後の「前に進む」）でぶつかったことにする
@@ -48,6 +72,7 @@ function Console({ phase, tutorialNo, kasane }: Args) {
 			current={current}
 			outcome="bump"
 			cardNumber={7}
+			notice={noticeOf(notice)}
 			signature={kasane}
 		/>
 	);
@@ -56,7 +81,7 @@ function Console({ phase, tutorialNo, kasane }: Args) {
 const meta = {
 	title: "lab/プレイ画面（操作盤）",
 	component: Console,
-	args: { phase: "build", tutorialNo: 5, kasane: true },
+	args: { phase: "build", tutorialNo: 5, notice: "none", kasane: true },
 	argTypes: {
 		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの数字）", control: "boolean" },
 		phase: {
@@ -74,6 +99,20 @@ const meta = {
 			},
 		},
 		tutorialNo: { name: "問題", control: { type: "range", min: 1, max: TUTORIALS.length } },
+		notice: {
+			name: "知らせ（画面の下の札）",
+			options: NOTICES,
+			control: {
+				type: "select",
+				labels: {
+					none: "なし",
+					offline: "インターネットにつながっていない",
+					endOutsideRepeat: "くりかえし終わりを、くりかえすの外で読み取った",
+					tooManyCards: "カードの枚数の上限",
+					tooDeep: "くりかえすの入れ子の上限",
+				},
+			},
+		},
 	},
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof Console>;
@@ -84,3 +123,7 @@ export const Build: StoryObj<typeof meta> = {};
 export const Running: StoryObj<typeof meta> = { args: { phase: "running" } };
 export const Goal: StoryObj<typeof meta> = { args: { phase: "goal" } };
 export const Failure: StoryObj<typeof meta> = { args: { phase: "failure" } };
+export const CannotInsert: StoryObj<typeof meta> = { args: { notice: "tooManyCards" } };
+export const SendOffline: StoryObj<typeof meta> = { args: { notice: "offline" } };
+export const EndOutsideRepeat: StoryObj<typeof meta> = { args: { notice: "endOutsideRepeat" } };
+export const TooDeep: StoryObj<typeof meta> = { args: { notice: "tooDeep" } };

@@ -16,12 +16,15 @@ import {
 	LabButton,
 	LabIcon,
 	LabLook,
+	LabNotice,
+	LabNoticeDock,
 	LabNumber,
 	LabTitle,
 	labStyles,
 } from "../../../../shared/ui/lab";
 import { RubyText } from "../../../../shared/ui/ruby-text";
-import { OutcomeText } from "../Messages";
+import type { Notice } from "../../model/play-reducer";
+import { NoticeText, OutcomeText } from "../Messages";
 import { ConsoleCards } from "./ConsoleCards";
 import { ResultBanner } from "./ResultBanner";
 
@@ -40,6 +43,8 @@ type Props = {
 	// 失敗したときの理由と、止まったカードの番号
 	outcome: Outcome;
 	cardNumber: number | null;
+	// カードを入れられない・送れないときの知らせ。画面の下の札で出す（ボタンを動かさない）
+	notice: Notice | null;
 	signature: boolean;
 };
 
@@ -51,6 +56,7 @@ export function PlayConsole({
 	current,
 	outcome,
 	cardNumber,
+	notice,
 	signature,
 }: Props) {
 	const [cursor, setCursor] = useState<Cursor>(initialCursor);
@@ -130,6 +136,14 @@ export function PlayConsole({
 						action={phase === "goal" ? <NextButton /> : <FixButton />}
 					/>
 				)}
+				{/* カードを入れられない・送れないときは、ほかの画面と同じく画面の下の真ん中に札を出す */}
+				<LabNoticeDock>
+					{notice !== null && (
+						<LabNotice>
+							<NoticeText notice={notice} />
+						</LabNotice>
+					)}
+				</LabNoticeDock>
 			</div>
 		</LabLook>
 	);

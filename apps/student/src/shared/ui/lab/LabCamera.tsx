@@ -1,0 +1,19 @@
+/*
+ * QRを写すカメラ（UI設計の先行作業の試作。授業に参加する・めいろをもらうで同じ）
+ * 残りの高さいっぱいに映し、写す場所の目安として、真ん中の正方形の四隅に白い太いかぎを置く
+ * 試作では映像の代わりに暗い色を置く（カメラにはつながない）
+ */
+import classes from "./lab.module.css";
+
+export function LabCamera() {
+	return (
+		<section className={`${classes.camera} ${classes.pixel}`} aria-label="カメラ">
+			<span className={classes.finder} aria-hidden>
+				<span className={classes.corner} data-at="top-left" />
+				<span className={classes.corner} data-at="top-right" />
+				<span className={classes.corner} data-at="bottom-left" />
+				<span className={classes.corner} data-at="bottom-right" />
+			</span>
+		</section>
+	);
+}

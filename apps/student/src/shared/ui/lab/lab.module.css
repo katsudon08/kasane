@@ -517,3 +517,162 @@
 	text-box: trim-both cap alphabetic;
 	translate: -0.03125em -0.014em;
 }
+
+/*
+ * 注意の札（めいろをつくるの置けない理由・授業に参加するの失敗などで同じ）
+ * 黄と黒の規制線の縞で縁取る（プレイ画面の失敗の帯と同じ言葉の、小さな形）。モーダルにはしない
+ * KASANEらしさを入れない画面では、縞のかわりに黄色の太い枠にする
+ */
+.noticeCard {
+	--p: 6px;
+	--frame-edge: repeating-linear-gradient(-45deg, #f5c400 0 10px, #1d2126 10px 20px);
+	--frame-face: #fffbea;
+
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: 100%;
+	padding: 12px 18px;
+	border: 6px solid var(--amber);
+	border-radius: 14px;
+	background: #fffbea;
+}
+
+[data-signature="true"] .noticeCard {
+	border-color: transparent;
+}
+
+.noticeIcon {
+	--p: 4px;
+
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	background: var(--amber);
+	color: var(--ink);
+}
+
+.noticeText {
+	margin: 0;
+	color: var(--ink);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+/*
+ * 注意の札を出す場所（LabNoticeDock）。どの画面でも、画面の下の真ん中に重ねて出す
+ * 板（モーダル）を開いているときも、暗くした背景と板より上に出す（どの場面でも、何かあったら画面の下を見ればよい）
+ * 札の下のものを押せるように、場所そのものは押されない
+ */
+.noticeDock {
+	position: fixed;
+	right: 24px;
+	bottom: 32px;
+	left: 24px;
+	z-index: 20;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+
+/*
+ * 読み込めないときの画面（LabOffline）。残りの場所の上下左右の真ん中に、印・文・主ボタンを縦に並べる
+ * 印は、注意の札と同じ黄色の面に注意の絵
+ */
+.offline {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	min-height: 0;
+}
+
+.offlineIcon {
+	--p: 6px;
+
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	border-radius: 16px;
+	background: var(--amber);
+	color: var(--ink);
+}
+
+.offlineAction {
+	display: grid;
+	width: min(360px, 100%);
+}
+
+/*
+ * QRを写すカメラ（LabCamera。授業に参加する・めいろをもらうで同じ）
+ * 残りの高さいっぱいに広げ、角はプレイ画面のモニターと同じ大きさ
+ * 試作では映像の代わりに、教室を写したような暗くぼやけた色を置く
+ */
+.camera {
+	--p: 8px;
+
+	position: relative;
+	flex: 1;
+	min-height: 240px;
+	overflow: hidden;
+	border-radius: 18px;
+	background:
+		radial-gradient(ellipse at 30% 70%, rgb(150 132 110 / 0.55), transparent 60%),
+		radial-gradient(ellipse at 75% 30%, rgb(120 130 140 / 0.5), transparent 55%),
+		linear-gradient(160deg, #5d5a55, #3c3a37);
+}
+
+/*
+ * 写す場所の目安。映像の真ん中の正方形（高さの6割）の四隅に、白い太いかぎを置く
+ * かぎは、ピクセルの角と同じく丸めない
+ */
+.finder {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	height: 60%;
+	aspect-ratio: 1;
+	translate: -50% -50%;
+}
+
+.corner {
+	position: absolute;
+	width: 56px;
+	height: 56px;
+	border: 0 solid #fff;
+}
+
+.corner[data-at="top-left"] {
+	top: 0;
+	left: 0;
+	border-top-width: 8px;
+	border-left-width: 8px;
+}
+
+.corner[data-at="top-right"] {
+	top: 0;
+	right: 0;
+	border-top-width: 8px;
+	border-right-width: 8px;
+}
+
+.corner[data-at="bottom-left"] {
+	bottom: 0;
+	left: 0;
+	border-bottom-width: 8px;
+	border-left-width: 8px;
+}
+
+.corner[data-at="bottom-right"] {
+	right: 0;
+	bottom: 0;
+	border-right-width: 8px;
+	border-bottom-width: 8px;
+}

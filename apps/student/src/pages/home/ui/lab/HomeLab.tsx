@@ -23,19 +23,26 @@
 import type { Maze, RubyText as RubyTextValue } from "@kasane/core";
 import { TUTORIALS, canCreateMaze } from "@kasane/core";
 import { Play, Plus, QrCode, SkipForward, Star } from "lucide-react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { MazeMap, startLayer } from "../../../../entities/maze";
 import {
 	LabButton,
+	LabConfirm,
 	LabIcon,
 	LabLook,
+	LabNotice,
+	LabNoticeDock,
 	LabNumber,
+	LabOffline,
+	LabSheet,
 	LockIcon,
 	labStyles,
 	useSignature,
 } from "../../../../shared/ui/lab";
 import { RubyText } from "../../../../shared/ui/ruby-text";
+import { ALL_SKIPPED, skipTargets } from "../../lib/skip-targets";
 import { tutorialCardState } from "../../lib/tutorial-card-state";
 
 import classes from "./HomeLab.module.css";
@@ -46,8 +53,14 @@ type Props = {
 	name: string;
 	clearedCount: number;
 	mazes: readonly LabMaze[];
+	// 開いたときに読み込めなかった（名前もクリア数もないので、画面ごと「つながらない」に差し替える）
+	loadFailed: boolean;
+	// 問題を飛ばすの段階（閉じている・先生に確認したかを聞く・始める問題を選ぶ・選んで送れなかった）
+	initialSkip: SkipStep;
 	signature: boolean;
 };
+
+export type SkipStep = "closed" | "ask" | "choose" | "chooseOffline";
 
 // 自分の迷路の場所の状態。作れない・まだ一つもない（全部クリアした直後）・ある
 type MazesState = "locked" | "empty" | "filled";
@@ -62,9 +75,25 @@ function plainText(value: RubyTextValue): string {
 	return value.map(({ text }) => text).join("");
 }
 
-export function HomeLab({ name, clearedCount, mazes, signature }: Props) {
+export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip, signature }: Props) {
 	const allCleared = clearedCount >= TUTORIALS.length;
 	const mazesState = mazesStateOf(clearedCount, mazes);
+	const [skip, setSkip] = useState<SkipStep>(initialSkip);
+	const closeSkip = () => setSkip("closed");
+
+	if (loadFailed) {
+		return (
+			<LabLook signature={signature}>
+				<main
+					className={`${labStyles.root} ${classes.screen}`}
+					data-signature={signature}
+					lang="ja"
+				>
+					<LabOffline />
+				</main>
+			</LabLook>
+		);
+	}
 
 	return (
 		<LabLook signature={signature}>
@@ -78,7 +107,7 @@ export function HomeLab({ name, clearedCount, mazes, signature }: Props) {
 								問題<rt>もんだい</rt>
 							</ruby>
 						</h2>
-						{!allCleared && <SkipButton />}
+						{!allCleared && <SkipButton onClick={() => setSkip("ask")} />}
 					</div>
 					<div className={`${classes.shelf} ${labStyles.pixel}`}>
 						{TUTORIALS.map((tutorial) => {
@@ -217,6 +246,36 @@ export function HomeLab({ name, clearedCount, mazes, signature }: Props) {
 						))}
 					</div>
 				</section>
+
+				{skip === "ask" && <SkipAsk onConfirmed={() => setSkip("choose")} onCancel={closeSkip} />}
+				{(skip === "choose" || skip === "chooseOffline") && (
+					<SkipChoose
+						clearedCount={clearedCount}
+						// 送れなかった場面を見せるときは、最初の問題を選んで押した後にする
+						initialTo={skip === "chooseOffline" ? (skipTargets(clearedCount)[0] ?? null) : null}
+						onClose={closeSkip}
+					/>
+				)}
+				{/* 送れなかったときは、ほかの画面と同じく、画面の下の真ん中に札を出す（板より上に重ねる） */}
+				<LabNoticeDock>
+					{skip === "chooseOffline" && (
+						<LabNotice>
+							インターネットにつながっていません。「
+							<ruby>
+								問題<rt>もんだい</rt>
+							</ruby>
+							を
+							<ruby>
+								飛<rt>と</rt>
+							</ruby>
+							ばす」をもう
+							<ruby>
+								一度<rt>いちど</rt>
+							</ruby>
+							おしてね
+						</LabNotice>
+					)}
+				</LabNoticeDock>
 			</main>
 		</LabLook>
 	);
@@ -234,9 +293,10 @@ function NameTag({ name }: { name: string }) {
 	);
 }
 
-function SkipButton() {
+function SkipButton({ onClick }: { onClick: () => void }) {
 	return (
 		<LabButton
+			onClick={onClick}
 			start={<LabIcon name="skip" size={27} fallback={<SkipForward aria-hidden size={26} />} />}
 		>
 			<ruby>
@@ -248,6 +308,158 @@ function SkipButton() {
 			</ruby>
 			ばす
 		</LabButton>
+	);
+}
+
+/*
+ * 問題を飛ばす 1: 先生に確認したかを聞く。飛ばした問題は元に戻せないので、注意の黄色
+ * 安全な側（まだ確認していない）を右の主ボタンにし、閉じるだけにする
+ */
+function SkipAsk({ onConfirmed, onCancel }: { onConfirmed: () => void; onCancel: () => void }) {
+	return (
+		<LabConfirm
+			label="問題を飛ばす確認"
+			tone="caution"
+			icon={<LabIcon name="skip" size={45} fallback={<SkipForward aria-hidden size={40} />} />}
+			message={
+				<>
+					<ruby>
+						問題<rt>もんだい</rt>
+					</ruby>
+					を
+					<ruby>
+						飛<rt>と</rt>
+					</ruby>
+					ばしてよいか、
+					<ruby>
+						先生<rt>せんせい</rt>
+					</ruby>
+					に
+					<ruby>
+						確認<rt>かくにん</rt>
+					</ruby>
+					してね
+				</>
+			}
+			actionLabel={
+				<>
+					<ruby>
+						先生<rt>せんせい</rt>
+					</ruby>
+					に
+					<ruby>
+						確認<rt>かくにん</rt>
+					</ruby>
+					した
+				</>
+			}
+			onAction={onConfirmed}
+			safeLabel={
+				<>
+					まだ
+					<ruby>
+						確認<rt>かくにん</rt>
+					</ruby>
+					していない
+				</>
+			}
+			onSafe={onCancel}
+		/>
+	);
+}
+
+/*
+ * 問題を飛ばす 2: どの問題から始めるかを選ぶ。今の問題より後の問題と「全部の問題を飛ばす」を並べる
+ * 選んでいるものは青の塗りつぶし。何も選んでいない間は「問題を飛ばす」を押せない
+ */
+function SkipChoose({
+	clearedCount,
+	initialTo,
+	onClose,
+}: {
+	clearedCount: number;
+	initialTo: number | null;
+	onClose: () => void;
+}) {
+	const [to, setTo] = useState<number | null>(initialTo);
+	return (
+		<LabSheet label="始める問題を選ぶ">
+			<p className={labStyles.sheetMessage}>
+				どの
+				<ruby>
+					問題<rt>もんだい</rt>
+				</ruby>
+				から
+				<ruby>
+					始<rt>はじ</rt>
+				</ruby>
+				める？
+			</p>
+			<div className={classes.skipTargets} role="group" aria-label="始める問題">
+				{skipTargets(clearedCount).map((target) => (
+					<button
+						key={target}
+						type="button"
+						className={`${classes.skipTarget} ${labStyles.framed}`}
+						data-selected={target === to || undefined}
+						aria-pressed={target === to}
+						onClick={() => setTo(target)}
+					>
+						<SkipTargetLabel to={target} />
+					</button>
+				))}
+			</div>
+			<div className={labStyles.sheetButtons}>
+				<LabButton onClick={onClose}>
+					<ruby>
+						閉<rt>と</rt>
+					</ruby>
+					じる
+				</LabButton>
+				<LabButton tone="instruct" primary disabled={to === null}>
+					<ruby>
+						問題<rt>もんだい</rt>
+					</ruby>
+					を
+					<ruby>
+						飛<rt>と</rt>
+					</ruby>
+					ばす
+				</LabButton>
+			</div>
+		</LabSheet>
+	);
+}
+
+// 始める問題は「Lv.」と番号と名前、全部飛ばすは文で示す
+function SkipTargetLabel({ to }: { to: number }) {
+	if (to === ALL_SKIPPED) {
+		return (
+			<span>
+				<ruby>
+					全部<rt>ぜんぶ</rt>
+				</ruby>
+				の
+				<ruby>
+					問題<rt>もんだい</rt>
+				</ruby>
+				を
+				<ruby>
+					飛<rt>と</rt>
+				</ruby>
+				ばす
+			</span>
+		);
+	}
+	const tutorial = TUTORIALS[to - 1];
+	if (tutorial === undefined) throw new Error(`チュートリアル${to}がない`);
+	return (
+		<>
+			<span className={`${classes.skipLevel} ${labStyles.display}`}>Lv.{tutorial.no}</span>
+			<span>
+				<RubyText value={tutorial.name} />
+			</span>
+		</>
 	);
 }
 

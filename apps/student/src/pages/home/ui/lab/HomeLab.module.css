@@ -294,3 +294,50 @@
 [data-signature="true"] .sectionTitle {
 	font-size: 32px;
 }
+
+/* 問題を飛ばす: 始める問題の並び。板の幅いっぱいに1列で並べる */
+.skipTargets {
+	display: grid;
+	gap: 8px;
+	width: 100%;
+}
+
+.skipTarget {
+	--p: 5px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 64px;
+	padding: 6px 18px;
+	border-width: 2px;
+	border-style: solid;
+	border-radius: 14px;
+	color: var(--ink);
+	font: inherit;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.6;
+	text-align: left;
+	cursor: pointer;
+}
+
+/* 選んでいる問題は青の塗りつぶし */
+.skipTarget[data-selected] {
+	--frame-edge: var(--blue);
+	--frame-face: var(--blue);
+
+	color: #fff;
+}
+
+/* 「Lv.」と番号。ホームのカードと同じく、ドット絵のフォント（32px） */
+.skipLevel {
+	flex-shrink: 0;
+	min-width: 72px;
+}
+
+[data-signature="true"] .skipLevel {
+	font-size: 32px;
+}

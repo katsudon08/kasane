@@ -70,13 +70,17 @@ export function NoticeText({ notice }: { notice: Notice }) {
 						</>
 					);
 				case "tooDeep":
+					/*
+					 * limitは入れ子の深さ（一番外のくりかえすを1段と数える）。「中の『くりかえす』は{limit}つまで」と書くと、
+					 * 中に{limit}回入れられるように読めてしまうので、重ねられる段の数として書く
+					 */
 					return (
 						<>
-							「くりかえす」の
+							「くりかえす」を
 							<ruby>
-								中<rt>なか</rt>
+								重<rt>かさ</rt>
 							</ruby>
-							の「くりかえす」は、{limit}つまでだよ
+							ねられるのは、{limit}つまでだよ
 						</>
 					);
 			}

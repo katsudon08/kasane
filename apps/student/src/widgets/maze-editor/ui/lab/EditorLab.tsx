@@ -8,7 +8,7 @@
  * - 上部はプレイ画面・しょうさい画面と同じ（もどる・画面の名前）
  * - 迷路のマス（マス目と道具の印）は、迷路の2Dと同じ四角のまま。マス目を囲む枠は、ほかの板と同じくピクセルの角にする
  * - 選んでいるものの色を分ける。塗る道具は青、今の階は紺（どちらも青だと、どれが塗る道具か一目で分からなかった）
- * - 置けないときは、マス目の下に規制線のテープの札で理由を出す（モーダルにはせず、3秒ほどで消す）
+ * - 置けないときは、ほかの画面と同じく、画面の下の真ん中に規制線の札で理由を出す（モーダルにはせず、3秒ほどで消す）
  * - もどるを押すと、作っている間はやめる確認を出す（注意なので黄色）
  */
 import { WALL } from "@kasane/core";
@@ -27,6 +27,8 @@ import {
 	LabConfirm,
 	LabIcon,
 	LabLook,
+	LabNotice,
+	LabNoticeDock,
 	LabNumber,
 	LabSheet,
 	LabTitle,
@@ -102,6 +104,8 @@ type Props = {
 	leaving: boolean;
 	// 見比べるため、置けない理由を出したままにする（渡さなければ、ふつうに3秒で消える）
 	pinnedError: EditError | null;
+	// 名前を決める板で「できあがり」を押したが、送れなかった
+	saveFailed: boolean;
 	signature: boolean;
 };
 
@@ -112,6 +116,7 @@ export function EditorLab({
 	initialMaze,
 	leaving: initialLeaving,
 	pinnedError,
+	saveFailed,
 	signature,
 }: Props) {
 	const [state, dispatch] = useReducer(editorReducer, initialMaze, initialEditorState);
@@ -208,10 +213,6 @@ export function EditorLab({
 							<div className={classes.gridArea}>
 								<EditableGrid maze={maze} layer={layer} onTap={onTap} />
 							</div>
-							{/* 置けない理由。マス目の下の端に重ねて出し、下のマスのタップは邪魔しない */}
-							<div className={classes.notice}>
-								{reason !== null && <EditNotice reason={reason} />}
-							</div>
 						</section>
 
 						<section className={`${classes.console} ${labStyles.pixel}`} aria-label="道具">
@@ -252,6 +253,24 @@ export function EditorLab({
 						</section>
 					</div>
 				)}
+
+				{/*
+				 * 置けない理由。ほかの画面と同じく、画面の下の真ん中に重ねて出す（LabNoticeDock）
+				 * 下のマスやボタンのタップは邪魔しない。板の中に置くと、板のピクセルの角の切り抜きで札も切れるので、画面の一番外に置く
+				 */}
+				<LabNoticeDock>
+					{reason !== null && <EditNotice reason={reason} />}
+					{/* 送れなかったときも、名前の板の中ではなく、画面の下の真ん中に札を出す（板より上に重ねる） */}
+					{phase === "name" && saveFailed && (
+						<LabNotice>
+							インターネットにつながっていません。「できあがり」をもう
+							<ruby>
+								一度<rt>いちど</rt>
+							</ruby>
+							おしてね
+						</LabNotice>
+					)}
+				</LabNoticeDock>
 
 				{phase === "name" && (
 					<NameSheet value={input} onChange={setInput} onBack={() => setPhase("edit")} />
@@ -424,18 +443,9 @@ const EditableGrid = memo(function EditableGrid({
  */
 function EditNotice({ reason }: { reason: EditError }) {
 	return (
-		<div className={`${classes.noticeCard} ${labStyles.framed}`} role="alert">
-			<span className={`${classes.noticeIcon} ${labStyles.pixel}`}>
-				<LabIcon
-					name="alert"
-					size={27}
-					fallback={<TriangleAlert aria-hidden size={28} strokeWidth={2.5} />}
-				/>
-			</span>
-			<p className={classes.noticeText}>
-				<EditErrorText reason={reason} />
-			</p>
-		</div>
+		<LabNotice>
+			<EditErrorText reason={reason} />
+		</LabNotice>
 	);
 }
 

@@ -27,10 +27,11 @@ type Args = {
 	phase: EditorPhase;
 	leaving: boolean;
 	error: (typeof ERRORS)[number];
+	saveFailed: boolean;
 	kasane: boolean;
 };
 
-function Editor({ kind, phase, leaving, error, kasane }: Args) {
+function Editor({ kind, phase, leaving, error, saveFailed, kasane }: Args) {
 	const maze = kind === "new" ? createMaze(5) : (TUTORIALS[4]?.maze ?? createMaze(5));
 	const pinnedError: EditError | null = error === "none" ? null : error;
 	// 変えるときは大きさを選ばないので、大きさの段階からは始めない
@@ -45,6 +46,7 @@ function Editor({ kind, phase, leaving, error, kasane }: Args) {
 			initialMaze={maze}
 			leaving={leaving}
 			pinnedError={pinnedError}
+			saveFailed={saveFailed}
 			signature={kasane}
 		/>
 	);
@@ -53,7 +55,14 @@ function Editor({ kind, phase, leaving, error, kasane }: Args) {
 const meta = {
 	title: "lab/めいろをつくる",
 	component: Editor,
-	args: { kind: "new", phase: "size", leaving: false, error: "none", kasane: true },
+	args: {
+		kind: "new",
+		phase: "size",
+		leaving: false,
+		error: "none",
+		saveFailed: false,
+		kasane: true,
+	},
 	argTypes: {
 		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		kind: {
@@ -73,6 +82,7 @@ const meta = {
 			},
 		},
 		leaving: { name: "やめる確認を開く", control: "boolean" },
+		saveFailed: { name: "名前を決めて、送れなかった（名前を決める）", control: "boolean" },
 		error: {
 			name: "置けない理由を出したままにする",
 			options: ERRORS,
@@ -100,6 +110,8 @@ export const ChooseSize: Story = {};
 export const New: Story = { args: { phase: "edit" } };
 
 export const Naming: Story = { args: { phase: "name" } };
+
+export const SaveFailed: Story = { args: { phase: "name", saveFailed: true } };
 
 export const Edit: Story = { args: { kind: "edit", phase: "edit" } };
 

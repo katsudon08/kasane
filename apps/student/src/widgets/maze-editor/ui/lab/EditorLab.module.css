@@ -158,10 +158,6 @@
 	background: #fff;
 }
 
-.board {
-	position: relative;
-}
-
 /*
  * 作っている迷路の3Dの見本。右の板の残りの高さをすべて使う
  * しょうさい画面の3Dの板と同じ、明るい灰色の地
@@ -314,61 +310,6 @@
 .gridCell:focus-visible {
 	outline: 4px solid var(--blue);
 	outline-offset: -4px;
-}
-
-/* 置けない理由の札を置く場所。マス目の下の端に重ね、下のマスのタップは邪魔しない */
-.notice {
-	position: absolute;
-	right: 16px;
-	bottom: 16px;
-	left: 16px;
-	display: flex;
-	justify-content: center;
-	pointer-events: none;
-}
-
-/*
- * 置けない理由の札。黄と黒の規制線の縞で縁取る（プレイ画面の失敗の帯と同じ言葉）
- * KASANEらしさを入れない画面では、縞のかわりに黄色の太い枠にする
- */
-.noticeCard {
-	--p: 6px;
-	--frame-edge: repeating-linear-gradient(-45deg, #f5c400 0 10px, #1d2126 10px 20px);
-	--frame-face: #fffbea;
-
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	max-width: 100%;
-	padding: 12px 18px;
-	border: 6px solid var(--amber);
-	border-radius: 14px;
-	background: #fffbea;
-}
-
-[data-signature="true"] .noticeCard {
-	border-color: transparent;
-}
-
-.noticeIcon {
-	--p: 4px;
-
-	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	border-radius: 10px;
-	background: var(--amber);
-	color: var(--ink);
-}
-
-.noticeText {
-	margin: 0;
-	color: var(--ink);
-	font-size: 20px;
-	font-weight: 700;
-	line-height: 1.6;
 }
 
 /* 道具は4つずつ2段に並べる（3Dの見本に高さを譲る）。2段の高さはそろえる */

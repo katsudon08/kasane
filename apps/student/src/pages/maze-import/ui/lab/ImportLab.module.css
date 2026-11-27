@@ -1,0 +1,27 @@
+/*
+ * 「ロボットの試験場」のめいろをもらう画面（UI設計の先行作業の試作）
+ * 上部・カメラ・注意の札・つながらないときの画面は、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びだけを置く
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	height: 100dvh;
+	min-height: 640px;
+	padding: 14px 18px 18px;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* 何をすればよいかの文。カメラのすぐ上に置く */
+.instruction {
+	margin: 0;
+	color: var(--ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.6;
+}

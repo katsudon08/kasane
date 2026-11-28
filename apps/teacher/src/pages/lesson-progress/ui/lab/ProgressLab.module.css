@@ -48,14 +48,15 @@
 /*
  * 児童1人分のモニター。名前（上）・レベル（中）・今の問題の結果（下）
  * レベルと結果はモニターの下に寄せ、名前が2行になっても、横に並んだモニターどうしで位置がそろうようにする
+ * 内側の余白は、文字が枠に詰まって見えないよう広めにとる（上下22px・左右24px、行の間18px）
  */
 .student {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 18px;
 	box-sizing: border-box;
 	height: 100%;
-	padding: 16px;
+	padding: 22px 24px;
 	color: var(--ink);
 }
 

@@ -87,7 +87,8 @@
 	gap: 2px;
 	height: calc(48px * 0.765);
 	margin: auto 0 0;
-	color: var(--navy);
+	/* 字の色（黒）。紺にしていたが、色を増やさないためやめた */
+	color: var(--ink);
 	font-weight: 700;
 }
 

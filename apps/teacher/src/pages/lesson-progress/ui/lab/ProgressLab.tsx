@@ -3,7 +3,6 @@
  * 試験場（児童画面）を見守る部屋として描く。部屋の地・ボタン・注意の札・モニターは、教師画面の共通の部品を使う
  * サーバーにはつながない。児童の状態・確認の板・注意の札は、外から渡した状態で出す
  * - この画面の目的は、支援が必要な児童を見つけること（仕様書の「進み具合」）
- *   - レベルごとの人数（表示器）で、低いレベルに残っている児童がいるかを、一目で分かるようにする
  *   - 児童ごとのモニターは参加した順に並べ、並びを変えない（同じ児童はいつも同じ場所にいる）
  *   - 今の問題で失敗している児童は、結果の面を赤くして目立たせる
  * - 進みは、児童画面と同じ「Lv.」の言葉で見せる（教師と児童が「Lv.3」で話せる）
@@ -75,8 +74,6 @@ export function ProgressLab({ lessonName, students, disconnected, ended, initial
 				</div>
 			</header>
 
-			<LevelOverview students={students} />
-
 			{students === null && (
 				<Waiting title="児童の様子を読み込んでいます">
 					少し待つと、参加している児童が表示されます
@@ -122,57 +119,6 @@ export function ProgressLab({ lessonName, students, disconnected, ended, initial
 				)}
 			</div>
 		</div>
-	);
-}
-
-/*
- * レベルごとの人数（表示器）。Lv.1〜最後の問題と、全問クリアの人数を並べる
- * まだ受け取っていないときは、0と見分けられるよう、数字の代わりに棒を2本出す（QRコードを見せる画面の表示器と同じ）
- */
-function LevelOverview({ students }: { students: readonly StudentStatus[] | null }) {
-	const counts = Array.from({ length: TUTORIAL_COUNT + 1 }, () => 0);
-	for (const student of students ?? []) {
-		counts[Math.min(student.clearedCount, TUTORIAL_COUNT)]! += 1;
-	}
-	const columns = { "--columns": TUTORIAL_COUNT + 1 } as CSSProperties;
-
-	return (
-		<section className={`${classes.overview} ${labStyles.pixel}`} aria-labelledby="level-overview">
-			<h2 id="level-overview" className={classes.overviewTitle}>
-				レベルごとの人数
-			</h2>
-			<ol className={classes.levels} style={columns}>
-				{counts.map((count, cleared) => {
-					const allCleared = cleared === TUTORIAL_COUNT;
-					return (
-						<li
-							key={cleared}
-							className={classes.levelCount}
-							data-empty={students !== null && count === 0}
-						>
-							<span className={classes.levelName}>
-								{allCleared ? (
-									<>
-										<ProgressIcon name="star" size={18} className={classes.overviewStar} />
-										全問クリア
-									</>
-								) : (
-									`Lv.${cleared + 1}`
-								)}
-							</span>
-							<span className={classes.count}>
-								{students === null ? (
-									<span className={classes.countBlank} role="img" aria-label="まだ分かりません" />
-								) : (
-									<span className={classes.countValue}>{count}</span>
-								)}
-								<span className={classes.countUnit}>人</span>
-							</span>
-						</li>
-					);
-				})}
-			</ol>
-		</section>
 	);
 }
 

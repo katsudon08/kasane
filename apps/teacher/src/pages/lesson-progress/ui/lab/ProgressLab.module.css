@@ -56,7 +56,7 @@
 }
 
 /*
- * レベルごとの人数（表示器）。部屋より暗い面に、レベルごとの人数をドット絵のフォントの数字で並べる
+ * レベルごとの人数（表示器）。部屋より暗い面に、レベルごとの人数を太字の数字で並べる
  * 低いレベルに残っている児童の数が、カードを一枚ずつ見なくても分かるようにする（この画面の目的は、支援が必要な児童を見つけること）
  * 0人のレベルは字を薄くして、人がいるレベルだけが目に入るようにする
  */
@@ -129,23 +129,23 @@
 }
 
 .countValue {
-	font-size: 32px;
-	translate: -0.03125em -0.014em;
+	font-size: 30px;
+	font-weight: 700;
 }
 
 /*
- * まだ受け取っていないときの棒（2桁分）。QRコードを見せる画面の表示器（共通の部品の.meterBlank）と同じ描き方を、32pxの数字の大きさで描く
- * 数字2字と同じ大きさの箱（幅は1字0.5emの2つ分、高さは大文字の高さ0.787em）の上下の真ん中に、1字ごとに太さ2マス（0.125em）・幅0.375emの棒
+ * まだ受け取っていないときの棒（2桁分）。QRコードを見せる画面の表示器（共通の部品の.meterBlank）と同じ描き方を、30pxの数字の大きさで描く
+ * BIZ UDPゴシックの数字2字と同じ大きさの箱（幅は1字0.76emの2つ分、高さは大文字の高さ0.765em）の上下の真ん中に、1字ごとに太さ0.1em・幅0.5emの棒
  */
 .countBlank {
 	--bar: linear-gradient(currentColor, currentColor);
 
-	width: 1em;
-	height: 0.787em;
+	width: 1.52em;
+	height: 0.765em;
 	background:
-		var(--bar) 0.0625em 50% / 0.375em 0.125em no-repeat,
-		var(--bar) 0.5625em 50% / 0.375em 0.125em no-repeat;
-	font-size: 32px;
+		var(--bar) 0.13em 50% / 0.5em 0.1em no-repeat,
+		var(--bar) 0.89em 50% / 0.5em 0.1em no-repeat;
+	font-size: 30px;
 }
 
 .countUnit {
@@ -338,9 +338,10 @@
 }
 
 /*
- * レベルの札。紺の面に「Lv.」と番号を、ドット絵のフォントで描く
+ * レベルの札。紺の面に「Lv.」と番号を置く
  * 児童画面の問題の題の札と同じ言葉にし、教師と児童が同じ「Lv.3」で話せるようにする
- * 「Lv.」と番号は字の高さだけを箱にして下端（ベースライン）をそろえ、番号（32px）の大文字の高さ（0.787em）のまとまりを札の上下の真ん中に置く
+ * 「Lv.」と番号は字の高さだけを箱にして下端（ベースライン）をそろえ、番号（24px）の大文字の高さ（0.765em）のまとまりを札の上下の真ん中に置く
+ * BIZ UDPゴシックの数字は、大文字の高さより上とベースラインより下にほぼ同じだけ出るので、箱の真ん中が数字の形の真ん中になる
  */
 .level {
 	--p: 3px;
@@ -351,11 +352,12 @@
 	justify-content: center;
 	gap: 2px;
 	box-sizing: border-box;
-	min-width: 68px;
+	min-width: 64px;
 	height: 36px;
-	padding: 0 8px calc((36px - 32px * 0.787) / 2);
+	padding: 0 8px calc((36px - 24px * 0.765) / 2);
 	background: var(--navy);
 	color: #fff;
+	font-weight: 700;
 	white-space: nowrap;
 }
 
@@ -366,12 +368,11 @@
 }
 
 .levelLabel {
-	font-size: 16px;
+	font-size: 15px;
 }
 
 .levelNumber {
-	font-size: 32px;
-	translate: -0.03125em -0.014em;
+	font-size: 24px;
 }
 
 /* 授業が終わっているとき。部屋の真ん中に、印・文・主ボタンを縦に並べる */

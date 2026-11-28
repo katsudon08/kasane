@@ -62,7 +62,7 @@ function Invite({
 
 			<div className={classes.side}>
 				<div>
-					<h1 className={`${labStyles.title} ${labStyles.display}`}>
+					<h1 className={labStyles.title}>
 						<ruby>
 							授業<rt>じゅぎょう</rt>
 						</ruby>
@@ -108,7 +108,7 @@ function Invite({
 function Ended() {
 	return (
 		<section className={classes.ended}>
-			<h1 className={`${labStyles.title} ${labStyles.display}`}>この授業は終わっています</h1>
+			<h1 className={labStyles.title}>この授業は終わっています</h1>
 			<LabButton
 				tone="instruct"
 				primary

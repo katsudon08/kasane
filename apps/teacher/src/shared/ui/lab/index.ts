@@ -1,6 +1,3 @@
-// 見出しと表示器の数字のドット絵のフォント
-import "./lab-fonts.css";
-
 export { LabButton } from "./LabButton";
 export { LabIcon } from "./LabIcon";
 export { LabMeter } from "./LabMeter";

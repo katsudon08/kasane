@@ -45,7 +45,7 @@ export function ProgressLab({ lessonName, students, disconnected, ended, initial
 					<span className={`${classes.endedIcon} ${labStyles.pixel}`}>
 						<ProgressIcon name="stop" size={36} />
 					</span>
-					<h1 className={`${labStyles.title} ${labStyles.display}`}>この授業は終わっています</h1>
+					<h1 className={labStyles.title}>この授業は終わっています</h1>
 					<LabButton tone="instruct" primary className={classes.endedAction}>
 						ホームへ戻る
 					</LabButton>
@@ -58,7 +58,7 @@ export function ProgressLab({ lessonName, students, disconnected, ended, initial
 		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 			<header className={classes.header}>
 				<div className={classes.heading}>
-					<h1 className={`${labStyles.title} ${labStyles.display}`}>進み具合</h1>
+					<h1 className={labStyles.title}>進み具合</h1>
 					{lessonName !== null && <p className={classes.lessonName}>{lessonName}</p>}
 				</div>
 				<div className={classes.headerActions}>
@@ -164,7 +164,7 @@ function LevelOverview({ students }: { students: readonly StudentStatus[] | null
 								{students === null ? (
 									<span className={classes.countBlank} role="img" aria-label="まだ分かりません" />
 								) : (
-									<span className={`${labStyles.display} ${classes.countValue}`}>{count}</span>
+									<span className={classes.countValue}>{count}</span>
 								)}
 								<span className={classes.countUnit}>人</span>
 							</span>
@@ -240,8 +240,8 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 function LevelBadge({ no }: { no: number }) {
 	return (
 		<span className={`${classes.level} ${labStyles.pixel}`} aria-hidden>
-			<span className={`${classes.levelLabel} ${labStyles.display}`}>Lv.</span>
-			<span className={`${classes.levelNumber} ${labStyles.display}`}>{no}</span>
+			<span className={classes.levelLabel}>Lv.</span>
+			<span className={classes.levelNumber}>{no}</span>
 		</span>
 	);
 }

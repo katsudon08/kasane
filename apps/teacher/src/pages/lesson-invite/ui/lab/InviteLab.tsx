@@ -1,0 +1,125 @@
+/*
+ * 「管制室」のQRコードを見せる画面の試作（UI設計の先行作業。仕様書の見た目とは別）
+ * サーバーにはつながない。参加した児童の数・つながっているか・授業が終わっているかは外から渡す
+ * - プロジェクターや大型テレビに映す前提で、1280×720の画面を、どの大きさの画面にも同じ割合で映す（--u）
+ * - 左にQRコードのモニター、右に題・説明・参加した児童の表示器・主ボタンを並べる（児童のプレイ画面と同じく、モニターが左）
+ *   QRコードは画面の高さいっぱい。横の狭い画面（4:3など）では、右の列の幅を残して小さくする
+ * - 題と説明は、映した画面を読む児童に向けた言葉にして、ルビを振る
+ *   説明の動詞は、児童の画面の「先生の画面のQRコードを写してください」と同じ「写す」にそろえる
+ *   表示器と主ボタンは教師に向けた言葉のまま（ルビなし）
+ * - つながっていないときは、注意の札を主ボタンの上に重ねて出す。QRコードには重ねない（読み取りを邪魔しない）。ボタンも動かさない
+ */
+import { QRCodeSVG } from "qrcode.react";
+
+import { LabButton, LabIcon, LabMeter, LabNotice, labStyles } from "../../../../shared/ui/lab";
+
+import classes from "./InviteLab.module.css";
+
+export type Room = "navy" | "light";
+
+type Props = {
+	room: Room;
+	// 児童が写すURL（児童の画面の/join?lesson=授業のID）
+	joinUrl: string;
+	// 参加した児童の数。まだ分からない（最初の全児童の状態が届いていない）ときはnull
+	studentCount: number | null;
+	disconnected: boolean;
+	ended: boolean;
+};
+
+// QRの周りの白い余白（マスの数）。カメラがQRの端を見分けられるようにする（児童画面のQRと同じ）
+const QUIET_ZONE = 4;
+
+export function InviteLab({ room, joinUrl, studentCount, disconnected, ended }: Props) {
+	return (
+		<div
+			className={`${labStyles.root} ${classes.screen}`}
+			data-room={room}
+			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
+			lang="ja"
+		>
+			{ended ? (
+				<Ended />
+			) : (
+				<Invite joinUrl={joinUrl} studentCount={studentCount} disconnected={disconnected} />
+			)}
+		</div>
+	);
+}
+
+function Invite({
+	joinUrl,
+	studentCount,
+	disconnected,
+}: Pick<Props, "joinUrl" | "studentCount" | "disconnected">) {
+	return (
+		<div className={classes.invite}>
+			<div className={`${labStyles.monitor} ${labStyles.framed} ${classes.monitor}`}>
+				<QRCodeSVG
+					value={joinUrl}
+					marginSize={QUIET_ZONE}
+					title="授業に参加するためのQRコード"
+					role="img"
+					className={classes.qr}
+				/>
+			</div>
+
+			<div className={classes.side}>
+				<div>
+					<h1 className={`${labStyles.title} ${labStyles.display}`}>
+						<ruby>
+							授業<rt>じゅぎょう</rt>
+						</ruby>
+						に
+						<ruby>
+							参加<rt>さんか</rt>
+						</ruby>
+						する
+					</h1>
+					<p className={classes.lead}>
+						タブレットで、このQRコードを
+						<ruby>
+							写<rt>うつ</rt>
+						</ruby>
+						してください
+					</p>
+				</div>
+
+				<div className={classes.middle}>
+					<LabMeter label="参加した児童" value={studentCount} unit="人" />
+					{/* 注意の札は、主ボタンのすぐ上に重ねて出す。出ても消えても、ほかの部品は動かない */}
+					{disconnected && (
+						<div className={classes.noticeSlot}>
+							<LabNotice>つながっていません。つなぎ直しています</LabNotice>
+						</div>
+					)}
+				</div>
+
+				<LabButton
+					tone="go"
+					primary
+					className={classes.next}
+					end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+				>
+					進み具合を見る
+				</LabButton>
+			</div>
+		</div>
+	);
+}
+
+// 授業が終わっている（他人の授業・存在しない授業も含む）。題と、ホームへ戻るボタンを真ん中に出す
+function Ended() {
+	return (
+		<section className={classes.ended}>
+			<h1 className={`${labStyles.title} ${labStyles.display}`}>この授業は終わっています</h1>
+			<LabButton
+				tone="instruct"
+				primary
+				start={<LabIcon name="chevronLeft" size={27} className={labStyles.pixelInButton} />}
+			>
+				ホームへ戻る
+			</LabButton>
+		</section>
+	);
+}

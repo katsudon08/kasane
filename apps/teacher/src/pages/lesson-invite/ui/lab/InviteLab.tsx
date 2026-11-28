@@ -15,10 +15,7 @@ import { LabButton, LabIcon, LabMeter, LabNotice, labStyles } from "../../../../
 
 import classes from "./InviteLab.module.css";
 
-export type Room = "navy" | "light";
-
 type Props = {
-	room: Room;
 	// 児童が写すURL（児童の画面の/join?lesson=授業のID）
 	joinUrl: string;
 	// 参加した児童の数。まだ分からない（最初の全児童の状態が届いていない）ときはnull
@@ -30,11 +27,10 @@ type Props = {
 // QRの周りの白い余白（マスの数）。カメラがQRの端を見分けられるようにする（児童画面のQRと同じ）
 const QUIET_ZONE = 4;
 
-export function InviteLab({ room, joinUrl, studentCount, disconnected, ended }: Props) {
+export function InviteLab({ joinUrl, studentCount, disconnected, ended }: Props) {
 	return (
 		<div
 			className={`${labStyles.root} ${classes.screen}`}
-			data-room={room}
 			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
 			lang="ja"
 		>

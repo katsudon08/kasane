@@ -12,7 +12,6 @@ import { ProgressLab } from "./lab/ProgressLab";
 type Roster = "class" | "few" | "longNames" | "empty" | "loading";
 
 type Args = {
-	room: "navy" | "light";
 	roster: Roster;
 	overlay: ProgressOverlay;
 	disconnected: boolean;
@@ -82,12 +81,11 @@ const ROSTERS: Record<Roster, readonly StudentStatus[] | null> = {
 	loading: null,
 };
 
-function Progress({ room, roster, overlay, disconnected, lessonNameFailed, ended }: Args) {
+function Progress({ roster, overlay, disconnected, lessonNameFailed, ended }: Args) {
 	return (
 		<ProgressLab
 			// 場面を変えたら、開いておくものを最初に戻す
 			key={`${overlay}-${roster}`}
-			room={room}
 			lessonName={lessonNameFailed ? null : "11月28日10:40に始めた授業"}
 			students={ROSTERS[roster]}
 			disconnected={disconnected}
@@ -101,7 +99,6 @@ const meta = {
 	title: "lab/進み具合（管制室）",
 	component: Progress,
 	args: {
-		room: "navy",
 		roster: "class",
 		overlay: "none",
 		disconnected: false,
@@ -109,11 +106,6 @@ const meta = {
 		ended: false,
 	},
 	argTypes: {
-		room: {
-			name: "部屋の地",
-			options: ["navy", "light"],
-			control: { type: "inline-radio", labels: { navy: "紺", light: "明るい" } },
-		},
 		roster: {
 			name: "参加している児童",
 			options: ["class", "few", "longNames", "empty", "loading"],
@@ -152,8 +144,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Class: Story = {};
-
-export const LightRoom: Story = { args: { room: "light" } };
 
 export const Few: Story = { args: { roster: "few" } };
 

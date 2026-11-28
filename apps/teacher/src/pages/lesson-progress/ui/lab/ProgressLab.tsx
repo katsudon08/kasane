@@ -21,7 +21,6 @@ import classes from "./ProgressLab.module.css";
 export type ProgressOverlay = "none" | "confirmClose" | "closeFailed";
 
 type Props = {
-	room: "navy" | "light";
 	// 授業の名前（「11月28日10:40に始めた授業」）。nullは、授業を始めた時刻を読み込めなかったとき
 	lessonName: string | null;
 	// 参加した順の児童。nullは、開いた直後でまだ受け取っていないとき
@@ -36,19 +35,12 @@ type Props = {
 
 const TUTORIAL_COUNT = TUTORIALS.length;
 
-export function ProgressLab({
-	room,
-	lessonName,
-	students,
-	disconnected,
-	ended,
-	initialOverlay,
-}: Props) {
+export function ProgressLab({ lessonName, students, disconnected, ended, initialOverlay }: Props) {
 	const [overlay, setOverlay] = useState<ProgressOverlay>(initialOverlay);
 
 	if (ended) {
 		return (
-			<div className={`${labStyles.root} ${classes.screen}`} data-room={room} lang="ja">
+			<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 				<div className={classes.ended}>
 					<span className={`${classes.endedIcon} ${labStyles.pixel}`}>
 						<ProgressIcon name="stop" size={36} />
@@ -63,7 +55,7 @@ export function ProgressLab({
 	}
 
 	return (
-		<div className={`${labStyles.root} ${classes.screen}`} data-room={room} lang="ja">
+		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 			<header className={classes.header}>
 				<div className={classes.heading}>
 					<h1 className={`${labStyles.title} ${labStyles.display}`}>進み具合</h1>

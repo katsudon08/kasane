@@ -6,14 +6,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 
-import type { Room } from "./lab/InviteLab";
 import { InviteLab } from "./lab/InviteLab";
 
 // 児童の画面の/joinに、授業のID（UUID）を付けたURL。QRのマスの細かさが本物と同じくらいになる長さ
 const JOIN_URL = "https://student.example/join?lesson=3f8a2c1e-9b7d-4e6a-8c5f-1d2e3b4a5c6d";
 
 type Args = {
-	room: Room;
 	studentCount: number;
 	synced: boolean;
 	disconnected: boolean;
@@ -34,11 +32,10 @@ function useJoining(enabled: boolean, initial: number): number {
 	return enabled ? count : initial;
 }
 
-function Invite({ room, studentCount, synced, disconnected, ended, joining }: Args) {
+function Invite({ studentCount, synced, disconnected, ended, joining }: Args) {
 	const count = useJoining(joining, studentCount);
 	return (
 		<InviteLab
-			room={room}
 			joinUrl={JOIN_URL}
 			studentCount={synced ? count : null}
 			disconnected={disconnected}
@@ -51,7 +48,6 @@ const meta = {
 	title: "lab/QRコードを見せる",
 	component: Invite,
 	args: {
-		room: "navy",
 		studentCount: 0,
 		synced: true,
 		disconnected: false,
@@ -59,11 +55,6 @@ const meta = {
 		joining: false,
 	},
 	argTypes: {
-		room: {
-			name: "部屋の地の色",
-			options: ["navy", "light"],
-			control: { type: "inline-radio", labels: { navy: "紺", light: "明るい" } },
-		},
 		studentCount: { name: "参加した児童", control: { type: "number", min: 0, max: 40 } },
 		synced: { name: "参加した児童の数が届いている", control: "boolean" },
 		disconnected: { name: "つながっていない", control: "boolean" },
@@ -88,5 +79,3 @@ export const Syncing: Story = { args: { synced: false } };
 export const Disconnected: Story = { args: { studentCount: 24, disconnected: true } };
 
 export const Ended: Story = { args: { ended: true } };
-
-export const LightRoom: Story = { args: { room: "light", studentCount: 24 } };

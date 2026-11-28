@@ -86,8 +86,8 @@ function Invite({
 					</p>
 				</div>
 
+				<LabMeter label="参加した児童" value={studentCount} unit="人" className={classes.meter} />
 				<div className={classes.middle}>
-					<LabMeter label="参加した児童" value={studentCount} unit="人" />
 					{/* 注意の札は、主ボタンのすぐ上に重ねて出す。出ても消えても、ほかの部品は動かない */}
 					{disconnected && (
 						<div className={classes.noticeSlot}>

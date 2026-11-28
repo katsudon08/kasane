@@ -7,7 +7,9 @@
  * - 部屋の地は、児童画面と同じ明るい壁の色にする（紺の部屋の案は使わない）。ドットは敷かない
  * - 管制室らしさは、2つの部品で出す。光らせる・ぼかす・ネオンの演出は使わない
  *   - モニター: 白い面の板。映すもの（QRコード・児童の様子）を入れる
- *   - 表示器: 部屋より暗い面に、太字の大きな数字。数えるもの（参加した児童の数）を出す
+ *   - 表示器: 壁の色の面に灰色の枠と、濃い太字の大きな数字。数えるもの（参加した児童の数）を出す
+ * - 色を増やさない。色の面を使うのは、安全色の役割があるもの（ボタン・注意）と重ねだけにする
+ *   札や表示器は、白・灰色・濃い字で描く（紺などの色の面にすると、色が増えて伝えたいことが分からなくなる）
  * - 画面の部品は平らにする（厚みの影や沈むボタンで立体にしない）
  * - 情報の強弱は児童画面と同じ3段階
  *   - 1: 画面の名前（30px・太字）と主ボタン（26px・太字・色の面）
@@ -15,6 +17,8 @@
  *   - 3: 副ボタン・補足（20px・細字）
  * - 大きさは --u（1280×720の画面での1px）を掛けて書く
  *   プロジェクターや大型テレビに映す画面では、--u を画面の大きさに合わせて変え、どの画面にも同じ割合で映す
+ *   枠の太さ・ピクセルの角の段・重ねのずれ・ピクセル絵のアイコンは、round()で整数のpxにそろえる
+ *   1366×768や4:3の画面では --u が整数にならず、そのままだと枠や階段の縁がぼやけ、太さや段の大きさもふぞろいになる
  */
 
 /* 画面の一番外に付けて、色の決まりを配る */
@@ -25,6 +29,7 @@
 	--steel-1: #eef1f4;
 	--steel-2: #dde2e7;
 	--steel-3: #c3cbd3;
+	/* 紺は、色を増やさないため、教師画面の部品には使わない（進み具合の試作が、まだ字の色に使っている） */
 	--navy: #17305a;
 	--blue: #1c6dd0;
 	--green: #1fae55;
@@ -35,15 +40,11 @@
 	/* 1280×720の画面での1px。映す画面で上書きする */
 	--u: 1px;
 	/* ピクセルの角の1段の大きさ。部品ごとに上書きする */
-	--p: calc(var(--u) * 4);
+	--p: round(var(--u) * 4, 1px);
 	/* 部屋の地。児童画面と同じ壁の色にし、部品だけで管制室らしさを出す */
 	--room: var(--wall);
 	--room-text: var(--ink);
 	--room-text-soft: var(--ink-soft);
-	/* 表示器の面と字。部屋より暗い紺の面に、白い字 */
-	--display-face: var(--navy);
-	--display-text: #fff;
-	--display-text-soft: #b6c3d6;
 	/* モニターの枠。灰色の枠で壁と分ける */
 	--monitor-edge: var(--steel-3);
 
@@ -120,7 +121,7 @@
  * ずらす幅は、包んだ部品のピクセルの角の段と同じにする（ボタンは5px）
  */
 .layers {
-	--layer-step: calc(var(--u) * 5);
+	--layer-step: round(var(--u) * 5, 1px);
 
 	display: block;
 	filter: drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-sky))
@@ -155,7 +156,7 @@
  * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける
  */
 .button {
-	--p: calc(var(--u) * 5);
+	--p: round(var(--u) * 5, 1px);
 	--face: #fff;
 	--edge: var(--steel-3);
 	--text: #3d4751;
@@ -167,10 +168,10 @@
 	justify-content: center;
 	gap: calc(var(--u) * 8);
 	box-sizing: border-box;
-	min-height: calc(var(--u) * 64);
+	min-height: round(var(--u) * 64, 1px);
 	padding: calc(var(--u) * 6) calc(var(--u) * 20);
 	/* 枠の色と面の色はframedが付ける（border-colorを上書きしないよう、太さと線の種類だけを書く） */
-	border-width: calc(var(--u) * 2);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
 	color: var(--text);
 	font: inherit;
@@ -205,7 +206,7 @@
 /* 主ボタン（1段目）: 高く、太字の文字と色の面。教師はマウスで押すので、児童画面（84px）より低い72px */
 .primary {
 	gap: calc(var(--u) * 12);
-	min-height: calc(var(--u) * 72);
+	min-height: round(var(--u) * 72, 1px);
 	padding-inline: calc(var(--u) * 32);
 	font-size: calc(var(--u) * 26);
 	font-weight: 700;
@@ -228,28 +229,37 @@
 	width: 100%;
 }
 
-/* ボタンの中のピクセル絵のアイコン（27px）。山形は、9マスの左右2マスずつ（6px）が空いているので打ち消す */
+/* ボタンの中のピクセル絵のアイコン（27px）。山形は、9マスの左右2マスずつが空いているので打ち消す */
 .pixelInButton {
-	margin-inline: calc(var(--u) * -6);
+	margin-inline: calc(round(var(--u) * 27, 9px) * -2 / 9);
 }
 
 /*
- * 表示器（LabMeter）。部屋より暗い面に、名前と、太字の大きな数字と単位を、ベースラインをそろえて一行に並べる
+ * 表示器（LabMeter）。壁の色の面に灰色の枠を付け、名前と、太字の大きな数字と単位を、ベースラインをそろえて一行に並べる
+ * 児童のプレイ画面の「カードは○まいまで」と同じ作り。色の面にはしない
  * 名前は左の端、数字と単位は右の端。桁が増えても単位の位置が変わらない
  * どれも字の高さ（大文字の高さとベースライン）だけを箱にする
  * BIZ UDPゴシックの数字は、大文字の高さより少し上（0.035em）と、ベースラインより少し下に出る。名前と単位のかなも下に少し出るので、
  * 上下の余白は同じにして、字の形の範囲を上下の真ん中に置く
  */
 .meter {
-	--p: calc(var(--u) * 6);
+	--p: round(var(--u) * 6, 1px);
+	--frame-edge: var(--steel-3);
+	--frame-face: var(--wall);
 
 	display: flex;
+	/* 高さを決めて使うときも、一行のまとまりを上下の真ん中に置く（折り返しを許すと、行の位置をalign-contentで決められる） */
+	flex-wrap: wrap;
+	align-content: center;
 	align-items: baseline;
 	justify-content: space-between;
 	gap: calc(var(--u) * 16);
+	box-sizing: border-box;
 	padding: calc(var(--u) * 32) calc(var(--u) * 28);
-	background: var(--display-face);
-	color: var(--display-text);
+	/* 枠の色と面の色はframedが付ける */
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: var(--ink);
 }
 
 .meter > * {
@@ -259,7 +269,7 @@
 }
 
 .meterLabel {
-	color: var(--display-text-soft);
+	color: var(--ink-soft);
 	font-size: calc(var(--u) * 24);
 	font-weight: 700;
 }
@@ -328,12 +338,12 @@
  * 灰色の枠で壁と分ける
  */
 .monitor {
-	--p: calc(var(--u) * 8);
+	--p: round(var(--u) * 8, 1px);
 	--frame-edge: var(--monitor-edge);
 	--frame-face: #fff;
 
 	box-sizing: border-box;
-	border-width: calc(var(--u) * 3);
+	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
 }
 
@@ -342,7 +352,7 @@
  * 黄と黒の規制線の縞で縁取り、注意の印と文を並べる。モーダルにはしない
  */
 .noticeCard {
-	--p: calc(var(--u) * 6);
+	--p: round(var(--u) * 6, 1px);
 	--frame-edge: repeating-linear-gradient(
 		-45deg,
 		#f5c400 0 calc(var(--u) * 10),
@@ -355,19 +365,24 @@
 	gap: calc(var(--u) * 14);
 	box-sizing: border-box;
 	max-width: 100%;
-	padding: calc(var(--u) * 12) calc(var(--u) * 18);
-	border-width: calc(var(--u) * 6);
+	/* 余白は整数のpxにして、札の高さと印の面の位置を整数のpxにする */
+	padding: round(var(--u) * 12, 1px) round(var(--u) * 18, 1px);
+	border-width: max(1px, round(var(--u) * 6, 1px));
 	border-style: solid;
 }
 
+/*
+ * 注意の印の面。印（27px）の周りに9pxずつの余白を取る（1280×720で45px）
+ * 余白は左右で同じ整数のpxにして、ピクセル絵のマスが画素の境目にそろうようにする（面と印の差が奇数だと、印が0.5pxずれてぼやける）
+ */
 .noticeIcon {
-	--p: calc(var(--u) * 4);
+	--p: round(var(--u) * 4, 1px);
 
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
-	width: calc(var(--u) * 44);
-	height: calc(var(--u) * 44);
+	width: calc(round(var(--u) * 27, 9px) + round(var(--u) * 9, 1px) * 2);
+	height: calc(round(var(--u) * 27, 9px) + round(var(--u) * 9, 1px) * 2);
 	background: var(--amber);
 	color: var(--ink);
 }

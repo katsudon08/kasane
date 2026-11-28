@@ -54,12 +54,12 @@
 /*
  * 右の列: 上の端に題と説明、下の端に主ボタン
  * 表示器は、列の上下の真ん中（QRコードの上下の真ん中と同じ高さ）に、整数のpxの位置で重ねる
- * 注意の札は、表示器と主ボタンの間（主ボタンのすぐ上）に重ねて出す
  */
 .side {
 	position: relative;
-	display: grid;
-	grid-template-rows: auto minmax(0, 1fr) auto;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
 	min-width: 0;
 }
 
@@ -71,11 +71,6 @@
 	height: var(--meter-height);
 }
 
-.middle {
-	position: relative;
-	min-height: 0;
-}
-
 /* 説明（2段目: 24px・太字） */
 .lead {
 	margin: calc(var(--u) * 12) 0 0;
@@ -85,17 +80,9 @@
 	line-height: 1.8;
 }
 
-/* 注意の札の場所。真ん中の場所の下の端に重ねる。出ても消えても、表示器と主ボタンは動かない */
-.noticeSlot {
-	position: absolute;
-	right: 0;
-	bottom: round(var(--u) * 24, 1px);
-	left: 0;
-}
-
 /* 主ボタンは右の端（児童画面と同じく、次へ進むボタンは右） */
 .next {
-	justify-self: end;
+	align-self: flex-end;
 }
 
 /* 授業が終わっている: 題と主ボタンを、画面の上下左右の真ん中に縦に並べる */

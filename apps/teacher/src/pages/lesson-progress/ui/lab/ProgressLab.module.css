@@ -333,24 +333,3 @@
 .sheetButton {
 	width: 100%;
 }
-
-/*
- * 注意の札を出す場所。児童画面と同じく、画面の下の真ん中に重ねて出す（札が出ても、ボタンやモニターが動かない）
- * 確認の板を開いているときも、暗くした背景と板より上に出す。札が2枚のときは縦に積む
- */
-.noticeDock {
-	position: fixed;
-	right: 24px;
-	bottom: 28px;
-	left: 24px;
-	z-index: 20;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 12px;
-	pointer-events: none;
-}
-
-.noticeDock > * {
-	pointer-events: auto;
-}

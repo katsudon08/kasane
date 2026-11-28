@@ -7,11 +7,19 @@
  * - 題と説明は、映した画面を読む児童に向けた言葉にして、ルビを振る
  *   説明の動詞は、児童の画面の「先生の画面のQRコードを写してください」と同じ「写す」にそろえる
  *   表示器と主ボタンは教師に向けた言葉のまま（ルビなし）
- * - つながっていないときは、注意の札を主ボタンの上に重ねて出す。QRコードには重ねない（読み取りを邪魔しない）。ボタンも動かさない
+ * - つながっていないときは、ほかの画面と同じく、注意の札を画面の下の真ん中に重ねて出す（ボタンを動かさない）
+ *   QRコードに重なってもよい。つながっていない間に参加されても困るので、読み取りにくくてよい（ユーザーの判断）
  */
 import { QRCodeSVG } from "qrcode.react";
 
-import { LabButton, LabIcon, LabMeter, LabNotice, labStyles } from "../../../../shared/ui/lab";
+import {
+	LabButton,
+	LabIcon,
+	LabMeter,
+	LabNotice,
+	LabNoticeDock,
+	labStyles,
+} from "../../../../shared/ui/lab";
 
 import classes from "./InviteLab.module.css";
 
@@ -87,14 +95,6 @@ function Invite({
 				</div>
 
 				<LabMeter label="参加した児童" value={studentCount} unit="人" className={classes.meter} />
-				<div className={classes.middle}>
-					{/* 注意の札は、主ボタンのすぐ上に重ねて出す。出ても消えても、ほかの部品は動かない */}
-					{disconnected && (
-						<div className={classes.noticeSlot}>
-							<LabNotice>つながっていません。つなぎ直しています</LabNotice>
-						</div>
-					)}
-				</div>
 
 				<LabButton
 					tone="go"
@@ -105,6 +105,10 @@ function Invite({
 					進み具合を見る
 				</LabButton>
 			</div>
+
+			<LabNoticeDock>
+				{disconnected && <LabNotice>つながっていません。つなぎ直しています</LabNotice>}
+			</LabNoticeDock>
 		</div>
 	);
 }

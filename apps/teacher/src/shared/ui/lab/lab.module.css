@@ -385,6 +385,37 @@
 	color: var(--ink);
 }
 
+/*
+ * 注意の札を出す場所（LabNoticeDock）。どの画面でも、画面の下の真ん中に重ねて出す（児童画面と同じ）
+ * 中身を押し下げないので、札が出てもボタンやモニターが動かない。札が2枚のときは縦に積む
+ * 確認の板を開いているときも、暗くした背景と板より上に出す。札の下のものを押せるように、場所そのものは押されない
+ * QRコードを見せる画面では、QRコードに重なってもよい（つながっていない間に参加されても困るので、読み取りにくくてよい）
+ */
+.noticeDock {
+	position: fixed;
+	right: round(var(--u) * 24, 1px);
+	bottom: round(var(--u) * 28, 1px);
+	left: round(var(--u) * 24, 1px);
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+	pointer-events: none;
+}
+
+.noticeDock > * {
+	pointer-events: auto;
+}
+
+/*
+ * 札の幅は文の長さで決まるので、偶数のpxに切り上げる（場所の幅も偶数のpxなら、真ん中に置いた札の位置が整数のpxになり、縞の枠と印がぼやけない）
+ * calc-size()を使えないブラウザーでは、文の長さの幅のまま
+ */
+.noticeDock > .noticeCard {
+	width: calc-size(fit-content, round(up, size, 2px));
+}
+
 .noticeText {
 	margin: 0;
 	color: var(--ink);

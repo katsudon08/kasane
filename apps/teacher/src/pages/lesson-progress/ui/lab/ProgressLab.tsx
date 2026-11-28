@@ -12,7 +12,7 @@ import { TUTORIALS } from "@kasane/core";
 import { useState } from "react";
 
 import type { StudentStatus } from "../../../../entities/lesson";
-import { LabButton, LabNotice, labStyles } from "../../../../shared/ui/lab";
+import { LabButton, LabNotice, LabNoticeDock, labStyles } from "../../../../shared/ui/lab";
 import { ProgressIcon } from "./ProgressIcon";
 
 import classes from "./ProgressLab.module.css";
@@ -107,7 +107,7 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 				/>
 			)}
 
-			<div className={classes.noticeDock}>
+			<LabNoticeDock>
 				{disconnected && (
 					<LabNotice>
 						つながっていません。つなぎ直しています。つながるまで、進み具合は古いままです
@@ -118,7 +118,7 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 						授業を終えられませんでした。インターネットにつながっているか確かめて、もう一度「授業を終える」を押してください
 					</LabNotice>
 				)}
-			</div>
+			</LabNoticeDock>
 		</div>
 	);
 }

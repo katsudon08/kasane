@@ -74,42 +74,55 @@
 	text-wrap: wrap;
 }
 
-/* レベルの行。レベルの札と、問題の数だけ並べた升（クリアした問題は紺、今の問題は緑） */
+/*
+ * レベルの行。「Lv.」・今のレベル・「/全体の数」を、ベースラインをそろえて一行に並べる（例: Lv.4/7）
+ * 教師が自分で見るときも、大きいモニターに映すときも、ぱっと見で今どこにいるかが分かるよう、今のレベルを一番大きく（48px）する
+ * 全体の数は、どこまであるかが分かれば足りるので、小さく薄くする
+ * どれも字の高さ（大文字の高さとベースライン）だけを箱にし、行の高さを今のレベルの大文字の高さ（0.765em）にする
+ */
 .progress {
 	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-height: 36px;
+	align-items: flex-end;
+	gap: 2px;
+	height: calc(48px * 0.765);
 	margin-top: auto;
+	color: var(--navy);
+	font-weight: 700;
 }
 
-.track {
-	display: grid;
-	flex: 1;
-	grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-	gap: 3px;
-	height: 16px;
+.progress > * {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
 }
 
-.cell {
-	background: var(--steel-2);
+.levelLabel {
+	font-size: 20px;
 }
 
-.cell[data-state="cleared"] {
-	background: var(--navy);
+.levelNumber {
+	font-size: 48px;
 }
 
-.cell[data-state="current"] {
-	background: var(--green);
+.levelTotal {
+	margin-left: 2px;
+	color: var(--ink-soft);
+	font-size: 24px;
 }
 
-/* 全問クリア。星と文言を、レベルの札と同じ高さの行に置く */
-.allCleared {
-	display: flex;
+/* 全問クリア。星と文言を、レベルの行と同じ高さの行の上下の真ん中に置く */
+.progress[data-all-cleared="true"] {
 	align-items: center;
 	gap: 8px;
-	font-size: 20px;
-	font-weight: 700;
+	color: var(--ink);
+}
+
+.progress[data-all-cleared="true"] > * {
+	text-box: none;
+}
+
+.allClearedLabel {
+	font-size: 24px;
 	line-height: 1.3;
 }
 
@@ -178,44 +191,6 @@
 	color: var(--ink-soft);
 	font-size: 20px;
 	line-height: 1.7;
-}
-
-/*
- * レベルの札。紺の面に「Lv.」と番号を置く
- * 児童画面の問題の題の札と同じ言葉にし、教師と児童が同じ「Lv.3」で話せるようにする
- * 「Lv.」と番号は字の高さだけを箱にして下端（ベースライン）をそろえ、番号（24px）の大文字の高さ（0.765em）のまとまりを札の上下の真ん中に置く
- * BIZ UDPゴシックの数字は、大文字の高さより上とベースラインより下にほぼ同じだけ出るので、箱の真ん中が数字の形の真ん中になる
- */
-.level {
-	--p: 3px;
-
-	display: inline-flex;
-	flex-shrink: 0;
-	align-items: flex-end;
-	justify-content: center;
-	gap: 2px;
-	box-sizing: border-box;
-	min-width: 64px;
-	height: 36px;
-	padding: 0 8px calc((36px - 24px * 0.765) / 2);
-	background: var(--navy);
-	color: #fff;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-.level > * {
-	display: block;
-	line-height: 1;
-	text-box: trim-both cap alphabetic;
-}
-
-.levelLabel {
-	font-size: 15px;
-}
-
-.levelNumber {
-	font-size: 24px;
 }
 
 /* 授業が終わっているとき。部屋の真ん中に、印・文・主ボタンを縦に並べる */

@@ -5,11 +5,11 @@
  * - この画面の目的は、支援が必要な児童を見つけること（仕様書の「進み具合」）
  *   - 児童ごとのモニターは参加した順に並べ、並びを変えない（同じ児童はいつも同じ場所にいる）
  *   - 今の問題で失敗している児童は、結果の字を赤くし、×の印を付けて目立たせる（面は塗らない）
- * - 進みは、児童画面と同じ「Lv.」の言葉で見せる（教師と児童が「Lv.3」で話せる）
+ * - 進みは、児童画面と同じ「Lv.」の言葉で、今のレベル/全体の数（例: Lv.4/7）として大きく見せる
+ *   教師が自分で見るときも、大きいモニターに映すときも、ぱっと見で今どこにいるかが分かるようにする
  */
 import { TUTORIALS } from "@kasane/core";
 import { useState } from "react";
-import type { CSSProperties } from "react";
 
 import type { StudentStatus } from "../../../../entities/lesson";
 import { LabButton, LabNotice, labStyles } from "../../../../shared/ui/lab";
@@ -124,7 +124,6 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 	const { name, clearedCount, lastResult } = student;
 	const allCleared = clearedCount >= TUTORIAL_COUNT;
 	const result = RESULTS[lastResult];
-	const track = { "--count": TUTORIAL_COUNT } as CSSProperties;
 
 	return (
 		<article className={`${classes.student} ${labStyles.monitor} ${labStyles.framed}`}>
@@ -132,31 +131,17 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 			<h3 className={classes.name}>{name}</h3>
 
 			{allCleared ? (
-				<div className={classes.progress}>
-					<span className={classes.allCleared}>
-						<ProgressIcon name="star" size={27} className={classes.allClearedStar} />
-						全問クリア
-					</span>
-				</div>
+				<p className={classes.progress} data-all-cleared="true">
+					<ProgressIcon name="star" size={36} className={classes.allClearedStar} />
+					<span className={classes.allClearedLabel}>全問クリア</span>
+				</p>
 			) : (
-				<div
-					className={classes.progress}
-					role="img"
-					aria-label={`Lv.${clearedCount + 1}（全${TUTORIAL_COUNT}問）`}
-				>
-					<LevelBadge no={clearedCount + 1} />
-					<span className={classes.track} style={track} aria-hidden>
-						{Array.from({ length: TUTORIAL_COUNT }, (_, index) => (
-							<span
-								key={index}
-								className={classes.cell}
-								data-state={
-									index < clearedCount ? "cleared" : index === clearedCount ? "current" : "ahead"
-								}
-							/>
-						))}
-					</span>
-				</div>
+				// 今のレベル/全体の数（例: Lv.4/7）。児童画面の問題の番号と同じ「Lv.」の言葉
+				<p className={classes.progress}>
+					<span className={classes.levelLabel}>Lv.</span>
+					<span className={classes.levelNumber}>{clearedCount + 1}</span>
+					<span className={classes.levelTotal}>/{TUTORIAL_COUNT}</span>
+				</p>
 			)}
 
 			<p className={classes.result} data-result={lastResult}>
@@ -164,16 +149,6 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 				<span className={classes.resultLabel}>{result.label}</span>
 			</p>
 		</article>
-	);
-}
-
-// レベルの札（紺の面に「Lv.」と番号）。児童画面の問題の題の札と同じ言葉
-function LevelBadge({ no }: { no: number }) {
-	return (
-		<span className={`${classes.level} ${labStyles.pixel}`} aria-hidden>
-			<span className={classes.levelLabel}>Lv.</span>
-			<span className={classes.levelNumber}>{no}</span>
-		</span>
 	);
 }
 

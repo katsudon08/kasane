@@ -12,36 +12,21 @@
 	padding: 18px 24px 28px;
 }
 
-/* 名前の札。頭文字の丸と名前 */
+/*
+ * 名前の札。白い面に名前だけを置く
+ * 字は行の高さで上下の真ん中に置く（このフォントは行の中の字の形の中央が行の中央に来る）
+ */
 .nameTag {
 	display: flex;
 	align-items: center;
-	gap: 12px;
 	align-self: flex-start;
 	min-height: 56px;
-	padding: 6px 20px 6px 8px;
+	padding: 6px 20px;
 	border-radius: 999px;
 	background: #fff;
 	font-size: 24px;
 	font-weight: 700;
 	line-height: 1.3;
-}
-
-/*
- * 頭文字の丸（40px）。字は丸の高さと同じ行の高さで置く
- * このフォントは行の中の字の形の中央が丸の中央に来る（字の箱が上0.88em・下0.12emで、形の中央は0.38emの高さ）
- */
-.initial {
-	flex-shrink: 0;
-	width: 40px;
-	height: 40px;
-	overflow: hidden;
-	border-radius: 50%;
-	background: var(--navy);
-	color: #fff;
-	font-size: 22px;
-	line-height: 40px;
-	text-align: center;
 }
 
 .section {

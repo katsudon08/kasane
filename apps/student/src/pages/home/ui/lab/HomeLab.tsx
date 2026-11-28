@@ -281,16 +281,9 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip, si
 	);
 }
 
-// 名前の札。頭文字の丸と名前。児童が入れた名前は、テキストとして描く
+// 名前の札。児童が入れた名前は、テキストとして描く
 function NameTag({ name }: { name: string }) {
-	return (
-		<div className={`${classes.nameTag} ${labStyles.pixel}`}>
-			<span className={`${classes.initial} ${labStyles.pixel}`} aria-hidden>
-				{name.slice(0, 1)}
-			</span>
-			<span>{name}</span>
-		</div>
-	);
+	return <div className={`${classes.nameTag} ${labStyles.pixel}`}>{name}</div>;
 }
 
 function SkipButton({ onClick }: { onClick: () => void }) {

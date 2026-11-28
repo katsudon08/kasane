@@ -3,7 +3,7 @@
  * カメラとサーバーにはつながない。段階（QRを写す・名前を入れる）と失敗は外から渡す
  * 1. QRを写す: 画面の大部分をカメラにし、写す場所を四隅のかぎ（ピクセルの角）で示す
  * 失敗は、どちらの段階でも、規制線の札を画面の下の真ん中に重ねて出す（LabNoticeDock。中身を押し下げず、ボタンを動かさない）
- * 2. 名前を入れる: 入れた名前が、ホームの左上に出る名札と同じ形で見えるようにする（頭文字の丸と名前）
+ * 2. 名前を入れる: 入れた名前が、ホームの左上に出る名札と同じ形で見えるようにする
  *    問いは「名前を入れてね」にし、「自分の本当の名前は入れないでね」は出さない
  *    授業で児童が「本当の名前はだめなの？」と迷い、ニックネームを考える手間もかかったため
  *    （仕様書では本名を入れないよう案内する。本名を入れてよくするには、授業が終わったら児童のデータを消す仕組みが要る）
@@ -132,13 +132,11 @@ function ScanStep({ failure }: { failure: ScanFailure }) {
 
 /*
  * 2. 名前を入れる。問い・名札・主ボタンを、画面の上下左右の真ん中に縦に並べる
- * 名札は、ホームの左上の名札と同じ形（紺の丸に頭文字、その横に名前）にして、入れた名前がどう出るかを見せる
+ * 名札は、ホームの左上の名札と同じ形（白い面に名前）にして、入れた名前がどう出るかを見せる
  */
 function NameStep({ failure, initialName }: { failure: NameFailure; initialName: string }) {
 	const [input, setInput] = useState(initialName);
 	const nickname = nicknameOf(input);
-	// 頭文字は、前後の空白を除いた最初の1文字（絵文字なども1文字として数える）
-	const initial = Array.from(input.trim())[0] ?? "";
 
 	return (
 		<section className={classes.nameStep} aria-label="名前">
@@ -154,9 +152,6 @@ function NameStep({ failure, initialName }: { failure: NameFailure; initialName:
 					れてね
 				</span>
 				<span className={`${classes.nameTag} ${labStyles.framed}`}>
-					<span className={`${classes.initial} ${labStyles.pixel}`} aria-hidden>
-						{initial}
-					</span>
 					<input
 						className={classes.nameInput}
 						value={input}

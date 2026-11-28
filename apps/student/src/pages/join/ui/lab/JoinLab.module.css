@@ -45,7 +45,7 @@
 }
 
 /*
- * 名札。ホームの左上の名札と同じ形（紺の丸に頭文字、その横に名前）を、入力欄として大きく描く
+ * 名札。ホームの左上の名札と同じ形（白い面に名前）を、入力欄として大きく描く
  * 書いている間は、縁を青にして、今ここに字が入ることを示す
  */
 .nameTag {
@@ -55,10 +55,9 @@
 
 	display: flex;
 	align-items: center;
-	gap: 18px;
 	width: 100%;
 	min-height: 100px;
-	padding: 14px 24px 14px 16px;
+	padding: 14px 32px;
 	border-width: 3px;
 	border-style: solid;
 	border-radius: 999px;
@@ -66,23 +65,6 @@
 
 .nameTag:focus-within {
 	--frame-edge: var(--blue);
-}
-
-/* 頭文字の丸（64px）。字は丸の高さと同じ行の高さで置く（このフォントは行の中の字の形の中央が丸の中央に来る） */
-.initial {
-	--p: 6px;
-
-	flex-shrink: 0;
-	width: 64px;
-	height: 64px;
-	overflow: hidden;
-	border-radius: 50%;
-	background: var(--navy);
-	color: #fff;
-	font-size: 34px;
-	font-weight: 700;
-	line-height: 64px;
-	text-align: center;
 }
 
 .nameInput {

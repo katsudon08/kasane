@@ -1,0 +1,413 @@
+/*
+ * 「管制室」の教師画面で共通に使う、色と部品（UI設計の先行作業の試作）
+ * 児童画面の「ロボットの試験場」（apps/studentのshared/ui/lab）と同じ世界の、試験場を見守る部屋として描く
+ * - 色の役割は児童画面と同じ安全色。緑は進む（次へ）、黄は注意、青は指示（もどる・直す）、赤は止まった
+ * - KASANEらしさ（ピクセルの角・主ボタンだけの重ね・見出しのドット絵のフォント・ドットの地）は、児童画面の試作で決めた形をそのまま使う
+ *   児童画面と違い、入れない形との切り替えは持たない
+ * - 管制室らしさは、部屋の地の色と、2つの部品で出す。光らせる・ぼかす・ネオンの演出は使わない
+ *   - モニター: 白い面の板。映すもの（QRコード・児童の様子）を入れる
+ *   - 表示器: 部屋より暗い面に、ドット絵のフォントの大きな数字。数えるもの（参加した児童の数）を出す
+ * - 画面の部品は平らにする（厚みの影や沈むボタンで立体にしない）
+ * - 情報の強弱は児童画面と同じ3段階
+ *   - 1: 画面の名前（32px・ドット絵のフォント）と主ボタン（26px・太字・色の面）
+ *   - 2: 内容（24px・太字）
+ *   - 3: 副ボタン・補足（20px・細字）
+ * - 大きさは --u（1280×720の画面での1px）を掛けて書く
+ *   プロジェクターや大型テレビに映す画面では、--u を画面の大きさに合わせて変え、どの画面にも同じ割合で映す
+ */
+
+/* 画面の一番外に付けて、色の決まりを配る。data-roomで部屋の地の色を選ぶ */
+.root {
+	--ink: #1d2329;
+	--ink-soft: #5b6670;
+	--wall: #e4e9ee;
+	--steel-1: #eef1f4;
+	--steel-2: #dde2e7;
+	--steel-3: #c3cbd3;
+	--navy: #17305a;
+	--blue: #1c6dd0;
+	--green: #1fae55;
+	--amber: #f5b014;
+	--red-edge: #8f1d18;
+	--kasane-sky: #4dabf7;
+	--kasane-deep: #1452a8;
+	/* 1280×720の画面での1px。映す画面で上書きする */
+	--u: 1px;
+	/* ピクセルの角の1段の大きさ。部品ごとに上書きする */
+	--p: calc(var(--u) * 4);
+
+	/*
+	 * 地: 8pxごとに小さなドットを敷き、ドット絵の画面の上にいるように見せる（児童画面と同じ）
+	 * ドットは字の読みやすさを邪魔しないよう、ごく薄くする
+	 */
+	background:
+		radial-gradient(circle, var(--room-dot) calc(var(--u) * 1), transparent calc(var(--u) * 1.4)) 0
+			0 / calc(var(--u) * 8) calc(var(--u) * 8),
+		var(--room);
+	color: var(--room-text);
+	font-family: "BIZ UDPGothic", sans-serif;
+	/* 日本語の文を文節の切れ目で折り返す（lang="ja"を付けた画面で効く） */
+	word-break: auto-phrase;
+}
+
+/* 紺の部屋。試験場（児童画面の明るい壁）より暗くし、見守る部屋だと分かるようにする。白いモニターが一番目立つ */
+.root[data-room="navy"] {
+	--room: #15294b;
+	--room-dot: rgb(255 255 255 / 0.07);
+	--room-text: #fff;
+	--room-text-soft: #b4c2d6;
+	--display-face: #0b1730;
+	--display-text: #fff;
+	--display-text-soft: #9fb0c8;
+	--monitor-edge: #fff;
+}
+
+/* 明るい部屋。児童画面と同じ壁の色にし、部品だけで管制室らしさを出す */
+.root[data-room="light"] {
+	--room: var(--wall);
+	--room-dot: rgb(23 48 90 / 0.09);
+	--room-text: var(--ink);
+	--room-text-soft: var(--ink-soft);
+	--display-face: var(--navy);
+	--display-text: #fff;
+	--display-text-soft: #b6c3d6;
+	--monitor-edge: var(--steel-3);
+}
+
+/*
+ * ピクセルの角。角を、1段の大きさ --p の2段の階段で欠く（児童画面と同じ）
+ * 形は、部品ごとに、その部品の --p で計算する
+ */
+.root,
+.root *,
+.root *::before {
+	--pixel-clip: polygon(
+		0 calc(var(--p) * 2),
+		var(--p) calc(var(--p) * 2),
+		var(--p) var(--p),
+		calc(var(--p) * 2) var(--p),
+		calc(var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) var(--p),
+		calc(100% - var(--p)) var(--p),
+		calc(100% - var(--p)) calc(var(--p) * 2),
+		100% calc(var(--p) * 2),
+		100% calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) 100%,
+		calc(var(--p) * 2) 100%,
+		calc(var(--p) * 2) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p) * 2),
+		0 calc(100% - var(--p) * 2)
+	);
+}
+
+/*
+ * ピクセルの角にする部品
+ * - pixel: 面だけの部品。角を階段で欠く
+ * - framed: 枠のある部品。枠の色の面を階段で欠き、その内側に面の色の層を同じ階段で欠いて重ねる（枠も階段に沿う）
+ *   枠の色は --frame-edge、面の色は --frame-face、枠の太さはborderの太さ
+ */
+.pixel {
+	clip-path: var(--pixel-clip);
+}
+
+.framed {
+	position: relative;
+	border-color: transparent;
+	background: var(--frame-edge);
+	clip-path: var(--pixel-clip);
+}
+
+.framed::before {
+	position: absolute;
+	inset: 0;
+	background: var(--frame-face);
+	clip-path: var(--pixel-clip);
+	content: "";
+}
+
+.framed > * {
+	position: relative;
+}
+
+/*
+ * 重ね（主に押すもの一つだけに使う）
+ * 入口の「KASANE」の文字と同じく、水色と濃い青の層を右下へずらして後ろに重ねる。影ではなく、平らな色の層
+ * ずらす幅は、包んだ部品のピクセルの角の段と同じにする（ボタンは5px）
+ */
+.layers {
+	--layer-step: calc(var(--u) * 5);
+
+	display: block;
+	filter: drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-sky))
+		drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-deep));
+}
+
+/* アイコンはblockにして、文字の下の余白を持たせない（箱の中央に置いたときにずれない） */
+.root svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+/*
+ * 見出しの言葉と表示器の数字。ドット絵のフォントで描く
+ * 読ませる文（説明・ボタン・名前）は、読みやすさを優先してBIZ UDPGothicのまま
+ * ルビは字が小さく、ドット絵だと点がつぶれて読めないので、BIZ UDPGothicのまま
+ */
+.display {
+	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
+	font-weight: 400;
+	font-synthesis: none;
+	/* 太字のかわりに、同じ字を右へ1マス（1/16em）ずらして重ね、縦の線を2マスの太さにする（児童画面と同じ） */
+	text-shadow: 0.0625em 0 0 currentColor;
+}
+
+.display rt {
+	font-family: "BIZ UDPGothic", sans-serif;
+	font-weight: 700;
+	text-shadow: none;
+}
+
+/* 画面の名前。部屋の地の上に、ドット絵のフォントの字で置く（32px。1マス2px） */
+.title {
+	margin: 0;
+	color: var(--room-text);
+	font-size: calc(var(--u) * 32);
+	line-height: 1.5;
+}
+
+/*
+ * ボタン。ふつうは副ボタン（3段目）: 白い面に灰色の枠と、細字の濃い文字
+ * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける
+ */
+.button {
+	--p: calc(var(--u) * 5);
+	--face: #fff;
+	--edge: var(--steel-3);
+	--text: #3d4751;
+	--frame-edge: var(--edge);
+	--frame-face: var(--face);
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--u) * 8);
+	box-sizing: border-box;
+	min-height: calc(var(--u) * 64);
+	padding: calc(var(--u) * 6) calc(var(--u) * 20);
+	/* 枠の色と面の色はframedが付ける（border-colorを上書きしないよう、太さと線の種類だけを書く） */
+	border-width: calc(var(--u) * 2);
+	border-style: solid;
+	color: var(--text);
+	font: inherit;
+	font-size: calc(var(--u) * 20);
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+/*
+ * 文言は、ベースラインの下の使われない余白を詰め、字の形の中央がボタンの上下の真ん中に来るように、下だけを空ける
+ * 箱の上端はベースラインから0.98em上（字の上端0.88em＋行の高さ1.2の上の余白0.1em）。字の形の中央は0.38em上
+ * 下を0.22em空けると、箱の中央が字の形の中央にそろう（児童画面はルビをボタンに入れるので0.1em。教師画面はルビを入れない）
+ */
+.label {
+	display: block;
+	padding-bottom: 0.22em;
+	text-box: trim-end text alphabetic;
+}
+
+.button:active:not(:disabled) {
+	filter: brightness(0.93);
+}
+
+.button:disabled {
+	--face: #f1f3f5;
+	--edge: #f1f3f5;
+	--text: #b3bac2;
+
+	cursor: default;
+}
+
+/* 主ボタン（1段目）: 高く、太字の文字と色の面。教師はマウスで押すので、児童画面（84px）より低い72px */
+.primary {
+	gap: calc(var(--u) * 12);
+	min-height: calc(var(--u) * 72);
+	padding-inline: calc(var(--u) * 32);
+	font-size: calc(var(--u) * 26);
+	font-weight: 700;
+}
+
+/* 色の面のボタンは、枠を面と同じ色にする */
+.button[data-tone="go"]:not(:disabled) {
+	--face: var(--green);
+	--edge: var(--green);
+	--text: #fff;
+}
+
+.button[data-tone="instruct"]:not(:disabled) {
+	--face: var(--blue);
+	--edge: var(--blue);
+	--text: #fff;
+}
+
+.layers > .button {
+	width: 100%;
+}
+
+/* ボタンの中のピクセル絵のアイコン（27px）。山形は、9マスの左右2マスずつ（6px）が空いているので打ち消す */
+.pixelInButton {
+	margin-inline: calc(var(--u) * -6);
+}
+
+/*
+ * 表示器（LabMeter）。部屋より暗い面に、名前と、ドット絵のフォントの大きな数字と単位を、ベースラインをそろえて一行に並べる
+ * 名前は左の端、数字と単位は右の端。桁が増えても単位の位置が変わらない
+ * どれも字の高さ（大文字の高さとベースライン）だけを箱にする
+ * 名前と単位のかなは、ベースラインより4pxほど下まで出るので、上の余白を下より4px狭くして、字の形の範囲を上下の真ん中に置く
+ */
+.meter {
+	--p: calc(var(--u) * 6);
+
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: calc(var(--u) * 16);
+	padding: calc(var(--u) * 30) calc(var(--u) * 28) calc(var(--u) * 34);
+	background: var(--display-face);
+	color: var(--display-text);
+}
+
+.meter > * {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+.meterLabel {
+	color: var(--display-text-soft);
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+}
+
+.meterReading {
+	display: flex;
+	align-items: baseline;
+	gap: calc(var(--u) * 10);
+}
+
+.meterReading > * {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+/*
+ * 数字（96px。1マス6px）
+ * 左右: このフォントの数字は左右の余白が同じ。太字にするために右へ1マスずらして重ねた分の半分だけ左へずらす
+ */
+.meterValue {
+	font-size: calc(var(--u) * 96);
+	translate: -0.03125em 0;
+}
+
+/*
+ * 数がまだ分からないときの棒（2桁分）。数字2字と同じ大きさの箱（幅は1字0.5emの2つ分、高さは大文字の高さ0.787em）の上下の真ん中に、
+ * 1字ごとに、2マス（0.125em）の太さで幅0.375emの棒を描く
+ * 中身のない箱なので、箱の下端がベースラインになり、単位と下端がそろう
+ */
+.meterBlank {
+	--bar: linear-gradient(currentColor, currentColor);
+
+	width: 1em;
+	height: 0.787em;
+	background:
+		var(--bar) 0.0625em 50% / 0.375em 0.125em no-repeat,
+		var(--bar) 0.5625em 50% / 0.375em 0.125em no-repeat;
+	font-size: calc(var(--u) * 96);
+}
+
+.meterUnit {
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+}
+
+/* 数が増えたときに、数字を弾ませる。増えるたびに要素を作り直して動きをやり直す */
+.bump {
+	animation: bump 600ms ease-out;
+}
+
+@keyframes bump {
+	30% {
+		transform: scale(1.25) translateY(-8%);
+	}
+	60% {
+		transform: scale(0.97);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bump {
+		animation: none;
+	}
+}
+
+/*
+ * モニター（LabMonitor）。白い面の板に、映すものを入れる
+ * 明るい部屋では灰色の枠で壁と分け、紺の部屋では枠を面と同じ白にする
+ */
+.monitor {
+	--p: calc(var(--u) * 8);
+	--frame-edge: var(--monitor-edge);
+	--frame-face: #fff;
+
+	box-sizing: border-box;
+	border-width: calc(var(--u) * 3);
+	border-style: solid;
+}
+
+/*
+ * 注意の札（児童画面のLabNoticeと同じ）
+ * 黄と黒の規制線の縞で縁取り、注意の印と文を並べる。モーダルにはしない
+ */
+.noticeCard {
+	--p: calc(var(--u) * 6);
+	--frame-edge: repeating-linear-gradient(
+		-45deg,
+		#f5c400 0 calc(var(--u) * 10),
+		#1d2126 calc(var(--u) * 10) calc(var(--u) * 20)
+	);
+	--frame-face: #fffbea;
+
+	display: flex;
+	align-items: center;
+	gap: calc(var(--u) * 14);
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: calc(var(--u) * 12) calc(var(--u) * 18);
+	border-width: calc(var(--u) * 6);
+	border-style: solid;
+}
+
+.noticeIcon {
+	--p: calc(var(--u) * 4);
+
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: calc(var(--u) * 44);
+	height: calc(var(--u) * 44);
+	background: var(--amber);
+	color: var(--ink);
+}
+
+.noticeText {
+	margin: 0;
+	color: var(--ink);
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+	line-height: 1.6;
+}

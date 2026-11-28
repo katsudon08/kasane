@@ -32,6 +32,9 @@ type Props = {
 
 const TUTORIAL_COUNT = TUTORIALS.length;
 
+// 読み込み中に並べるスケルトンの数。見せるのは1行分だけなので、広い画面の1行（7枚）より多く作っておく
+const SKELETON_COUNT = 12;
+
 export function ProgressLab({ students, disconnected, ended, initialOverlay }: Props) {
 	const [overlay, setOverlay] = useState<ProgressOverlay>(initialOverlay);
 
@@ -69,10 +72,18 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 				</div>
 			</header>
 
+			{/*
+			 * 読み込み中は、本物のカードと同じ枠の灰色のスケルトンを1行分並べる
+			 * 「まだいない」の板と形が違うので、読み込み中を「誰も参加していない」と読み間違えない
+			 */}
 			{students === null && (
-				<Waiting title="児童の様子を読み込んでいます">
-					少し待つと、参加している児童が表示されます
-				</Waiting>
+				<div role="status" aria-label="児童の様子を読み込んでいます">
+					<div className={`${classes.students} ${classes.skeletons}`} aria-hidden>
+						{Array.from({ length: SKELETON_COUNT }, (_, index) => (
+							<SkeletonMonitor key={index} />
+						))}
+					</div>
+				</div>
 			)}
 			{students !== null && students.length === 0 && (
 				<Waiting title="まだ参加している児童はいません">
@@ -152,7 +163,18 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 	);
 }
 
-// 児童がまだいない・まだ受け取っていないときの板
+// 読み込み中のスケルトン。本物のカードと同じ枠に、名前・レベル・結果の場所を灰色の形で示す
+function SkeletonMonitor() {
+	return (
+		<div className={`${classes.student} ${labStyles.monitor} ${labStyles.framed}`}>
+			<span className={classes.skeletonName} />
+			<span className={classes.skeletonLevel} />
+			<span className={classes.skeletonResult} />
+		</div>
+	);
+}
+
+// 児童がまだいないときの板
 function Waiting({ title, children }: { title: string; children: string }) {
 	return (
 		<div className={`${classes.waiting} ${labStyles.monitor} ${labStyles.framed}`}>

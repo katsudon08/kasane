@@ -51,8 +51,13 @@ function Invite({
 	return (
 		<div className={classes.invite}>
 			<div className={`${labStyles.monitor} ${labStyles.framed} ${classes.monitor}`}>
+				{/*
+				 * QRの絵の背景は透明にし、白い地はモニターの面に任せる
+				 * 絵は四角いままモニターいっぱいに広がるので、背景を白で塗ると、角の階段の所で枠の内側を塗りつぶし、枠が途切れる
+				 */}
 				<QRCodeSVG
 					value={joinUrl}
+					bgColor="transparent"
 					marginSize={QUIET_ZONE}
 					title="授業に参加するためのQRコード"
 					role="img"

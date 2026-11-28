@@ -1,7 +1,7 @@
 /*
  * 画面の上部の「もどる」と画面の名前（UI設計の先行作業の試作。プレイ画面としょうさい画面で同じ）
  * - もどる: 棒のない「＜」。KASANEらしさを入れる画面ではピクセル絵
- * - 画面の名前: 番号があれば「Lv.」を付けて紺の札に入れて前に置き、札の中央を名前の字の形の中央にそろえる
+ * - 画面の名前: 番号があれば「Lv.」を付けて札（壁の色の面に灰色の枠）に入れて前に置き、札の中央を名前の字の形の中央にそろえる
  *   KASANEらしさを入れる画面では、ドット絵のフォントで描く（児童が入れた迷路の名前も同じ）
  *   このフォントにない字（漢字は約6700字まで）は、BIZ UDPGothicで描かれる
  */
@@ -39,7 +39,7 @@ export function LabTitle({ no, children }: TitleProps) {
 	return (
 		<h1 className={`${classes.sign} ${classes.display}`}>
 			{no !== undefined && (
-				<span className={`${classes.signNumber} ${classes.pixel}`}>
+				<span className={`${classes.signNumber} ${classes.framed}`}>
 					{/* 番号は「Lv.」（レベル）として見せる。ホームの問題のカードと同じ */}
 					<span className={classes.signLevel} data-digit={no}>
 						<span className={classes.signLevelLabel}>Lv.</span>

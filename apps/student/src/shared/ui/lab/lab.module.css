@@ -342,22 +342,29 @@
 /*
  * 番号の札（44px）。overflowを切ると、札のベースラインは札の下端になる
  * 札の下端を、名前の字の中央（ベースラインから0.38 × 30px上）から札の高さの半分だけ下に置く
- * 数字は、札の高さと同じ行の高さで置く（このフォントは行の中の字の中央が0.38emの高さに来るので、数字が札の中央に来る）
+ * 数字は、枠の内側（40px）と同じ行の高さで置く（このフォントは行の中の字の中央が0.38emの高さに来るので、数字が札の中央に来る）
+ * 札は、壁の色の面に灰色の枠と濃い字（プレイ画面の「カードは○まいまで」と同じ作り）。色の面にはしない
+ * 紺の面にしていたが、色が増えて、伝えたいことが分からなくなるのでやめた
  */
 .signNumber {
 	--p: 4px;
+	--frame-edge: var(--steel-3);
+	--frame-face: var(--wall);
 
 	display: inline-block;
+	box-sizing: border-box;
 	min-width: 44px;
 	height: 44px;
 	margin-right: 14px;
 	padding: 0 10px;
 	overflow: hidden;
+	/* 枠の色と面の色はframedが付ける */
+	border-width: 2px;
+	border-style: solid;
 	border-radius: 10px;
-	background: var(--navy);
-	color: #fff;
+	color: var(--ink);
 	font-size: 28px;
-	line-height: 44px;
+	line-height: 40px;
 	text-align: center;
 	vertical-align: calc(0.38 * var(--title-size) - 22px);
 }
@@ -369,14 +376,14 @@
 }
 
 /*
- * ドット絵のフォントの札の中: 「Lv.」と番号を、ベースラインをそろえて横に並べ、札（44px）の上下の真ん中に置く
+ * ドット絵のフォントの札の中: 「Lv.」と番号を、ベースラインをそろえて横に並べ、札の枠の内側（40px）の上下の真ん中に置く
  * どちらも字の高さだけを箱にするので、まとまりの高さは番号（32px）の大文字の高さ（0.787em）になる
  */
 [data-signature="true"] .signLevel {
 	display: flex;
 	align-items: baseline;
 	justify-content: center;
-	margin-top: calc((44px - 32px * 0.787) / 2);
+	margin-top: calc((40px - 32px * 0.787) / 2);
 }
 
 /* 数字ごとの右の余白の違い（「1」は広く、「4」は狭い）で形が左右に寄る分を、半分だけずらして札の真ん中に置く */

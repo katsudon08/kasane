@@ -15,7 +15,6 @@ type Args = {
 	roster: Roster;
 	overlay: ProgressOverlay;
 	disconnected: boolean;
-	lessonNameFailed: boolean;
 	ended: boolean;
 };
 
@@ -81,12 +80,11 @@ const ROSTERS: Record<Roster, readonly StudentStatus[] | null> = {
 	loading: null,
 };
 
-function Progress({ roster, overlay, disconnected, lessonNameFailed, ended }: Args) {
+function Progress({ roster, overlay, disconnected, ended }: Args) {
 	return (
 		<ProgressLab
 			// 場面を変えたら、開いておくものを最初に戻す
 			key={`${overlay}-${roster}`}
-			lessonName={lessonNameFailed ? null : "11月28日10:40に始めた授業"}
 			students={ROSTERS[roster]}
 			disconnected={disconnected}
 			ended={ended}
@@ -102,7 +100,6 @@ const meta = {
 		roster: "class",
 		overlay: "none",
 		disconnected: false,
-		lessonNameFailed: false,
 		ended: false,
 	},
 	argTypes: {
@@ -133,7 +130,6 @@ const meta = {
 			},
 		},
 		disconnected: { name: "つながっていない（5秒以上）", control: "boolean" },
-		lessonNameFailed: { name: "授業を始めた時刻を読み込めない", control: "boolean" },
 		ended: { name: "授業が終わっている", control: "boolean" },
 	},
 	parameters: { layout: "fullscreen" },
@@ -158,7 +154,5 @@ export const ConfirmClose: Story = { args: { overlay: "confirmClose" } };
 export const CloseFailed: Story = { args: { overlay: "closeFailed" } };
 
 export const Disconnected: Story = { args: { disconnected: true } };
-
-export const LessonNameFailed: Story = { args: { lessonNameFailed: true } };
 
 export const Ended: Story = { args: { ended: true } };

@@ -18,30 +18,12 @@
 	padding: 20px 24px 128px;
 }
 
-/* 見出しの行。画面の名前と授業の名前は左、ボタンは右の端 */
+/* 見出しの行。画面の名前は左、ボタンは右の端 */
 .header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
-}
-
-/* 画面の名前と授業の名前は、ベースラインをそろえて一行に並べる */
-.heading {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 4px 20px;
-	min-width: 0;
-}
-
-/* 授業の名前（3段目）。授業が2つ開いているときに、どの授業かを見分ける */
-.lessonName {
-	margin: 0;
-	color: var(--room-text-soft);
-	font-size: 20px;
-	line-height: 1.4;
-	white-space: nowrap;
 }
 
 .headerActions {
@@ -79,40 +61,16 @@
 	color: var(--ink);
 }
 
-/* 名前の行。頭文字の札（児童のホームの名前の札と同じ）と名前。札は名前の1行目の高さの真ん中に置く */
-.nameRow {
-	display: flex;
-	align-items: flex-start;
-	gap: 12px;
-	margin: 0;
-}
-
-.initial {
-	--p: 4px;
-
-	flex-shrink: 0;
-	width: 40px;
-	height: 40px;
-	overflow: hidden;
-	background: var(--navy);
-	color: #fff;
-	font-size: 22px;
-	font-weight: 700;
-	line-height: 40px;
-	text-align: center;
-}
-
 /*
  * 名前（2段目）。児童が入れた20字までの名前でも、モニターからはみ出さないよう折り返す
  * 名前は文ではないので、文節の切れ目で折り返さず（「ながいなが／いなまえの」のように切れる）、行いっぱいまで詰める
  */
 .name {
 	min-width: 0;
-	/* 行の高さ（31px）を札（40px）の真ん中に置く */
-	padding-top: 4.5px;
+	margin: 0;
 	font-size: 24px;
 	font-weight: 700;
-	line-height: 31px;
+	line-height: 1.3;
 	word-break: normal;
 	overflow-wrap: anywhere;
 	text-wrap: wrap;

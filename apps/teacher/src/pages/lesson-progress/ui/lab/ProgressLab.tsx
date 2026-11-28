@@ -20,8 +20,6 @@ import classes from "./ProgressLab.module.css";
 export type ProgressOverlay = "none" | "confirmClose" | "closeFailed";
 
 type Props = {
-	// 授業の名前（「11月28日10:40に始めた授業」）。nullは、授業を始めた時刻を読み込めなかったとき
-	lessonName: string | null;
 	// 参加した順の児童。nullは、開いた直後でまだ受け取っていないとき
 	students: readonly StudentStatus[] | null;
 	// 5秒以上サーバーとつながっていない
@@ -34,7 +32,7 @@ type Props = {
 
 const TUTORIAL_COUNT = TUTORIALS.length;
 
-export function ProgressLab({ lessonName, students, disconnected, ended, initialOverlay }: Props) {
+export function ProgressLab({ students, disconnected, ended, initialOverlay }: Props) {
 	const [overlay, setOverlay] = useState<ProgressOverlay>(initialOverlay);
 
 	if (ended) {
@@ -56,10 +54,7 @@ export function ProgressLab({ lessonName, students, disconnected, ended, initial
 	return (
 		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 			<header className={classes.header}>
-				<div className={classes.heading}>
-					<h1 className={labStyles.title}>進み具合</h1>
-					{lessonName !== null && <p className={classes.lessonName}>{lessonName}</p>}
-				</div>
+				<h1 className={labStyles.title}>進み具合</h1>
 				<div className={classes.headerActions}>
 					<LabButton start={<ProgressIcon name="qr" size={27} />}>
 						QRコードをもう一度表示する
@@ -107,11 +102,6 @@ export function ProgressLab({ lessonName, students, disconnected, ended, initial
 						つながっていません。つなぎ直しています。つながるまで、進み具合は古いままです
 					</LabNotice>
 				)}
-				{lessonName === null && (
-					<LabNotice>
-						授業を始めた時刻を読み込めませんでした。インターネットにつながっているか確かめて、ページを読み込み直してください
-					</LabNotice>
-				)}
 				{overlay === "closeFailed" && (
 					<LabNotice>
 						授業を終えられませんでした。インターネットにつながっているか確かめて、もう一度「授業を終える」を押してください
@@ -137,14 +127,8 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 
 	return (
 		<article className={`${classes.student} ${labStyles.monitor} ${labStyles.framed}`}>
-			<h3 className={classes.nameRow}>
-				{/* 頭文字の札。児童のホームの名前の札と同じ */}
-				<span className={`${classes.initial} ${labStyles.pixel}`} aria-hidden>
-					{Array.from(name)[0]}
-				</span>
-				{/* 名前は利用者の入力なので、テキストとして描く */}
-				<span className={classes.name}>{name}</span>
-			</h3>
+			{/* 名前は利用者の入力なので、テキストとして描く */}
+			<h3 className={classes.name}>{name}</h3>
 
 			{allCleared ? (
 				<div className={classes.progress}>

@@ -4,7 +4,7 @@
  * サーバーにはつながない。児童の状態・確認の板・注意の札は、外から渡した状態で出す
  * - この画面の目的は、支援が必要な児童を見つけること（仕様書の「進み具合」）
  *   - 児童ごとのモニターは参加した順に並べ、並びを変えない（同じ児童はいつも同じ場所にいる）
- *   - 今の問題で失敗している児童は、結果の面を赤くして目立たせる
+ *   - 今の問題で失敗している児童は、結果の字を赤くし、×の印を付けて目立たせる（面は塗らない）
  * - 進みは、児童画面と同じ「Lv.」の言葉で見せる（教師と児童が「Lv.3」で話せる）
  */
 import { TUTORIALS } from "@kasane/core";
@@ -112,8 +112,9 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 	);
 }
 
+// 今の問題の結果の文言と印。まだ動かしていないときは、印を付けない
 const RESULTS = {
-	notSent: { label: "まだ動かしていない", icon: "minus" },
+	notSent: { label: "まだ動かしていない", icon: null },
 	succeeded: { label: "成功", icon: "check" },
 	failed: { label: "失敗", icon: "cross" },
 } as const;
@@ -158,8 +159,8 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 				</div>
 			)}
 
-			<p className={`${classes.result} ${labStyles.pixel}`} data-result={lastResult}>
-				<ProgressIcon name={result.icon} size={18} />
+			<p className={classes.result} data-result={lastResult}>
+				{result.icon !== null && <ProgressIcon name={result.icon} size={18} />}
 				<span className={classes.resultLabel}>{result.label}</span>
 			</p>
 		</article>

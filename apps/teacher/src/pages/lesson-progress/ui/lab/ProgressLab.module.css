@@ -6,8 +6,6 @@
  */
 .screen {
 	--green-edge: #137537;
-	--green-soft: #dff5e7;
-	--red-soft: #fde7e6;
 
 	display: flex;
 	flex-direction: column;
@@ -120,34 +118,28 @@
 }
 
 /*
- * 今の問題の結果。色だけで伝えず、印の形も変える（成功はチェック・失敗は×・まだはー）
- * 失敗は赤い面で一番目立たせる。まだ動かしていないは、面を薄くして字を細くする
+ * 今の問題の結果。面は塗らず、字（と印）の色だけを変える
+ * 色だけで伝えず、印の形も変える（成功はチェック・失敗は×）。まだ動かしていないは印を付けず、薄い細字にする
  */
 .result {
-	--p: 4px;
-
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 	margin: 0;
-	padding: 8px 12px;
 	font-size: 20px;
 	font-weight: 700;
 	line-height: 1.3;
 }
 
 .result[data-result="failed"] {
-	background: var(--red-soft);
 	color: var(--red-edge);
 }
 
 .result[data-result="succeeded"] {
-	background: var(--green-soft);
 	color: var(--green-edge);
 }
 
 .result[data-result="notSent"] {
-	background: var(--steel-1);
 	color: var(--ink-soft);
 	font-weight: 400;
 }

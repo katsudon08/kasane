@@ -7,43 +7,54 @@
  */
 .screen {
 	--u: min(calc(100dvh / 720), calc(100vw / 1280));
-	/* 右の列の幅と、余白・隙間 */
-	--side: calc(var(--u) * 520);
-	--pad: round(var(--u) * 32, 1px);
-	--gap: round(var(--u) * 40, 1px);
-	/* QRコードのモニターの一辺。画面の高さいっぱい。横の狭い画面では、右の列の幅を残した大きさにする */
-	--qr: round(
+	/* 外側の余白と、見出しの行の高さは、進み具合の画面と同じ（上20px・左右24px、見出しの行64px、行の間20px） */
+	--pad-top: round(var(--u) * 20, 1px);
+	--pad-x: round(var(--u) * 24, 1px);
+	--pad-bottom: round(var(--u) * 24, 1px);
+	--header: round(var(--u) * 64, 1px);
+	--gap-y: round(var(--u) * 20, 1px);
+	/* QRコードのモニターと右の列の間と、右の列の一番狭い幅 */
+	--gap-x: round(var(--u) * 24, 1px);
+	--side-min: round(var(--u) * 520, 1px);
+	/* 中身の高さ（見出しの行より下）と、QRコードのモニターの幅 */
+	--body: calc(100dvh - var(--pad-top) - var(--header) - var(--gap-y) - var(--pad-bottom));
+	/*
+	 * モニターの幅は、中身の高さと同じにして正方形にする
+	 * 横の狭い画面（4:3など）では、右の列の一番狭い幅を残した幅にし、モニターは縦に長くなる（QRコードは上下の真ん中）
+	 */
+	--monitor-width: round(
 		down,
-		min(100dvh - var(--pad) * 2, 100vw - var(--pad) * 2 - var(--gap) - var(--side)),
+		min(var(--body), 100vw - var(--pad-x) * 2 - var(--gap-x) - var(--side-min)),
 		1px
 	);
-	/* 表示器の高さ */
-	--meter-height: round(var(--u) * 140, 1px);
 
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-y);
 	box-sizing: border-box;
 	height: 100dvh;
-	/*
-	 * 上下の余白は、残りの高さを半分ずつにして、整数のpxに切り捨てる
-	 * 横の狭い画面（4:3など）では、QRコードと右の列のまとまりが、上下の真ん中に来る
-	 */
-	padding: round(down, (100dvh - var(--qr)) / 2, 1px) var(--pad);
+	padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
 	overflow: hidden;
 }
 
-/* 右の列の高さは、QRコードのモニターの高さにそろえる（上端と下端がそろう） */
-.invite {
+/* 見出しの行。画面の名前は左 */
+.header {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	height: var(--header);
+}
+
+/* 中身。左にQRコードのモニター、右に説明と、表示器・主ボタンの列。どちらも画面の下の端まで広げる */
+.body {
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	gap: var(--gap);
+	flex: 1;
+	grid-template-columns: var(--monitor-width) minmax(0, 1fr);
+	gap: var(--gap-x);
+	min-height: 0;
 }
 
-/* QRコードのモニター（正方形） */
-.monitor {
-	width: var(--qr);
-	height: var(--qr);
-}
-
-/* マス目がにじまないよう、拡大しても縁をぼかさない */
+/* マス目がにじまないよう、拡大しても縁をぼかさない。モニターが縦に長いときは、上下の真ん中に正方形で描く */
 .qr {
 	display: block;
 	width: 100%;
@@ -51,46 +62,57 @@
 	shape-rendering: crispEdges;
 }
 
-/*
- * 右の列: 上の端に題と説明、下の端に主ボタン
- * 表示器は、列の上下の真ん中（QRコードの上下の真ん中と同じ高さ）に、整数のpxの位置で重ねる
- */
+/* 右の列: 上の端に児童に向けた説明、下の端に教師に向けた表示器と主ボタン */
 .side {
-	position: relative;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
+	gap: var(--gap-y);
 	min-width: 0;
 }
 
-.meter {
-	position: absolute;
-	top: round(down, (var(--qr) - var(--meter-height)) / 2, 1px);
-	right: 0;
-	left: 0;
-	height: var(--meter-height);
-}
-
-/* 説明（2段目: 24px・太字） */
+/* 説明。児童に向けた文なので、右の列で一番目立たせる（画面の名前と同じ30px・太字） */
 .lead {
-	margin: calc(var(--u) * 12) 0 0;
+	margin: 0;
 	color: var(--room-text);
-	font-size: calc(var(--u) * 24);
+	font-size: calc(var(--u) * 30);
 	font-weight: 700;
 	line-height: 1.8;
 }
 
-/* 主ボタンは右の端（児童画面と同じく、次へ進むボタンは右） */
-.next {
-	align-self: flex-end;
+.nowrap {
+	white-space: nowrap;
 }
 
-/* 授業が終わっている: 題と主ボタンを、画面の上下左右の真ん中に縦に並べる */
+/*
+ * 表示器と主ボタンを、右の端にそろえて横に並べる。表示器の高さは主ボタンにそろえる
+ * 横の狭い画面（4:3など）で一行に入らないときは、表示器を主ボタンの上に積む
+ */
+.teacher {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: round(var(--u) * 16, 1px);
+}
+
+/*
+ * 表示器と主ボタンの幅。どちらも中身が276pxほどなので、同じ280pxにする
+ * 整数のpxにして枠と階段の縁をぼやけさせず、積んだときは左右の端がそろう
+ */
+.teacherPart {
+	width: round(var(--u) * 280, 1px);
+}
+
+/*
+ * 授業が終わっている: 題と主ボタンを、画面の上下左右の真ん中に縦に並べる
+ * 画面の余白は上より下が広いので、その差だけ上を空けて、画面の真ん中にそろえる
+ */
 .ended {
 	display: flex;
+	flex: 1;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	gap: calc(var(--u) * 32);
-	height: 100%;
+	margin-top: calc(var(--pad-bottom) - var(--pad-top));
 }

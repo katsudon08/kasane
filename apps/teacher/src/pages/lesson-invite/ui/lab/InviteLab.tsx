@@ -2,11 +2,14 @@
  * 「管制室」のQRコードを見せる画面の試作（UI設計の先行作業。仕様書の見た目とは別）
  * サーバーにはつながない。参加した児童の数・つながっているか・授業が終わっているかは外から渡す
  * - プロジェクターや大型テレビに映す前提で、1280×720の画面を、どの大きさの画面にも同じ割合で映す（--u）
- * - 左にQRコードのモニター、右に題・説明・参加した児童の表示器・主ボタンを並べる（児童のプレイ画面と同じく、モニターが左）
- *   QRコードは画面の高さいっぱい。横の狭い画面（4:3など）では、右の列の幅を残して小さくする
- * - 題と説明は、映した画面を読む児童に向けた言葉にして、ルビを振る
+ * - 形はほかの画面と同じにする。上に見出しの行を置き、その下の中身を画面の下の端まで広げる
+ * - 中身は、左にQRコードのモニター、右に説明・参加した児童の表示器・主ボタンを並べる
+ *   左右に分けるのは、QRコードを中身の高さいっぱいにするため。横長の画面に正方形のQRコードを置くと横に帯が余るので、そこに文を置く
+ *   QRコードを左に置くのは、主ボタン（進むボタン）を右下に置けるのと、横書きでは児童が探しているQRコードが先に目に入るため
+ * - 右の列は、上に児童に向けた説明、下に教師に向けた表示器と主ボタンを置く
+ *   見出しと説明は、映した画面を読む児童に向けた言葉にしてルビを振り、説明を右の列で一番目立たせる
  *   説明の動詞は、児童の画面の「先生の画面のQRコードを写してください」と同じ「写す」にそろえる
- *   表示器と主ボタンは教師に向けた言葉のまま（ルビなし）
+ *   表示器と主ボタンは教師に向けた言葉のまま（ルビなし）。表示器は主ボタンと同じ高さにして、横に並べる
  * - つながっていないときは、ほかの画面と同じく、注意の札を画面の下の真ん中に重ねて出す（ボタンを動かさない）
  *   QRコードに重なってもよい。つながっていない間に参加されても困るので、読み取りにくくてよい（ユーザーの判断）
  */
@@ -57,59 +60,72 @@ function Invite({
 	disconnected,
 }: Pick<Props, "joinUrl" | "studentCount" | "disconnected">) {
 	return (
-		<div className={classes.invite}>
-			<div className={`${labStyles.monitor} ${labStyles.framed} ${classes.monitor}`}>
-				{/*
-				 * QRの絵の背景は透明にし、白い地はモニターの面に任せる
-				 * 絵は四角いままモニターいっぱいに広がるので、背景を白で塗ると、角の階段の所で枠の内側を塗りつぶし、枠が途切れる
-				 */}
-				<QRCodeSVG
-					value={joinUrl}
-					bgColor="transparent"
-					marginSize={QUIET_ZONE}
-					title="授業に参加するためのQRコード"
-					role="img"
-					className={classes.qr}
-				/>
-			</div>
+		<>
+			<header className={classes.header}>
+				<h1 className={labStyles.title}>
+					<ruby>
+						授業<rt>じゅぎょう</rt>
+					</ruby>
+					に
+					<ruby>
+						参加<rt>さんか</rt>
+					</ruby>
+					する
+				</h1>
+			</header>
 
-			<div className={classes.side}>
-				<div>
-					<h1 className={labStyles.title}>
-						<ruby>
-							授業<rt>じゅぎょう</rt>
-						</ruby>
-						に
-						<ruby>
-							参加<rt>さんか</rt>
-						</ruby>
-						する
-					</h1>
-					<p className={classes.lead}>
-						タブレットで、このQRコードを
-						<ruby>
-							写<rt>うつ</rt>
-						</ruby>
-						してください
-					</p>
+			<div className={classes.body}>
+				<div className={`${labStyles.monitor} ${labStyles.framed} ${classes.monitor}`}>
+					{/*
+					 * QRの絵の背景は透明にし、白い地はモニターの面に任せる
+					 * 絵は四角いままモニターいっぱいに広がるので、背景を白で塗ると、角の階段の所で枠の内側を塗りつぶし、枠が途切れる
+					 */}
+					<QRCodeSVG
+						value={joinUrl}
+						bgColor="transparent"
+						marginSize={QUIET_ZONE}
+						title="授業に参加するためのQRコード"
+						role="img"
+						className={classes.qr}
+					/>
 				</div>
 
-				<LabMeter label="参加した児童" value={studentCount} unit="人" className={classes.meter} />
+				<div className={classes.side}>
+					<p className={classes.lead}>
+						タブレットで、
+						{/* 「この」と「QRコード」の間で切れないよう、折り返すなら「タブレットで、」の後だけにする */}
+						<span className={classes.nowrap}>
+							このQRコードを
+							<ruby>
+								写<rt>うつ</rt>
+							</ruby>
+							してください
+						</span>
+					</p>
 
-				<LabButton
-					tone="go"
-					primary
-					className={classes.next}
-					end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
-				>
-					進み具合を見る
-				</LabButton>
+					<div className={classes.teacher}>
+						<LabMeter
+							label="参加した児童"
+							value={studentCount}
+							unit="人"
+							className={classes.teacherPart}
+						/>
+						<LabButton
+							tone="go"
+							primary
+							className={classes.teacherPart}
+							end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+						>
+							進み具合を見る
+						</LabButton>
+					</div>
+				</div>
 			</div>
 
 			<LabNoticeDock>
 				{disconnected && <LabNotice>つながっていません。つなぎ直しています</LabNotice>}
 			</LabNoticeDock>
-		</div>
+		</>
 	);
 }
 

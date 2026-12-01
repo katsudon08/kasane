@@ -65,7 +65,8 @@
 .plateLayers {
 	position: absolute;
 	top: 18px;
-	left: max(18px, 3vw);
+	/* 位置と大きさは整数のpxに丸める（小数のpxだと、台の面と重ねの層の境目に、混ざった色の1行が出る） */
+	left: round(max(18px, 3vw), 1px);
 	z-index: 1;
 	filter: drop-shadow(8px 8px 0 var(--kasane-sky)) drop-shadow(8px 8px 0 var(--kasane-deep));
 }
@@ -78,29 +79,32 @@
 	display: grid;
 	justify-items: start;
 	gap: 14px;
+	/* 幅は一文の文字の幅で決まり小数のpxになるので、整数のpxに切り上げる */
+	width: calc-size(fit-content, round(up, size, 1px));
 	padding: 22px 24px 18px;
 	border-width: 3px;
 	border-style: solid;
 	border-radius: 16px;
 }
 
-/* ロゴ。画面の幅の28%（絵と同じく、画面の大きさに合わせて伸び縮みさせる） */
+/* ロゴ。画面の幅の28%（絵と同じく、画面の大きさに合わせて伸び縮みさせる）。幅と高さは整数のpxに丸める */
 .logo {
-	width: 28vw;
+	width: round(28vw, 1px);
 	/* ロゴのマスの数（横35と2/3・縦7と2/3）の比 */
-	height: calc(28vw * 7.667 / 35.667);
+	height: round(28vw * 7.667 / 35.667, 1px);
 }
 
 /*
  * 何ができるかの一文。内容の強さ（2段目: 24px・太字・黒）
  * ふだんは1行。画面が狭くて入りきらないときだけ、「迷路を作って、」の後で折り返し、「ロボットを動かそう」を2行目にする
+ * 行の高さはpxで決める（板の文と同じ40px。ルビのある行は44pxで、倍率の1.6だと43.391pxの小数になった）
  */
 .tagline {
 	margin: 0;
 	color: var(--ink);
 	font-size: 24px;
 	font-weight: 700;
-	line-height: 1.6;
+	line-height: 40px;
 }
 
 /* 一文のまとまり。中では折り返さない */

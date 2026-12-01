@@ -32,6 +32,14 @@
 	--kasane-deep: #1452a8;
 	/* ピクセルの角の1段の大きさ。部品ごとに上書きする */
 	--p: 4px;
+	/*
+	 * 画面の幅や高さが奇数のpxのときだけ1px、偶数のときは0になる値
+	 * 画面の一番外の要素の右と下のpaddingに足すと、中身の幅と高さが偶数のpxになり、真ん中に置いた主ボタンが整数のpxの位置に来る
+	 * （小数のpxの位置に来ると、ボタンの面と重ねの層の境目に、混ざった色の1行が出る）
+	 * 横は%（画面の幅に対する割合）で、縦は100dvhで測る（paddingの%は、縦も幅に対する割合になるため）
+	 */
+	--odd-right: calc(100% - round(down, 100%, 2px));
+	--odd-bottom: calc(100dvh - round(down, 100dvh, 2px));
 
 	background: var(--wall);
 	color: var(--ink);
@@ -425,6 +433,12 @@
  * 画面の上に出す板（QRコード・確認。しょうさい画面とめいろをつくる画面で同じ）
  * 後ろを暗くして、真ん中にピクセルの角の白い板を出す
  * toneで縁と印の色を決める。danger（赤・もどせない）、caution（黄・注意）
+ * 板の中の主ボタンが整数のpxの位置に来るように、置く場所と板の幅・高さを偶数のpxにする
+ * （小数のpxの位置に来ると、ボタンの面と重ねの層の境目に、混ざった色の1行が出る）
+ * - 置く場所: 画面の幅や高さが奇数のpxのときだけ、右と下を1px空ける
+ *   横のpaddingの%は置く場所の幅に対する割合。縦の%も幅に対する割合になるので、縦は100dvhで測る
+ * - 板: 幅と高さを、中身で決まる大きさから偶数のpxに切り上げる（余った1pxは右と下に入る）
+ *   板の中の部品の高さも整数のpxにそろえる（文の行の高さはpxで決める。.sheetMessage）
  */
 .sheetBackdrop {
 	position: fixed;
@@ -432,6 +446,7 @@
 	z-index: 10;
 	display: grid;
 	place-items: center;
+	padding: 0 calc(100% - round(down, 100%, 2px)) calc(100dvh - round(down, 100dvh, 2px)) 0;
 	background: rgb(13 20 28 / 0.55);
 }
 
@@ -446,8 +461,10 @@
 	flex-direction: column;
 	align-items: center;
 	gap: 20px;
+	width: calc-size(fit-content, round(up, size, 2px));
+	height: calc-size(auto, round(up, size, 2px));
 	/* 文言（24px・25字ほど）が1行に収まる幅 */
-	max-width: min(720px, calc(100vw - 48px));
+	max-width: round(down, min(720px, 100vw - 48px), 2px);
 	padding: 28px 36px 32px;
 	border-width: 3px;
 	border-style: solid;
@@ -456,7 +473,7 @@
 
 /* 選ぶもの（「Lv.6 かぎを取ってゴールしよう」の形）を2列に並べられる幅 */
 .sheet[data-wide] {
-	max-width: min(880px, calc(100vw - 48px));
+	max-width: round(down, min(880px, 100vw - 48px), 2px);
 }
 
 .sheet[data-tone="danger"] {
@@ -471,12 +488,17 @@
 	--tone-text: var(--ink);
 }
 
+/*
+ * 板と読み込めないときの文（2段目: 24px・太字）
+ * 行の高さはpxで決める。40pxなら、ルビのある行は44px（ルビが4pxはみ出す）、ない行は40pxで、何行でも高さが偶数のpxになる
+ * 倍率（1.6）だと38.4pxの行にルビがはみ出して43.391pxになり、下に並べた主ボタンが小数のpxの位置に来た
+ */
 .sheetMessage {
 	margin: 0;
 	color: var(--ink);
 	font-size: 24px;
 	font-weight: 700;
-	line-height: 1.6;
+	line-height: 40px;
 	text-align: center;
 }
 
@@ -603,15 +625,28 @@
 /*
  * 読み込めないときの画面（LabOffline）。残りの場所の上下左右の真ん中に、印・文・主ボタンを縦に並べる
  * 印は、注意の札と同じ黄色の面に注意の絵
+ * 主ボタンが整数のpxの位置に来るように、並べる場所（.offlineBody）の幅と高さを偶数のpxに切り捨てる
+ * 中身の高さ（印72px・文44px・主ボタン84px・間20px）も偶数のpxなので、真ん中に置いても余りが割り切れる
+ * 残りの場所の大きさは置く画面ごとに違うので、残りの場所を基準にした絶対配置の%で測る
+ * （container queryの単位は、高さを決めずにmin-heightだけを決めた画面（ホーム）で0になった）
  */
 .offline {
-	display: flex;
+	position: relative;
 	flex: 1;
+	min-height: 0;
+}
+
+.offlineBody {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	gap: 20px;
-	min-height: 0;
+	width: round(down, 100%, 2px);
+	height: round(down, 100%, 2px);
 }
 
 .offlineIcon {

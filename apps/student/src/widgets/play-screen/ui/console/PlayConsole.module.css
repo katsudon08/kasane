@@ -10,7 +10,8 @@
 	gap: 14px;
 	height: 100dvh;
 	min-height: 640px;
-	padding: 14px 18px 18px;
+	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
+	padding: 14px calc(18px + var(--odd-right)) calc(18px + var(--odd-bottom)) 18px;
 }
 
 /* 見出しの行: もどるボタン、案内板、カードの上限 */

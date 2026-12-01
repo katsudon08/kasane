@@ -15,27 +15,29 @@ import classes from "./lab.module.css";
 export function LabOffline({ onRetry }: { onRetry?: () => void }) {
 	return (
 		<section className={classes.offline} aria-label="インターネットにつながっていません">
-			<span className={`${classes.offlineIcon} ${classes.pixel}`}>
-				<LabIcon
-					name="alert"
-					size={45}
-					fallback={<TriangleAlert aria-hidden size={40} strokeWidth={2.5} />}
-				/>
-			</span>
-			<p className={classes.sheetMessage}>
-				インターネットにつながっていません。「もう
-				<ruby>
-					一度<rt>いちど</rt>
-				</ruby>
-				」をおしてね
-			</p>
-			<div className={classes.offlineAction}>
-				<LabButton tone="instruct" primary onClick={onRetry}>
-					もう
+			<div className={classes.offlineBody}>
+				<span className={`${classes.offlineIcon} ${classes.pixel}`}>
+					<LabIcon
+						name="alert"
+						size={45}
+						fallback={<TriangleAlert aria-hidden size={40} strokeWidth={2.5} />}
+					/>
+				</span>
+				<p className={classes.sheetMessage}>
+					インターネットにつながっていません。「もう
 					<ruby>
 						一度<rt>いちど</rt>
 					</ruby>
-				</LabButton>
+					」をおしてね
+				</p>
+				<div className={classes.offlineAction}>
+					<LabButton tone="instruct" primary onClick={onRetry}>
+						もう
+						<ruby>
+							一度<rt>いちど</rt>
+						</ruby>
+					</LabButton>
+				</div>
 			</div>
 		</section>
 	);

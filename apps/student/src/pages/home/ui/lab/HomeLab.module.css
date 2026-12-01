@@ -329,6 +329,11 @@
 	min-width: 72px;
 }
 
+/*
+ * 行の高さはpxで決める（1.6倍の51.2pxだと、選ぶものが67.188pxになり、板の主ボタンが小数のpxの位置に来た）
+ * 52pxなら、選ぶものは68px、並び全体は偶数のpx（68＋8＋68＋8＋64）になる
+ */
 [data-signature="true"] .skipLevel {
 	font-size: 32px;
+	line-height: 52px;
 }

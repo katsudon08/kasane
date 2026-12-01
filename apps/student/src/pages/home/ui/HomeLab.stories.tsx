@@ -104,6 +104,14 @@ export const WithMazes: StoryObj<typeof meta> = { args: { state: "withMazes" } }
 export const LoadFailed: StoryObj<typeof meta> = { args: { state: "loadFailed" } };
 export const SkipAsk: StoryObj<typeof meta> = { args: { skip: "ask" } };
 export const SkipChoose: StoryObj<typeof meta> = { args: { skip: "choose" } };
+// 一つもクリアしていないと、2問目から先と「全部の問題を飛ばす」が並ぶ
+export const SkipChooseNoneCleared: StoryObj<typeof meta> = {
+	args: { state: "noneCleared", skip: "choose" },
+};
+// 全部クリアしていると飛ばす先がないので、問題を飛ばすのボタンも板も出ない
+export const SkipChooseAllCleared: StoryObj<typeof meta> = {
+	args: { state: "justCleared", skip: "choose" },
+};
 export const SkipOffline: StoryObj<typeof meta> = { args: { skip: "chooseOffline" } };
 // 一つもクリアしていないと、2問目から先と「全部の問題を飛ばす」が並ぶ
 export const SkipOfflineNoneCleared: StoryObj<typeof meta> = {

@@ -7,7 +7,8 @@
  *   目は黒い画面の真ん中から左右に同じ距離に置く（robot.glbを正面から測った位置）
  * - side: 右を向いた横向き。進んでいる様子を見せるときに使う
  *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
- *   前の面（画面と目）を右の端に細く見せて、どちらを向いているかが分かるようにする
+ *   黒い画面と目を前（右）の端に寄せて、どちらを向いているかが分かるようにする
+ *   前の面を細く見せる灰色の線（段）は、線が浮いて見えたので描かない
  *   アンテナは、横からは2本の腕が重なって1本に見える
  * - 頭: 白い四角に、段のある穴と黒い画面。目は光らせず、閉じた横線にする（光るのは動いているロボットの目だけ）
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
@@ -74,17 +75,17 @@ const SIDE = [
 	"........K.........",
 	"........K.........",
 	".KKKKKKKKKKKKKKKK.",
-	"KWWWWWWWWWWWFWWWWK",
-	"KWWWWWWWWWWWFWWWWK",
-	"KWWWWWWWWWWWFFFFFK",
-	"KWWWWWWWWWWWFFSSSK",
-	"KWWWWWWWWWWWFFSOSK",
-	"KWWWWWWWWWWWFFSOSK",
-	"KWWWWWWWWWWWFFSOSK",
-	"KWWWWWWWWWWWFFSOSK",
-	"KWWWWWWWWWWWFFSOSK",
-	"KWWWWWWWWWWWFFSSSK",
-	"KWWWWWWWWWWWFWWWWK",
+	"KWWWWWWWWWWWWWWWWK",
+	"KWWWWWWWWWWWWWWWWK",
+	"KWWWWWWWWWWWWWSSSK",
+	"KWWWWWWWWWWWWWSSSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSSSK",
+	"KWWWWWWWWWWWWWWWWK",
 	".KKKKKKKKKKKKKKKK.",
 	"......KKKKKK......",
 	"..KKKKKKKKKKKKKK..",

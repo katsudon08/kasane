@@ -23,8 +23,7 @@
  *     前の面を2マスにすると、左より細く見えて釣り合わなかった
  *   - 右のキャタピラの横の面は、頂が胴の上の面の奥の角に届く三角にし、奥の下の角を頭の右の面より3マス奥（右）へ出す（絵の幅は39マス）
  *     奥行きの6マスに収めると、横の三角が細い灰色の帯になり、三角に読めなかった
- *   - 右のキャタピラの横の面には、下の二つの車輪だけを描く（横向きの形と同じ、明るい灰色の輪に黒い軸を、横に縮めて3マス×4マスに）
- *     上の車輪は、三角の上が細くて輪が前の線や縁に重なり、ごちゃついたので描かない。車輪がないと三角の板に見える
+ *   - 右のキャタピラの横の面は、車輪を描かず、キャタピラの板と同じ暗い灰色の一色にする（車輪は細かく描くのが大変なので）
  *   - 三角の前の辺の上（胴の右の面）は明るい灰色で見せる（横向きの形で、三角の上の角に胴の白が見えるのと同じ）
  *   胴の上の面は白。頭と胴の間を正面の形より1行空け、黒い首を白い面の上に見せる
  *   （胴の上の面を黒くすると、首と見分けがつかなかった）。首は正面の6マスに、右の面の2マスを足す
@@ -206,13 +205,13 @@ const OBLIQUE = [
 	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTTK...",
 	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTTK...",
 	".KKKKWWWWWWWWWWWWWWYYWBBWKFKKKKTTTTTK..",
-	".KKKKWWWWWWWWWWWWWWYYWBBWKFKKKKTTTTFK..",
-	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTFKFK.",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTFKFK.",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTFTTTFTKK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKFKFTTKK..",
-	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKFKFKK....",
-	"KKKK......................KKKKTFK......",
+	".KKKKWWWWWWWWWWWWWWYYWBBWKFKKKKTTTTTK..",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTTTTK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTTTK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTTTKK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTKK..",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTKK....",
+	"KKKK......................KKKKTKK......",
 	"KKKK......................KKKKK........",
 ] as const;
 

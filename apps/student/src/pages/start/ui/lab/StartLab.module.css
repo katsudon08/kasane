@@ -98,28 +98,41 @@
 	fill: var(--ink);
 }
 
+/* ロゴ。画面の幅の36%（絵と同じく、画面の幅に合わせて伸び縮みさせる） */
+.logo {
+	width: 36vw;
+	/* ロゴのマスの数（横35と2/3・縦7と2/3）の比 */
+	height: calc(36vw * 7.667 / 35.667);
+}
+
 /*
  * 帯とロボットの絵（DashScene）
+ * 大きさと位置は画面の幅（vw）で決め、16:9でも4:3でも同じ構図で画面いっぱいに描く
+ * - --cell: ロボットのドット絵の1マス。ロボットの幅（18マス）を画面の幅の16%にする
+ * - --band-center: 帯の真ん中の高さ（画面の幅の真ん中で）。上の一文と下のボタンの間で、16:9の画面でも帯の左下がボタンにかからない高さ
  * 帯は-9度に傾け、右上へ上がっていく向きにする（ロボットが右上へ駆けていく）
  */
 .dash {
+	--cell: calc(16vw / 18);
+	--band-center: calc(9.5vw + 50% - 85px);
+
 	position: absolute;
 	inset: 0;
 }
 
 /*
- * コースの帯。画面の幅の140%に、マスを10個並べる（1マスは画面の幅の14%。正方形にするため、高さも幅から決める）
+ * コースの帯。マスを10個並べる（1マスは画面の幅の15%。帯の真ん中を画面の真ん中にそろえる）
  * 枠は迷路の2Dの地図と同じ濃い灰色。下に重ねの水色と濃い青の層をずらす
  */
 .dashBand {
-	--tile: 14vw;
+	--tile: 15vw;
 
 	position: absolute;
-	top: 44%;
-	right: -20%;
-	left: -20%;
+	top: calc(var(--band-center) - (var(--tile) + 20px) / 2);
+	left: -25vw;
 	display: grid;
 	grid-template-columns: repeat(10, var(--tile));
+	width: 150vw;
 	padding: 10px 0;
 	background: #3d4751;
 	box-shadow:
@@ -141,17 +154,19 @@
 }
 
 /*
- * ロボットは画面の右寄り（4:3の画面でもロゴに重ならない）
- * 足もとを帯の下のほうに置き、頭を帯の上へはみ出させる
+ * ロボット。真ん中を、コースの6つ目のマスの真ん中（画面の幅の57.5%）に置く
+ * 足もとは、その位置の帯の真ん中より少し下（マスの下のほう）。頭は帯の上へはみ出す
+ * その位置の帯の真ん中は、画面の真ん中より 7.5vw × tan(9度) ≒ 1.19vw 上にある
  */
 .dashRunner {
 	position: absolute;
-	/* ロボット（幅210px）の真ん中を、コースの7つ目のマスの真ん中（画面の幅の71%）に置く */
-	left: calc(71% - 105px);
-	bottom: 41%;
+	top: calc(var(--band-center) + 1.8vw - 31 * var(--cell));
+	left: calc(57.5vw - 9 * var(--cell));
+	width: calc(18 * var(--cell));
+	height: calc(31 * var(--cell));
 }
 
-/* 走っている様子: ドット絵の1マス分だけ弾む（前に傾いた姿勢は、ドット絵の駆ける形で描く） */
+/* 走っている様子: ドット絵の1マス分だけ弾む */
 .dashRobot {
 	position: absolute;
 	inset: 0;
@@ -159,12 +174,17 @@
 	animation: dash-bob 0.36s infinite step-end;
 }
 
+.dashRobot svg {
+	width: 100%;
+	height: 100%;
+}
+
 @keyframes dash-bob {
 	0% {
 		transform: none;
 	}
 	50% {
-		transform: translateY(-10px);
+		transform: translateY(calc(-1 * var(--cell)));
 	}
 }
 
@@ -172,7 +192,9 @@
 .dashLines {
 	position: absolute;
 	top: 0;
-	right: calc(100% - 20px);
+	right: calc(100% - var(--cell));
+	width: calc(16 * var(--cell));
+	height: 100%;
 	fill: var(--kasane-sky);
 	transform: rotate(-9deg);
 	transform-origin: right center;
@@ -206,17 +228,29 @@
 	}
 }
 
-/* 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印 */
+/*
+ * 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印
+ * 位置と大きさは、DashSceneから画面の幅に対する%で受け取る（--x・--y・--size）
+ */
 .dashCard {
 	--p: 4px;
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	position: absolute;
+	top: calc(var(--y) * 1vw);
+	left: calc(var(--x) * 1vw);
 	display: grid;
 	place-items: center;
+	width: calc(var(--size) * 1vw);
+	height: calc(var(--size) * 1vw);
 	border-width: 3px;
 	border-style: solid;
 	border-radius: 12px;
 	color: var(--ink);
+}
+
+.dashCard svg {
+	width: 56%;
+	height: 56%;
 }

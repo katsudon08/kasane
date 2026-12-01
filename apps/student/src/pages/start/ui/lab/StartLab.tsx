@@ -50,7 +50,7 @@ export function StartLab({ desktop, choiceTone, signature }: Props) {
 				<h1 className={classes.visuallyHidden}>KASANE</h1>
 				<DashScene />
 				<div className={classes.top}>
-					<KasaneLogo cell={15} />
+					<KasaneLogo cell={15} className={classes.logo} />
 					<Tagline />
 				</div>
 				{/* 絵が画面いっぱいに広がるので、真ん中の段は空ける */}

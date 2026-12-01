@@ -1,0 +1,71 @@
+/*
+ * 「ロボットの試験場」の入口の画面（UI設計の先行作業の試作）
+ * 色・ボタンは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと背景だけを置く
+ * 背景の画像は16:9。画面いっぱいに広げ、4:3では左右が切り取られる（看板の文字とロボットは真ん中の4分の3に収めてある）
+ * ボタンは画面の下に置く（画像の下のほうは、何も置いていない手前の床）
+ */
+.screen {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	min-height: 100dvh;
+	padding: 18px;
+	padding-bottom: max(18px, 6dvh);
+}
+
+/*
+ * 背景の画像を敷く。KASANEらしさを入れる画面の地のドット（.root[data-signature="true"]）より強く指定する
+ * 画像は明るい試験場の写真のような絵で、ドットを重ねると絵が汚れて見えるため、どちらの画面でもドットは敷かない
+ */
+.screen.screen[data-signature] {
+	background: var(--wall) url("./start-background.jpg") center / cover no-repeat;
+}
+
+/* 縦長の画面では、切り取ると文字が切れるので、横幅に合わせて上に置く */
+@media (max-aspect-ratio: 1 / 1) {
+	.screen.screen[data-signature] {
+		background-size: 100% auto;
+		background-position: center top;
+	}
+}
+
+.visuallyHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* 右上に、二つの選択肢から離して置く（副ボタン: 白い面に灰色の枠と濃い字） */
+.download {
+	position: absolute;
+	top: 18px;
+	right: 18px;
+}
+
+/* 二つの選択肢。同じ幅で横に並べる */
+.choices {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+	width: min(100%, 760px);
+}
+
+/* 幅が足りない画面では縦に並べ、授業に参加するを上にする */
+@media (max-width: 640px) {
+	.choices {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* 主ボタンと同じ大きさと字（共通の部品のprimaryと同じ値）。重ねは付けない */
+.choices .choice {
+	gap: 12px;
+	min-height: 84px;
+	font-size: 26px;
+	font-weight: 700;
+}

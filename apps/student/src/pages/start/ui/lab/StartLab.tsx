@@ -1,8 +1,10 @@
 /*
  * 「ロボットの試験場」の入口の画面の試作（UI設計の先行作業。仕様書free-mode.mdの「入口（/start）」の見た目とは別）
- * - 背景は動かない1枚の画像（scripts/start-background/で書き出す）
- *   試験場の奥の壁に「KASANE」の看板があり、手前の試験のコースのスタートで、ロボットが看板の欠けた所へ立方体を運んでいる
- * - 見出し「KASANE」は読み上げ用にだけ置く（文字は背景の画像に描く）
+ * - ヒーローエリアは、ドット絵のロボット（PixelRobot）を使う2Dの案が三つと、前の3Dの案（facility）から選ぶ（StartHeroes.tsx）
+ *   3Dの案は、作った絵が「AIスロップの雰囲気」と言われたので、見比べるためだけに残す
+ * - 2Dの案: 上にロゴ「KASANE」と、何ができるかの一文。真ん中にヒーローエリア。下に二つのボタン
+ *   地は壁の色の一色（KASANEらしさを入れる画面ではドットを敷く）。色の面を増やさない
+ * - 3Dの案: 背景は動かない1枚の画像（scripts/start-background/で書き出す）。見出し「KASANE」は読み上げ用にだけ置く
  * - 画面の下に「授業に参加する」と「自由に遊ぶ」を横に並べる。授業に参加するが先（左）
  *   幅が狭い画面では縦に並べ、授業に参加するが上
  *   仕様書と同じく、同じ大きさ・同じ色にして、どちらも主ボタンにしない（重ねはどちらにも付けない）
@@ -22,28 +24,51 @@ import {
 	useSignature,
 } from "../../../../shared/ui/lab";
 import { DOWNLOAD_ICON, DOWNLOAD_ICON_SIZE } from "./download-icon";
+import { KasaneLogo } from "./KasaneLogo";
+import { HeroMaze, HeroStack, HeroSteps } from "./StartHeroes";
 
 import classes from "./StartLab.module.css";
 
 export type ChoiceTone = "go" | "plain";
 
+export type Hero = "steps" | "maze" | "stack" | "facility";
+
 type Props = {
+	hero: Hero;
 	// パソコン（WindowsかMac）で開いたか。実物の画面は端末の名乗りから決める（lib/desktop-download.ts）
 	desktop: boolean;
 	choiceTone: ChoiceTone;
 	signature: boolean;
 };
 
-export function StartLab({ desktop, choiceTone, signature }: Props) {
+export function StartLab({ hero, desktop, choiceTone, signature }: Props) {
+	const flat = hero !== "facility";
 	return (
 		<LabLook signature={signature}>
 			<main
-				className={`${labStyles.root} ${classes.screen}`}
+				className={`${labStyles.root} ${flat ? classes.flatScreen : classes.screen}`}
 				data-signature={signature}
 				// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
 				lang="ja"
 			>
+				{/* ロゴは絵なので、見出しは読み上げ用にだけ置く */}
 				<h1 className={classes.visuallyHidden}>KASANE</h1>
+				{flat && (
+					<div className={classes.top}>
+						{hero === "stack" ? <HeroStack /> : <KasaneLogo cell={12} />}
+						<Tagline />
+					</div>
+				)}
+				{hero === "steps" && (
+					<div className={classes.hero}>
+						<HeroSteps />
+					</div>
+				)}
+				{hero === "maze" && (
+					<div className={classes.hero}>
+						<HeroMaze />
+					</div>
+				)}
 				{desktop && (
 					<LabButton className={classes.download} start={<DownloadIcon />}>
 						パソコン
@@ -77,6 +102,29 @@ export function StartLab({ desktop, choiceTone, signature }: Props) {
 				</div>
 			</main>
 		</LabLook>
+	);
+}
+
+/*
+ * 何ができるかの一文（見本のNintendo Laboの「自分でコントローラーをつくって、あそぶ。」に当たる）
+ * 文言は仮。KAT-54で、ほかの画面の文言とまとめて見直す
+ */
+function Tagline() {
+	return (
+		<p className={classes.tagline}>
+			<ruby>
+				迷路<rt>めいろ</rt>
+			</ruby>
+			を
+			<ruby>
+				作<rt>つく</rt>
+			</ruby>
+			って、ロボットを
+			<ruby>
+				動<rt>うご</rt>
+			</ruby>
+			かそう
+		</p>
 	);
 }
 

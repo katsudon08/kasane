@@ -1,0 +1,80 @@
+/*
+ * 「ロボットの試験場」のうまく動かなかったの画面（UI設計の先行作業の試作）
+ * 色・ボタン・見出しのフォントは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びだけを置く
+ * 並びと大きさは、授業がおわりましたの画面にそろえる（どちらも画面ごと差し替える、ロボットが主役の画面なので）
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	min-height: 640px;
+	padding: 14px 18px 18px;
+}
+
+/* ロボット・知らせ・するとよいこと・ボタンを、画面の上下左右の真ん中に縦に並べる */
+.error {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+}
+
+/*
+ * ロボット。知らせとの間は、知らせとボタンの間より狭くし、ロボットと知らせを一つのまとまりに見せる
+ * 箱の高さは、KASANEらしさの有無（ドット絵か線のアイコンか）で変えず、偶数のpxにする
+ * ドット絵（31マス×5px＝155px）は箱の下に置く（真ん中に置くと0.5pxずれる）
+ */
+.robot {
+	display: grid;
+	place-items: end center;
+	height: 156px;
+	margin-bottom: 24px;
+	color: var(--ink-soft);
+}
+
+/*
+ * 知らせ（1段目: 画面の名前と同じ30px・太字）。ドット絵のフォントでは、16pxの方眼に合わせて32px（1マス2px）
+ * 行の高さは、ルビが収まり、どちらのフォントでも見出しの高さが整数のpx（56px）になる値にする
+ * ルビは授業がおわりましたの見出しと同じ0.4em。ふつうの大きさ（0.5em）だと行から3pxはみ出して見出しが59pxになり、
+ * まとまりの高さが奇数になって、ロボットが0.5pxずれる（行の高さを上げても、はみ出しは半分ずつしか減らない）
+ */
+.title {
+	--title-size: 30px;
+
+	margin: 0;
+	color: var(--ink);
+	font-size: var(--title-size);
+	font-weight: 700;
+	line-height: 56px;
+	text-align: center;
+}
+
+[data-signature="true"] .title {
+	--title-size: 32px;
+}
+
+.title rt {
+	font-size: 0.4em;
+}
+
+/*
+ * するとよいこと（2段目: 内容の24px・太字）。知らせのすぐ下に置いて、一つのまとまりに見せる
+ * 行の高さは、ルビ（0.5em）が行から出ない値（48px）にする。40pxだとルビが4pxはみ出し、高さがずれる
+ * 上の余白は偶数のpxにする（まとまりの高さを偶数に保つ）
+ */
+.message {
+	margin: 4px 0 40px;
+	color: var(--ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 48px;
+	text-align: center;
+}
+
+/* 主ボタン。読み込めないときの「もう一度」と同じ幅にする */
+.action {
+	display: grid;
+	width: min(360px, 100%);
+}

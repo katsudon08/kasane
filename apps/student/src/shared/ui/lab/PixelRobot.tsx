@@ -1,6 +1,6 @@
 /*
- * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりましたの印と、入口のヒーローエリア）
- * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は三つ
+ * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりました・うまく動かなかったの印と、入口のヒーローエリア）
+ * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は五つ
  * - rest: 正面。目を閉じて胴の明かりも消した、休んでいる形（既定。授業がおわりましたで使う）
  *   授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
  * - awake: 正面。目を開け（縦長の水色の目が二つ）、胴の明かり（黄と青）をつけた、動いている形
@@ -12,6 +12,10 @@
  * - dash: 右へ駆けている横向き。横向きの形のアンテナを、後ろへなびかせる
  *   頭を前に出して前に傾けた形も試したが、首が前に出て見えて気持ち悪いと言われたのでやめた
  *   アンテナは、横からは2本の腕が重なって1本に見える
+ * - fault: 正面。休んでいる形の閉じた目を、×の目に替えた、止まってしまった形（うまく動かなかったで使う）
+ *   ×は閉じた目と同じ場所・同じ幅（3マス）に置く。明かりも消したまま
+ *   ×は光らせず（動いていないので）、消えた明かりと同じ明るい灰色にする
+ *   閉じた目と同じ暗い灰色では、黒い画面の上で点の集まりに見え、×と読めなかった。4マスの×は、真ん中が太って蝶ネクタイに見えた
  * - 頭: 白い四角に、段のある穴と黒い画面。目は光らせず、閉じた横線にする（光るのは動いているロボットの目だけ）
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
  * - 首は黒、胴は白、両側に黒いキャタピラ（横から見て三角なので、上の外側を欠く）
@@ -22,7 +26,7 @@ import classes from "./lab.module.css";
 
 /*
  * K: 縁とキャタピラ（字の色）、W: 白い面、F: 画面の穴の段・車輪、S: 画面、E: 閉じた目、L: 消えた明かり
- * O: 開いた目、Y・B: ついた明かり（黄・青）、T: キャタピラの板
+ * O: 開いた目、Y・B: ついた明かり（黄・青）、T: キャタピラの板、X: ×の目（消えた明かりと同じ色）
  */
 const REST = [
 	"...........K..................",
@@ -66,6 +70,21 @@ const AWAKE = REST.map((row, y) =>
 			if (y >= 9 && y <= 13 && (x === 11 || x === 12 || x === 17 || x === 18)) return "O";
 			if (mark === "E") return "S";
 			if (mark === "L") return x < 21 ? "Y" : "B";
+			return mark;
+		})
+		.join(""),
+);
+
+// 止まってしまった正面。休んでいる形から、閉じた目（横線）を消して、同じ3マスの幅に×の目を置く
+const FAULT = REST.map((row, y) =>
+	row
+		.split("")
+		.map((mark, x) => {
+			const eye = x >= 10 && x <= 12 ? x - 10 : x >= 17 && x <= 19 ? x - 17 : -1;
+			const line = y - 10;
+			// ×は3×3マスの四隅と真ん中
+			if (eye >= 0 && line >= 0 && line <= 2 && (eye === line || eye === 2 - line)) return "X";
+			if (mark === "E") return "S";
 			return mark;
 		})
 		.join(""),
@@ -139,11 +158,12 @@ const DASH = [
 	".KKKKKKKKKKKKKKKK.",
 ] as const;
 
-export type RobotPose = "rest" | "awake" | "side" | "dash";
+export type RobotPose = "rest" | "awake" | "fault" | "side" | "dash";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
 	awake: AWAKE,
+	fault: FAULT,
 	side: SIDE,
 	dash: DASH,
 };
@@ -160,6 +180,7 @@ const TONES = {
 	Y: classes.robotLampYellow,
 	B: classes.robotLampBlue,
 	T: classes.robotTread,
+	X: classes.robotLamp,
 } as const;
 
 type Tone = keyof typeof TONES;
@@ -187,6 +208,7 @@ function runsOf(rows: readonly string[]): { tone: Tone; x: number; y: number; le
 const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(REST),
 	awake: runsOf(AWAKE),
+	fault: runsOf(FAULT),
 	side: runsOf(SIDE),
 	dash: runsOf(DASH),
 };

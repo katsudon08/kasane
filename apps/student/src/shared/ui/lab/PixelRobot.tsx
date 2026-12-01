@@ -9,6 +9,8 @@
  *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
  *   黒い画面と目を前（右）の端に寄せて、どちらを向いているかが分かるようにする
  *   前の面を細く見せる灰色の線（段）は、線が浮いて見えたので描かない
+ * - dash: 右へ駆けている横向き。頭を3マス前に出し（首は2マス）、アンテナを後ろへなびかせて、前に傾いた姿勢にする
+ *   絵ごと回して傾けると、ドット絵の輪郭がぎざぎざになるので、マスをずらして描く
  *   アンテナは、横からは2本の腕が重なって1本に見える
  * - 頭: 白い四角に、段のある穴と黒い画面。目は光らせず、閉じた横線にする（光るのは動いているロボットの目だけ）
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
@@ -103,12 +105,47 @@ const SIDE = [
 	".KKKKKKKKKKKKKKKK.",
 ] as const;
 
-export type RobotPose = "rest" | "awake" | "side";
+const DASH = [
+	".........K...........",
+	"..........K..........",
+	"...........K.........",
+	"...........K.........",
+	"....KKKKKKKKKKKKKKKK.",
+	"...KWWWWWWWWWWWWWWWWK",
+	"...KWWWWWWWWWWWWWWWWK",
+	"...KWWWWWWWWWWWWWSSSK",
+	"...KWWWWWWWWWWWWWSSSK",
+	"...KWWWWWWWWWWWWWSOSK",
+	"...KWWWWWWWWWWWWWSOSK",
+	"...KWWWWWWWWWWWWWSOSK",
+	"...KWWWWWWWWWWWWWSOSK",
+	"...KWWWWWWWWWWWWWSOSK",
+	"...KWWWWWWWWWWWWWSSSK",
+	"...KWWWWWWWWWWWWWWWWK",
+	"....KKKKKKKKKKKKKKKK.",
+	"........KKKKKK.......",
+	"..KKKKKKKKKKKKKK.....",
+	"..KWWWWKTTKWWWWK.....",
+	"..KWWWKTTTTKWWWK.....",
+	"..KWWKTTFFTTKWWK.....",
+	"..KWKTTFKKFTTKWK.....",
+	"..KKTTTFKKFTTTKK.....",
+	"..KKTTTTFFTTTTKK.....",
+	"..KTTTTTTTTTTTTK.....",
+	".KFFTTTTTTTTTFFTK....",
+	"KFKKFTTTTTTTFKKFTK...",
+	"KFKKFTTTTTTTFKKFTK...",
+	"KTFFTTTTTTTTTFFTTK...",
+	".KKKKKKKKKKKKKKKK....",
+] as const;
+
+export type RobotPose = "rest" | "awake" | "side" | "dash";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
 	awake: AWAKE,
 	side: SIDE,
+	dash: DASH,
 };
 
 // マスの種類ごとの色（CSSのクラス）
@@ -151,9 +188,10 @@ const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(REST),
 	awake: runsOf(AWAKE),
 	side: runsOf(SIDE),
+	dash: runsOf(DASH),
 };
 
-// 形ごとのマスの数（正面は30×31、横向きは18×31。高さは同じなので、並べると足もとがそろう）
+// 形ごとのマスの数（正面は30×31、横向きは18×31、駆ける形は21×31。高さは同じなので、並べると足もとがそろう）
 export function robotSize(pose: RobotPose): { width: number; height: number } {
 	const rows = POSES[pose];
 	return { width: rows[0]?.length ?? 0, height: rows.length };

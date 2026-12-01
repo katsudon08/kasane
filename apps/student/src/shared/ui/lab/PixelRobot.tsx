@@ -1,6 +1,6 @@
 /*
  * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりました・うまく動かなかったの印と、入口のヒーローエリア）
- * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は五つ
+ * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は六つ
  * - rest: 正面。目を閉じて胴の明かりも消した、休んでいる形（既定。授業がおわりましたで使う）
  *   授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
  * - awake: 正面。目を開け（縦長の水色の目が二つ）、胴の明かり（黄と青）をつけた、動いている形
@@ -12,6 +12,11 @@
  * - dash: 右へ駆けている横向き。横向きの形のアンテナを、後ろへなびかせる
  *   頭を前に出して前に傾けた形も試したが、首が前に出て見えて気持ち悪いと言われたのでやめた
  *   アンテナは、横からは2本の腕が重なって1本に見える
+ * - oblique: 左前を向いた斜めの形。動いている正面の形に、右の面と上の面を足す（入口のヒーローエリアで使う）
+ *   奥行きは、右へ6マス・上へ3マスずらして描く（左上の手前から見下ろす）。光は左上から当たるので、上の面は白、右の面は灰色
+ *   頭の右の面は画面の段と同じ明るい灰色、胴の右の面（キャタピラの横）はキャタピラの板と同じ暗い灰色
+ *   胴の上の面は黒（頭の下の白い面が細く見えると、うるさく見えた）
+ *   目は1マス左へずらし、左前を見ているように見せる
  * - fault: 正面。休んでいる形の閉じた目を、×の目に替えた、止まってしまった形（うまく動かなかったで使う）
  *   ×は閉じた目と同じ場所・同じ幅（3マス）に置く。明かりも消したまま
  *   ×は光らせず（動いていないので）、消えた明かりと同じ明るい灰色にする
@@ -158,7 +163,44 @@ const DASH = [
 	".KKKKKKKKKKKKKKKK.",
 ] as const;
 
-export type RobotPose = "rest" | "awake" | "fault" | "side" | "dash";
+const OBLIQUE = [
+	".............K......................",
+	"..............K......K..............",
+	"...............K....K...............",
+	"................K..K................",
+	"...........KKKKKKKKKKKKKKKKKKKK.....",
+	"........KWWWWWWWWWWWWWWWWWWKKKK.....",
+	".......KWWWWWWWWWWWWWWWWWWKFFFK.....",
+	"......KKKKKKKKKKKKKKKKKKKKFFFFK.....",
+	".....KWWWWWWWWWWWWWWWWWWKFFFFFK.....",
+	".....KWWFFFFFFFFFFFFFFWWKFFFFFK.....",
+	".....KWWFSSSSSSSSSSSSFWWKFFFFFK.....",
+	".....KWWFSSSSSSSSSSSSFWWKFFFFFK.....",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
+	".....KWWFSSSSSSSSSSSSFWWKFFKKK......",
+	".....KWWFFFFFFFFFFFFFFWWKFKKKKKKKKKK",
+	"...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+	"..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTK",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWYYWBBWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWYYWBBWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTKKKK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTKKKKK",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.",
+	"KKKK......................KKKKKK....",
+	"KKKK......................KKKKK.....",
+] as const;
+
+export type RobotPose = "rest" | "awake" | "fault" | "side" | "dash" | "oblique";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
@@ -166,6 +208,7 @@ const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	fault: FAULT,
 	side: SIDE,
 	dash: DASH,
+	oblique: OBLIQUE,
 };
 
 // マスの種類ごとの色（CSSのクラス）
@@ -211,9 +254,10 @@ const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	fault: runsOf(FAULT),
 	side: runsOf(SIDE),
 	dash: runsOf(DASH),
+	oblique: runsOf(OBLIQUE),
 };
 
-// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう）
+// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。斜めの形は36×34）
 export function robotSize(pose: RobotPose): { width: number; height: number } {
 	const rows = POSES[pose];
 	return { width: rows[0]?.length ?? 0, height: rows.length };

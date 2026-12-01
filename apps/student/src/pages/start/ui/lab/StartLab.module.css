@@ -119,22 +119,24 @@
 	fill: var(--ink);
 }
 
-/* 案1「こま送り」: 4つのこまを同じ幅で並べ、下に床の帯を敷く。ロボットは床の上の面に立たせる */
+/*
+ * 案1「こま送り」: 上の段にカード、下の段にロボット。4つの列は床の1マスの幅（ドット絵の28マス分）
+ * 床の帯はロボットの後ろに敷き、ロボットは床の上の面に立たせる
+ */
 .steps {
+	--tile: 196px;
+	--robot-height: 217px;
+
 	position: relative;
 	/* 床の帯を、こまの後ろ（画面の地より手前）に置く */
 	isolation: isolate;
 	display: grid;
-	grid-template-columns: repeat(4, 190px);
+	grid-template-columns: repeat(4, var(--tile));
+	grid-template-rows: auto auto;
+	row-gap: 28px;
 	align-items: end;
 	justify-items: center;
 	padding-bottom: 16px;
-}
-
-.step {
-	display: grid;
-	justify-items: center;
-	gap: 22px;
 }
 
 /* 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印 */
@@ -144,18 +146,44 @@
 	--frame-face: #fff;
 
 	display: grid;
+	grid-row: 1;
 	place-items: center;
-	width: 56px;
-	height: 56px;
-	border-width: 2px;
+	width: 64px;
+	height: 64px;
+	border-width: 3px;
 	border-style: solid;
-	border-radius: 10px;
+	border-radius: 12px;
 	color: var(--ink);
 }
 
-.stepRobot {
+/* 止まった形のこま */
+.frame {
 	position: relative;
 	display: block;
+	grid-row: 2;
+	line-height: 0;
+}
+
+/* 動く形のロボット。1列目の位置から、1マスずつ右へ動かす */
+.mover {
+	position: relative;
+	display: block;
+	grid-row: 2;
+	grid-column: 1 / -1;
+	justify-self: start;
+	width: var(--tile);
+	height: var(--robot-height);
+}
+
+.hop {
+	position: absolute;
+	inset: 0;
+}
+
+.moverSide,
+.moverFront {
+	position: absolute;
+	bottom: 0;
 	line-height: 0;
 }
 
@@ -167,9 +195,251 @@
 	fill: var(--ink-soft);
 }
 
+.steps[data-motion="true"] .frame,
+.steps[data-motion="false"] .mover {
+	display: none;
+}
+
 /*
- * 床の帯。迷路の2Dの床と同じ明るいパネルの上の面（継ぎ目でこまを区切る）と、少し暗い前の面
- * 継ぎ目は、こまの幅（190px）ごと
+ * 動き（8秒で繰り返す）
+ * - 0〜8%: スタートで止まっている
+ * - 1枚目〜3枚目のカード（前に進む）: カードを光らせ、少し遅れてロボットが1マス進む（10〜20%・22〜32%・34〜44%）
+ * - 4枚目のカード（右に曲がる）: 44〜58%に光らせ、48%で正面に入れ替えて、ひと跳ねする
+ * - 58〜88%: こちらを向いたまま止まる
+ * - 88〜95%: 消えてスタートに戻り、また現れる
+ * 進むときは、ドット絵の1マス（7px）ずつ28回に刻む。カードと形の入れ替えは、途中の値を作らずに切り替える
+ */
+.steps[data-motion="true"] .mover {
+	animation:
+		step-move 8s infinite,
+		step-fade 8s infinite;
+}
+
+@keyframes step-move {
+	0%,
+	10% {
+		transform: translateX(0);
+		animation-timing-function: steps(28, end);
+	}
+	20%,
+	22% {
+		transform: translateX(var(--tile));
+		animation-timing-function: steps(28, end);
+	}
+	32%,
+	34% {
+		transform: translateX(calc(var(--tile) * 2));
+		animation-timing-function: steps(28, end);
+	}
+	44%,
+	91% {
+		transform: translateX(calc(var(--tile) * 3));
+		animation-timing-function: step-end;
+	}
+	91.5%,
+	100% {
+		transform: translateX(0);
+	}
+}
+
+@keyframes step-fade {
+	0%,
+	88% {
+		opacity: 1;
+	}
+	90.5%,
+	92.5% {
+		opacity: 0;
+	}
+	95%,
+	100% {
+		opacity: 1;
+	}
+}
+
+.steps[data-motion="true"] .moverSide {
+	animation: step-side 8s infinite step-end;
+}
+
+@keyframes step-side {
+	0% {
+		opacity: 1;
+	}
+	48% {
+		opacity: 0;
+	}
+	91.5% {
+		opacity: 1;
+	}
+}
+
+.steps[data-motion="true"] .moverFront {
+	animation: step-front 8s infinite step-end;
+}
+
+@keyframes step-front {
+	0% {
+		opacity: 0;
+	}
+	48% {
+		opacity: 1;
+	}
+	91.5% {
+		opacity: 0;
+	}
+}
+
+/* 曲がってこちらを向いたときの、ひと跳ね（ドット絵の2マス） */
+.steps[data-motion="true"] .hop {
+	animation: step-hop 8s infinite step-end;
+}
+
+@keyframes step-hop {
+	0% {
+		transform: none;
+	}
+	48% {
+		transform: translateY(-14px);
+	}
+	50.5% {
+		transform: none;
+	}
+}
+
+/* 進んでいる間だけ、後ろの線を出す */
+.steps[data-motion="true"] .moverLines {
+	animation: step-lines 8s infinite step-end;
+}
+
+@keyframes step-lines {
+	0% {
+		opacity: 0;
+	}
+	10% {
+		opacity: 1;
+	}
+	20% {
+		opacity: 0;
+	}
+	22% {
+		opacity: 1;
+	}
+	32% {
+		opacity: 0;
+	}
+	34% {
+		opacity: 1;
+	}
+	44% {
+		opacity: 0;
+	}
+}
+
+/* 読み取っているカード: 青（指示の色）の面に白い印 */
+.steps[data-motion="true"] .card[data-step="0"] {
+	animation: read-first 8s infinite step-end;
+}
+
+.steps[data-motion="true"] .card[data-step="1"] {
+	animation: read-second 8s infinite step-end;
+}
+
+.steps[data-motion="true"] .card[data-step="2"] {
+	animation: read-third 8s infinite step-end;
+}
+
+.steps[data-motion="true"] .card[data-step="3"] {
+	animation: read-fourth 8s infinite step-end;
+}
+
+@keyframes read-first {
+	0% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+	8% {
+		--frame-edge: var(--blue);
+		--frame-face: var(--blue);
+		color: #fff;
+	}
+	20% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+}
+
+@keyframes read-second {
+	0% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+	20% {
+		--frame-edge: var(--blue);
+		--frame-face: var(--blue);
+		color: #fff;
+	}
+	32% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+}
+
+@keyframes read-third {
+	0% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+	32% {
+		--frame-edge: var(--blue);
+		--frame-face: var(--blue);
+		color: #fff;
+	}
+	44% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+}
+
+@keyframes read-fourth {
+	0% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+	44% {
+		--frame-edge: var(--blue);
+		--frame-face: var(--blue);
+		color: #fff;
+	}
+	58% {
+		--frame-edge: var(--steel-3);
+		--frame-face: #fff;
+		color: var(--ink);
+	}
+}
+
+/* 動きを減らす設定の端末では、動かさずに止まった形を出す */
+@media (prefers-reduced-motion: reduce) {
+	.steps[data-motion="true"] .frame {
+		display: block;
+	}
+	.steps[data-motion="true"] .mover {
+		display: none;
+	}
+	.steps[data-motion="true"] .card {
+		animation: none;
+	}
+}
+
+/*
+ * 床の帯。迷路の2Dの床と同じ明るいパネルの上の面（継ぎ目でマスを区切る）と、少し暗い前の面
+ * 継ぎ目は、床の1マスの幅ごと
  */
 .floor {
 	position: absolute;
@@ -180,7 +450,12 @@
 	height: 28px;
 	border-top: 2px solid var(--ink-soft);
 	background:
-		repeating-linear-gradient(90deg, transparent 0 39px, #a9b1b9 39px 41px, transparent 41px 190px)
+		repeating-linear-gradient(
+				90deg,
+				transparent 0 39px,
+				#a9b1b9 39px 41px,
+				transparent 41px var(--tile)
+			)
 			0 0 / 100% 14px no-repeat,
 		linear-gradient(#dde1e5, #dde1e5) 0 0 / 100% 14px no-repeat,
 		var(--steel-3);

@@ -35,13 +35,15 @@ export type Hero = "steps" | "maze" | "stack" | "facility";
 
 type Props = {
 	hero: Hero;
+	// ヒーローエリアを動かすか（こま送りだけ）。動きを減らす設定の端末では、これに関わらず止まった形にする
+	motion: boolean;
 	// パソコン（WindowsかMac）で開いたか。実物の画面は端末の名乗りから決める（lib/desktop-download.ts）
 	desktop: boolean;
 	choiceTone: ChoiceTone;
 	signature: boolean;
 };
 
-export function StartLab({ hero, desktop, choiceTone, signature }: Props) {
+export function StartLab({ hero, motion, desktop, choiceTone, signature }: Props) {
 	const flat = hero !== "facility";
 	return (
 		<LabLook signature={signature}>
@@ -61,7 +63,7 @@ export function StartLab({ hero, desktop, choiceTone, signature }: Props) {
 				)}
 				{hero === "steps" && (
 					<div className={classes.hero}>
-						<HeroSteps />
+						<HeroSteps motion={motion} />
 					</div>
 				)}
 				{hero === "maze" && (

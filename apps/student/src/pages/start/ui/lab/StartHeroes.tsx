@@ -17,9 +17,14 @@ import type { LogoCell } from "./KasaneLogo";
 import classes from "./StartLab.module.css";
 
 /*
- * 案1「こま送り」: 命令のカードと、その命令で動くロボットを、左から順にこま送りで並べる
+ * 案1「こま送り」: 命令のカードを左から並べ、その命令でロボットが動く
  * 前に進む・前に進む・前に進む・右に曲がる。右を向いて進んできたロボットが、右に曲がって、画面のこちら（児童）を向く
- * 横向きのロボットの後ろに短い線を引き、進んでいることを示す
+ * - 動く形（既定）: カードを左から順に光らせ（読み取っている印）、ロボットが1マスずつ進み、最後に右に曲がって跳ねる
+ *   8秒で繰り返す。仕様書の「児童画面で動かすのは、ロボットの移動・カードを読み取ったとき・次に押すボタン」のうち、ロボットの移動とカードの読み取りに当たる
+ *   進むときは1マス（ドット絵の1マス）ずつ刻んで動かし、ドット絵の階段をにじませない
+ * - 止まった形（動きを減らす設定の端末と、motionを切ったとき）: 同じ場面を、こまを並べた1枚の絵にする
+ *   横向きのロボットの後ろに短い線を引き、進んでいることを示す
+ * ロボットは画面の高さの3割ほどの大きさにして、ヒーローエリアの主役にする
  */
 const STEPS: readonly { card: PixelIconName; pose: RobotPose }[] = [
 	{ card: "arrowUp", pose: "side" },
@@ -28,34 +33,65 @@ const STEPS: readonly { card: PixelIconName; pose: RobotPose }[] = [
 	{ card: "turnRight", pose: "awake" },
 ];
 
-const STEP_CELL = 5;
+// ドット絵の1マスの大きさ（px）と、床の1マスの幅（ドット絵の28マス分。動くときは1マスずつ刻む）
+export const STEP_CELL = 7;
+export const STEP_TILE = STEP_CELL * 28;
 
-export function HeroSteps() {
+// ロボットの左の端を、床のマスの真ん中にロボットの真ん中が来る位置に置く
+function robotLeft(pose: RobotPose): number {
+	return STEP_TILE / 2 - (robotSize(pose).width * STEP_CELL) / 2;
+}
+
+export function HeroSteps({ motion }: { motion: boolean }) {
 	return (
-		<div className={classes.steps}>
-			{STEPS.map(({ card, pose }, index) => (
-				// こまは並びが変わらないので、順番をkeyにする
-				<div key={index} className={classes.step}>
-					<span className={`${classes.card} ${labStyles.framed}`}>
-						<PixelIcon name={card} size={27} />
-					</span>
-					<span className={classes.stepRobot}>
-						{pose === "side" && <MotionLines />}
-						<PixelRobot cell={STEP_CELL} pose={pose} />
-					</span>
-				</div>
+		<div className={classes.steps} data-motion={motion}>
+			{STEPS.map(({ card }, index) => (
+				// カードは並びが変わらないので、順番をkeyにする
+				<span
+					key={index}
+					className={`${classes.card} ${labStyles.framed}`}
+					data-step={index}
+					style={{ gridColumn: index + 1 }}
+				>
+					<PixelIcon name={card} size={36} />
+				</span>
 			))}
-			<div className={classes.floor} aria-hidden />
+			{/* 動く形: ロボットは一台だけ。横向きと正面を重ねておき、曲がるときに入れ替える */}
+			<span className={classes.mover} aria-hidden>
+				<span className={classes.hop}>
+					<span className={classes.moverSide} style={{ left: robotLeft("side") }}>
+						<MotionLines className={classes.moverLines} />
+						<PixelRobot cell={STEP_CELL} pose="side" />
+					</span>
+					<span className={classes.moverFront} style={{ left: robotLeft("awake") }}>
+						<PixelRobot cell={STEP_CELL} pose="awake" />
+					</span>
+				</span>
+			</span>
+			{/* 止まった形: こまを並べる */}
+			{STEPS.map(({ pose }, index) => (
+				<span
+					// こまは並びが変わらないので、順番をkeyにする
+					key={index}
+					className={classes.frame}
+					style={{ gridColumn: index + 1 }}
+					aria-hidden
+				>
+					{pose === "side" && <MotionLines className={classes.frameLines} />}
+					<PixelRobot cell={STEP_CELL} pose={pose} />
+				</span>
+			))}
+			<span className={classes.floor} aria-hidden />
 		</div>
 	);
 }
 
 // 進んでいることを示す短い線（ロボットの後ろ。キャタピラの高さに3本）
-function MotionLines() {
+function MotionLines({ className }: { className?: string }) {
 	const { height } = robotSize("side");
 	return (
 		<svg
-			className={classes.motion}
+			className={`${classes.motion} ${className}`}
 			width={5 * STEP_CELL}
 			height={height * STEP_CELL}
 			viewBox={`0 0 5 ${height}`}

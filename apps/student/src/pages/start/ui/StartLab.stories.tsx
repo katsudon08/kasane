@@ -9,7 +9,7 @@ import { StartLab } from "./lab/StartLab";
 const meta = {
 	title: "lab/入口",
 	component: StartLab,
-	args: { hero: "steps", desktop: true, choiceTone: "go", signature: true },
+	args: { hero: "steps", motion: true, desktop: true, choiceTone: "go", signature: true },
 	argTypes: {
 		hero: {
 			name: "ヒーローエリア",
@@ -24,6 +24,7 @@ const meta = {
 				},
 			},
 		},
+		motion: { name: "動かす（こま送りだけ）", control: "boolean" },
 		signature: { name: "KASANEらしさ（ピクセルの角・ピクセルのアイコン）", control: "boolean" },
 		desktop: { name: "パソコン（WindowsかMac）で開いた", control: "boolean" },
 		choiceTone: {
@@ -43,6 +44,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Steps: Story = {};
+
+export const StepsStill: Story = { args: { motion: false } };
 
 export const Maze: Story = { args: { hero: "maze" } };
 

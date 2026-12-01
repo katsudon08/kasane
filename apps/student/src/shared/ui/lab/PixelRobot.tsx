@@ -15,7 +15,8 @@
  * - oblique: 左前を向いた斜めの形。動いている正面の形に、右の面と上の面を足す（入口のヒーローエリアで使う）
  *   奥行きは、右へ6マス・上へ3マスずらして描く（左上の手前から見下ろす）。光は左上から当たるので、上の面は白、右の面は灰色
  *   頭の右の面は画面の段と同じ明るい灰色、胴の右の面（キャタピラの横）はキャタピラの板と同じ暗い灰色
- *   胴の上の面は黒（頭の下の白い面が細く見えると、うるさく見えた）
+ *   胴の上の面は、キャタピラの上だけ黒、胴の上は白。頭と胴の間を正面の形より1行空け、黒い首を白い面の上に見せる
+ *   （胴の上の面を黒くすると、首と見分けがつかなかった）。首は正面の6マスに、右の面の2マスを足す
  *   目は1マス左へずらし、左前を見ているように見せる
  * - fault: 正面。休んでいる形の閉じた目を、×の目に替えた、止まってしまった形（うまく動かなかったで使う）
  *   ×は閉じた目と同じ場所・同じ幅（3マス）に置く。明かりも消したまま
@@ -182,9 +183,10 @@ const OBLIQUE = [
 	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
 	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
 	".....KWWFSSSSSSSSSSSSFWWKFFKKK......",
-	".....KWWFFFFFFFFFFFFFFWWKFKKKKKKKKKK",
-	"...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
-	"..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTK",
+	".....KWWFFFFFFFFFFFFFFWWKFK.........",
+	"......KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+	"...KKKKKWWWWKKKKKKKKWWWWWWWWKKKKKKKK",
+	"..KKKKKWWWWWKKKKKKKKWWWWWWWKKKKKTTTK",
 	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
@@ -257,7 +259,7 @@ const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	oblique: runsOf(OBLIQUE),
 };
 
-// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。斜めの形は36×34）
+// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。斜めの形は36×35）
 export function robotSize(pose: RobotPose): { width: number; height: number } {
 	const rows = POSES[pose];
 	return { width: rows[0]?.length ?? 0, height: rows.length };

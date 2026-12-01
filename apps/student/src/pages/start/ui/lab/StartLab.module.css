@@ -1,7 +1,7 @@
 /*
  * 「ロボットの試験場」の入口の画面（UI設計の先行作業の試作）
  * 色・ボタンは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと絵だけを置く
- * 構図はスプラトゥーン3のトップを見本にする
+ * 並びはスプラトゥーン3のトップ、背景の絵の構図は星のカービィポータルのトップを見本にする
  * - 絵（.dash）を画面の端まで埋める
  * - ロゴと一文は左上の台に載せ、二つのボタンは右下に置く。ダウンロードのボタンは右上
  *   ロゴは見本どおり左下にも置いてみたが、左上のほうがよいと言われた。台に載せる形は「大正解」と言われた
@@ -125,9 +125,12 @@
  * 絵の箱（DashScene）。16:9の箱を、画面を覆う大きさにして真ん中に置く（4:3では左右を少し切り落とす）
  * --u: 箱の幅の1%。画面の幅の1%と、高さの16/9%の大きいほう
  * 箱の中の位置と大きさは、すべて --u で決める
+ * --vp-x・--vp-y: 遠近の消える点（舞台の中の位置）。ロゴの台の右下の奥に置く
  */
 .dash {
 	--u: max(1vw, calc(100dvh * 16 / 900));
+	--vp-x: calc(26 * var(--u));
+	--vp-y: calc(23 * var(--u));
 
 	position: absolute;
 	top: 50%;
@@ -137,35 +140,37 @@
 	transform: translate(-50%, -50%);
 }
 
-/* 背景の舞台（床と空の帯）。カメラを傾けた構図にするため、舞台ごと傾ける（地平線が右上へ上がる） */
+/* 背景の舞台（床と空の帯）。カメラを少し傾けた構図にするため、舞台ごと傾ける（地平線が右へ少し上がる） */
 .stage {
 	position: absolute;
 	inset: 0;
-	transform: rotate(-6deg);
+	transform: rotate(-7deg);
 }
 
 /*
- * 床を置く場所（舞台と同じ大きさ）。遠近の消える点（perspective-origin）を、右の真ん中あたりの奥に置く
- * 地平線から上は空（壁の色）になり、ロボットの頭が空に出る（見上げる構図）
- * 床は手前（下）の端を軸に、まっすぐ奥へ倒す。手前の端は画面の幅より広くして、左右の端まで床で埋める
+ * 床を置く場所（舞台と同じ大きさ）。遠近の消える点（perspective-origin）を、左の奥に置く
+ * 床はまっすぐ寝かせる（90度）ので、消える点の高さが地平線になる。地平線から上は空（壁の色）
  */
 .ground {
 	position: absolute;
 	inset: 0;
-	perspective: calc(60 * var(--u));
-	perspective-origin: 95% 45%;
+	perspective: calc(36 * var(--u));
+	perspective-origin: var(--vp-x) var(--vp-y);
 }
 
+/*
+ * 床。手前（下）の端を軸に、まっすぐ奥へ寝かせる
+ * 手前の端は画面の下の端より少し下に置き、コースの列（左から17列目）が手前の端で右（90）に来るよう、左へずらす
+ */
 .floor {
-	--tile: calc(13 * var(--u));
+	--tile: calc(12 * var(--u));
 
-	/* コースの列（真ん中）が、手前の端で画面の左寄り（22）に来るよう、左へずらす */
 	position: absolute;
-	bottom: calc(-6 * var(--u));
-	left: calc(50% - 28 * var(--u));
+	bottom: calc(-3.75 * var(--u));
+	left: calc(89 * var(--u) - 7.5 * var(--tile));
 	display: grid;
-	grid-template-columns: repeat(15, var(--tile));
-	transform: translateX(-50%) rotateX(72deg);
+	grid-template-columns: repeat(14, var(--tile));
+	transform: rotateX(90deg);
 	transform-origin: 50% 100%;
 }
 
@@ -181,39 +186,41 @@
 	height: 100%;
 }
 
-/* 空の帯。重ねの水色の面の下に濃い青をずらし、地平線の上を斜めに走らせる */
+/*
+ * 空の帯。消える点から、向き（--angle）に放射状に走らせる。奥の端を細く、外の端を太くする
+ * 重ねの水色の面の下に、濃い青をずらす（--shade: 帯が左を向くときは-1にして、ずらす向きを下にそろえる）
+ * 濃い青は包む要素の影で付ける（面は clip-path で細くするので、同じ要素に付けた影は切り取られる）
+ */
 .streak {
 	position: absolute;
+	top: var(--vp-y);
+	left: var(--vp-x);
+	width: calc(var(--length) * var(--u));
+	height: calc(var(--width) * var(--u));
+	transform: translateY(-50%) rotate(calc(var(--angle) * 1deg))
+		translateX(calc(var(--from) * var(--u))) scaleY(var(--shade, 1));
+	transform-origin: 0 50%;
+	filter: drop-shadow(0 calc(0.6 * var(--u)) 0 var(--kasane-deep));
+}
+
+.streakFace {
+	position: absolute;
+	inset: 0;
 	background: var(--kasane-sky);
-	box-shadow: 0 calc(0.8 * var(--u)) 0 var(--kasane-deep);
-	transform: rotate(-10deg);
-}
-
-.streakWide {
-	top: calc(6 * var(--u));
-	left: calc(42 * var(--u));
-	width: calc(80 * var(--u));
-	height: calc(3.6 * var(--u));
-}
-
-.streakThin {
-	top: calc(14 * var(--u));
-	left: calc(58 * var(--u));
-	width: calc(60 * var(--u));
-	height: calc(1.4 * var(--u));
+	clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
 }
 
 /*
  * ロボット。ドット絵は幅18マス・高さ31マス。--cell はその1マス
- * 幅20。足もとをコースの上（手前の床）に置く
+ * 幅23。画面の右の手前に置き、足もとをコースの上に載せる（足もとは二つのボタンより上）
  */
 .runner {
-	--robot-width: calc(20 * var(--u));
+	--robot-width: calc(23 * var(--u));
 	--cell: calc(var(--robot-width) / 18);
 
 	position: absolute;
-	top: calc(46 * var(--u) - var(--cell) * 31);
-	left: calc(40 * var(--u));
+	top: calc(45.5 * var(--u) - var(--cell) * 31);
+	left: calc(53 * var(--u));
 	width: var(--robot-width);
 	height: calc(var(--cell) * 31);
 }
@@ -240,7 +247,7 @@
 	}
 }
 
-/* 速さの線。ロボットの左に、少し傾けて引く。二組を入れ替えて、走っている様子を見せる */
+/* 速さの線。ロボットの左に、消える点へ向けて傾けて引く。二組を入れ替えて、走っている様子を見せる */
 .lines {
 	position: absolute;
 	top: 0;
@@ -248,8 +255,8 @@
 	width: calc(16 * var(--cell));
 	height: 100%;
 	fill: var(--kasane-sky);
-	transform: rotate(-12deg);
-	transform-origin: right center;
+	transform: rotate(12deg);
+	transform-origin: right 75%;
 }
 
 .lines[data-frame="0"] {

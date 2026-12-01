@@ -2,9 +2,10 @@
  * 「ロボットの試験場」の入口の画面の試作（UI設計の先行作業。仕様書free-mode.mdの「入口（/start）」の見た目とは別）
  * - ヒーローエリアは、試験場のコースを大きなドット絵のロボットが駆ける絵（DashScene.tsx）を画面いっぱいに敷く
  *   3Dの背景・こま送り・めいろ・つみあげるの案と見比べて、この形に決めた（2026-12-01）
- * - 左上にロゴ「KASANE」と、何ができるかの一文。見出し「KASANE」は読み上げ用にだけ置く（ロゴは絵）
+ * - 構図はスプラトゥーン3のトップを見本にする。絵を画面の端まで埋め、ロゴは左下の台に載せ、ボタンは右下に置く
+ * - 左下の台に、ロゴ「KASANE」と、何ができるかの一文。見出し「KASANE」は読み上げ用にだけ置く（ロゴは絵）
  *   地は壁の色の一色（KASANEらしさを入れる画面ではドットを敷く）。色の面を増やさない
- * - 画面の下に「授業に参加する」と「自由に遊ぶ」を横に並べる。授業に参加するが先（左）
+ * - 画面の右下に「授業に参加する」と「自由に遊ぶ」を横に並べる。授業に参加するが先（左）
  *   幅が狭い画面では縦に並べ、授業に参加するが上
  *   仕様書と同じく、同じ大きさ・同じ色にして、どちらも主ボタンにしない（重ねはどちらにも付けない）
  *   どちらもこの画面でいちばん押すものなので、大きさと字は主ボタンと同じにする
@@ -49,12 +50,12 @@ export function StartLab({ desktop, choiceTone, signature }: Props) {
 				{/* ロゴは絵なので、見出しは読み上げ用にだけ置く */}
 				<h1 className={classes.visuallyHidden}>KASANE</h1>
 				<DashScene />
-				<div className={classes.top}>
-					<KasaneLogo cell={15} className={classes.logo} />
-					<Tagline />
+				<div className={classes.plateLayers}>
+					<div className={`${classes.plate} ${labStyles.framed}`}>
+						<KasaneLogo cell={15} className={classes.logo} />
+						<Tagline />
+					</div>
 				</div>
-				{/* 絵が画面いっぱいに広がるので、真ん中の段は空ける */}
-				<div />
 				{desktop && (
 					<LabButton className={classes.download} start={<DownloadIcon />}>
 						パソコン

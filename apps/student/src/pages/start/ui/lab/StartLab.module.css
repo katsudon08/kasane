@@ -1,31 +1,15 @@
 /*
  * 「ロボットの試験場」の入口の画面（UI設計の先行作業の試作）
  * 色・ボタンは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと絵だけを置く
- * 帯とロボットの絵（.dash）を画面いっぱいに敷き、その上に、左上のロゴと一文・下の二つのボタンを重ねる
+ * 構図はスプラトゥーン3のトップを見本にする
+ * - 絵（.dash）を画面の端まで埋める
+ * - ロゴと一文は左下の台に載せ、二つのボタンは右下に置く。ダウンロードのボタンは右上
  * 地は壁の色（KASANEらしさを入れる画面ではドット）のまま
  */
 .screen {
 	position: relative;
-	display: grid;
-	grid-template-rows: auto 1fr auto;
-	align-items: center;
-	justify-items: center;
-	gap: 20px;
 	min-height: 100dvh;
-	/* 上は、右上のダウンロードのボタン（下の端が82px）とロゴが重ならない高さまで空ける */
-	padding: 100px 18px max(18px, 6dvh);
 	overflow: hidden;
-}
-
-/* ロゴ・一文・ボタンを絵の手前に出す（右上のダウンロードのボタンは、もとからabsolute） */
-.screen > .top,
-.screen > .choices {
-	position: relative;
-	z-index: 1;
-}
-
-.screen > .download {
-	z-index: 1;
 }
 
 .visuallyHidden {
@@ -42,14 +26,19 @@
 	position: absolute;
 	top: 18px;
 	right: 18px;
+	z-index: 1;
 }
 
-/* 二つの選択肢。同じ幅で横に並べる */
+/* 二つの選択肢。右下に、同じ幅で横に並べる（左下のロゴの台と下の端をそろえる） */
 .choices {
+	position: absolute;
+	right: max(18px, 3vw);
+	bottom: max(18px, 5dvh);
+	z-index: 1;
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 20px;
-	width: min(100%, 760px);
+	width: min(calc(100% - 36px), 540px);
 }
 
 /* 幅が足りない画面では縦に並べ、授業に参加するを上にする */
@@ -67,22 +56,52 @@
 	font-weight: 700;
 }
 
-/* ロゴと一文。左上に寄せる */
-.top {
-	display: grid;
-	justify-self: start;
-	justify-items: start;
-	gap: 20px;
-	padding-left: 5%;
+/*
+ * ロゴと一文の台。左下に置く（スプラトゥーン3のロゴの下のしぶきに当たる）
+ * 白い面に灰色の枠、ピクセルの角。後ろに重ねの水色と濃い青の層をずらす（主ボタンの重ねと同じ作り）
+ * 重ねは包む要素に付ける（台の面はclip-pathで角を欠くので、同じ要素に付けた影は切り取られる）
+ */
+.plateLayers {
+	position: absolute;
+	bottom: max(18px, 5dvh);
+	left: max(18px, 3vw);
+	z-index: 1;
+	filter: drop-shadow(8px 8px 0 var(--kasane-sky)) drop-shadow(8px 8px 0 var(--kasane-deep));
 }
 
-/* 何ができるかの一文。内容の強さ（2段目: 24px・太字・黒） */
+.plate {
+	--p: 8px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: grid;
+	justify-items: start;
+	gap: 14px;
+	padding: 22px 28px 18px;
+	border-width: 3px;
+	border-style: solid;
+	border-radius: 16px;
+}
+
+/* ロゴ。画面の幅の28%（絵と同じく、画面の大きさに合わせて伸び縮みさせる） */
+.logo {
+	width: 28vw;
+	/* ロゴのマスの数（横35と2/3・縦7と2/3）の比 */
+	height: calc(28vw * 7.667 / 35.667);
+}
+
+/*
+ * 何ができるかの一文。内容の強さ（2段目: 24px・太字・黒）
+ * 幅はロゴと同じにし、4:3などの狭い画面では文節で2行に折り返す（台が右下のボタンにくっつかないように）
+ */
 .tagline {
+	max-width: 28vw;
 	margin: 0;
 	color: var(--ink);
 	font-size: 24px;
 	font-weight: 700;
 	line-height: 1.6;
+	word-break: auto-phrase;
 }
 
 /* ロゴ「KASANE」の層の色。主ボタンの重ねと同じ水色と濃い青 */
@@ -98,83 +117,120 @@
 	fill: var(--ink);
 }
 
-/* ロゴ。画面の幅の36%（絵と同じく、画面の幅に合わせて伸び縮みさせる） */
-.logo {
-	width: 36vw;
-	/* ロゴのマスの数（横35と2/3・縦7と2/3）の比 */
-	height: calc(36vw * 7.667 / 35.667);
-}
-
 /*
- * 帯とロボットの絵（DashScene）
- * 大きさと位置は画面の幅（vw）で決め、16:9でも4:3でも同じ構図で画面いっぱいに描く
- * - --cell: ロボットのドット絵の1マス。ロボットの幅（18マス）を画面の幅の16%にする
- * - --band-center: 帯の真ん中の高さ（画面の幅の真ん中で）。上の一文と下のボタンの間で、16:9の画面でも帯の左下がボタンにかからない高さ
- * 帯は-9度に傾け、右上へ上がっていく向きにする（ロボットが右上へ駆けていく）
+ * 絵の箱（DashScene）。16:9の箱を、画面を覆う大きさにして真ん中に置く（4:3では左右を少し切り落とす）
+ * --u: 箱の幅の1%。画面の幅の1%と、高さの16/9%の大きいほう
+ * 箱の中の位置と大きさは、すべて --u で決める
  */
 .dash {
-	--cell: calc(16vw / 18);
-	--band-center: calc(9.5vw + 50% - 85px);
+	--u: max(1vw, calc(100dvh * 16 / 900));
 
 	position: absolute;
-	inset: 0;
+	top: 50%;
+	left: 50%;
+	width: calc(100 * var(--u));
+	height: calc(56.25 * var(--u));
+	transform: translate(-50%, -50%);
 }
 
 /*
- * コースの帯。マスを10個並べる（1マスは画面の幅の15%。帯の真ん中を画面の真ん中にそろえる）
+ * コースの帯。-12度に傾け、右上へ上がっていく向きにする
  * 枠は迷路の2Dの地図と同じ濃い灰色。下に重ねの水色と濃い青の層をずらす
+ * 帯の真ん中を、箱の幅の真ん中（50）にそろえる（左の端 = 50 - マスの数 × マスの大きさ / 2）
  */
-.dashBand {
-	--tile: 15vw;
-
+.band {
 	position: absolute;
-	top: calc(var(--band-center) - (var(--tile) + 20px) / 2);
-	left: -25vw;
 	display: grid;
-	grid-template-columns: repeat(10, var(--tile));
-	width: 150vw;
-	padding: 10px 0;
+	grid-auto-columns: var(--tile);
+	grid-auto-flow: column;
+	padding: var(--pad) 0;
 	background: #3d4751;
-	box-shadow:
-		0 12px 0 var(--kasane-sky),
-		0 24px 0 var(--kasane-deep);
-	transform: rotate(-9deg);
+	transform: rotate(-12deg);
 }
 
-.dashTile {
+/* 手前のコース: マス18（9個）。真ん中の線は、箱の真ん中で高さ37を通る */
+.nearBand {
+	--tile: calc(18 * var(--u));
+	--pad: calc(0.8 * var(--u));
+
+	top: calc(37 * var(--u) - (var(--tile) + var(--pad) * 2) / 2);
+	left: calc(-31 * var(--u));
+	box-shadow:
+		0 calc(1 * var(--u)) 0 var(--kasane-sky),
+		0 calc(2 * var(--u)) 0 var(--kasane-deep);
+}
+
+/* 奥のコース: マス9（18個）。真ん中の線は、箱の真ん中で高さ15を通る */
+.farBand {
+	--tile: calc(9 * var(--u));
+	--pad: calc(0.4 * var(--u));
+
+	top: calc(15 * var(--u) - (var(--tile) + var(--pad) * 2) / 2);
+	left: calc(-31 * var(--u));
+	box-shadow:
+		0 calc(0.5 * var(--u)) 0 var(--kasane-sky),
+		0 calc(1 * var(--u)) 0 var(--kasane-deep);
+}
+
+.tile {
 	display: block;
 	width: var(--tile);
 	height: var(--tile);
 }
 
-.dashTile svg {
+.tile svg {
 	display: block;
 	width: 100%;
 	height: 100%;
 }
 
 /*
- * ロボット。真ん中を、コースの6つ目のマスの真ん中（画面の幅の57.5%）に置く
- * 足もとは、その位置の帯の真ん中より少し下（マスの下のほう）。頭は帯の上へはみ出す
- * その位置の帯の真ん中は、画面の真ん中より 7.5vw × tan(9度) ≒ 1.19vw 上にある
+ * ロボット。ドット絵は幅18マス・高さ31マス。--cell はその1マス
+ * 真ん中をコースのマスの真ん中に置き、足もとをその位置の帯の真ん中より少し下（マスの下のほう）に置く
  */
-.dashRunner {
+.runner {
+	--cell: calc(var(--robot-width) / 18);
+
 	position: absolute;
-	top: calc(var(--band-center) + 1.8vw - 31 * var(--cell));
-	left: calc(57.5vw - 9 * var(--cell));
-	width: calc(18 * var(--cell));
-	height: calc(31 * var(--cell));
+	width: var(--robot-width);
+	height: calc(var(--cell) * 31);
 }
 
-/* 走っている様子: ドット絵の1マス分だけ弾む */
-.dashRobot {
+/*
+ * 手前の大きなロボット: 幅20。手前のコースの5つ目のマス（真ん中が50）
+ * 足もとは、帯の真ん中（高さ37）より4下。頭は箱の上の近くまで出る
+ */
+.nearRunner {
+	--robot-width: calc(20 * var(--u));
+
+	top: calc(41 * var(--u) - var(--cell) * 31);
+	left: calc(40 * var(--u));
+}
+
+/*
+ * 奥の小さなロボット: 幅7。奥のコースの6つ目のマス（真ん中が18.5）
+ * その位置の帯の真ん中は、15 + (50 - 18.5) × tan(12度) ≒ 21.7。足もとはそれより1.6下
+ */
+.farRunner {
+	--robot-width: calc(7 * var(--u));
+
+	top: calc(23.3 * var(--u) - var(--cell) * 31);
+	left: calc(15 * var(--u));
+}
+
+/* 走っている様子: ドット絵の1マス分だけ弾む。二台の弾む時をずらす */
+.robot {
 	position: absolute;
 	inset: 0;
 	line-height: 0;
 	animation: dash-bob 0.36s infinite step-end;
 }
 
-.dashRobot svg {
+.farRunner .robot {
+	animation-delay: -0.18s;
+}
+
+.robot svg {
 	width: 100%;
 	height: 100%;
 }
@@ -189,22 +245,22 @@
 }
 
 /* 速さの線。ロボットの左に、帯と同じ向きに傾けて引く。二組を入れ替えて、走っている様子を見せる */
-.dashLines {
+.lines {
 	position: absolute;
 	top: 0;
 	right: calc(100% - var(--cell));
 	width: calc(16 * var(--cell));
 	height: 100%;
 	fill: var(--kasane-sky);
-	transform: rotate(-9deg);
+	transform: rotate(-12deg);
 	transform-origin: right center;
 }
 
-.dashLines[data-frame="0"] {
+.lines[data-frame="0"] {
 	animation: dash-lines 0.36s infinite step-end;
 }
 
-.dashLines[data-frame="1"] {
+.lines[data-frame="1"] {
 	animation: dash-lines 0.36s infinite step-end reverse;
 }
 
@@ -219,38 +275,38 @@
 
 /* 動きを減らす設定の端末では、弾まず、線は一組だけにする */
 @media (prefers-reduced-motion: reduce) {
-	.dashRobot,
-	.dashLines[data-frame="0"] {
+	.robot,
+	.lines[data-frame="0"] {
 		animation: none;
 	}
-	.dashLines[data-frame="1"] {
+	.lines[data-frame="1"] {
 		display: none;
 	}
 }
 
 /*
  * 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印
- * 位置と大きさは、DashSceneから画面の幅に対する%で受け取る（--x・--y・--size）
+ * 位置と大きさは、DashSceneから箱の幅に対する%で受け取る（--x・--y・--size）
  */
-.dashCard {
+.card {
 	--p: 4px;
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	position: absolute;
-	top: calc(var(--y) * 1vw);
-	left: calc(var(--x) * 1vw);
+	top: calc(var(--y) * var(--u));
+	left: calc(var(--x) * var(--u));
 	display: grid;
 	place-items: center;
-	width: calc(var(--size) * 1vw);
-	height: calc(var(--size) * 1vw);
+	width: calc(var(--size) * var(--u));
+	height: calc(var(--size) * var(--u));
 	border-width: 3px;
 	border-style: solid;
 	border-radius: 12px;
 	color: var(--ink);
 }
 
-.dashCard svg {
+.card svg {
 	width: 56%;
 	height: 56%;
 }

@@ -1,7 +1,14 @@
 /*
- * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりましたの印。入口のヒーローエリアでも使う予定）
- * 3Dのロボット（robot.glb）を正面から見たドット絵にする。今は、目を閉じて胴の明かりも消した、休んでいる形だけ
- * 授業がおわりましたでは、授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
+ * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりましたの印と、入口のヒーローエリア）
+ * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は三つ
+ * - rest: 正面。目を閉じて胴の明かりも消した、休んでいる形（既定。授業がおわりましたで使う）
+ *   授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
+ * - awake: 正面。目を開け（縦長の水色の目が二つ）、胴の明かり（黄と青）をつけた、動いている形
+ *   目は黒い画面の真ん中から左右に同じ距離に置く（robot.glbを正面から測った位置）
+ * - side: 右を向いた横向き。進んでいる様子を見せるときに使う
+ *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
+ *   前の面（画面と目）を右の端に細く見せて、どちらを向いているかが分かるようにする
+ *   アンテナは、横からは2本の腕が重なって1本に見える
  * - 頭: 白い四角に、段のある穴と黒い画面。目は光らせず、閉じた横線にする（光るのは動いているロボットの目だけ）
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
  * - 首は黒、胴は白、両側に黒いキャタピラ（横から見て三角なので、上の外側を欠く）
@@ -10,8 +17,11 @@
  */
 import classes from "./lab.module.css";
 
-// K: 縁とキャタピラ（字の色）、W: 白い面、F: 画面の穴の段、S: 画面、E: 閉じた目、L: 消えた明かり
-const ROBOT = [
+/*
+ * K: 縁とキャタピラ（字の色）、W: 白い面、F: 画面の穴の段・車輪、S: 画面、E: 閉じた目、L: 消えた明かり
+ * O: 開いた目、Y・B: ついた明かり（黄・青）、T: キャタピラの板
+ */
+const REST = [
 	"...........K..................",
 	"............K....K............",
 	".............K..K.............",
@@ -45,8 +55,60 @@ const ROBOT = [
 	"KKKK......................KKKK",
 ] as const;
 
-const WIDTH = ROBOT[0].length;
-const HEIGHT = ROBOT.length;
+// 動いている正面。休んでいる形から、閉じた目を消して開いた目を置き、明かりをつける
+const AWAKE = REST.map((row, y) =>
+	row
+		.split("")
+		.map((mark, x) => {
+			if (y >= 9 && y <= 13 && (x === 11 || x === 12 || x === 17 || x === 18)) return "O";
+			if (mark === "E") return "S";
+			if (mark === "L") return x < 21 ? "Y" : "B";
+			return mark;
+		})
+		.join(""),
+);
+
+const SIDE = [
+	".......K..........",
+	"........K.........",
+	"........K.........",
+	"........K.........",
+	".KKKKKKKKKKKKKKKK.",
+	"KWWWWWWWWWWWFWWWWK",
+	"KWWWWWWWWWWWFWWWWK",
+	"KWWWWWWWWWWWFFFFFK",
+	"KWWWWWWWWWWWFFSSSK",
+	"KWWWWWWWWWWWFFSOSK",
+	"KWWWWWWWWWWWFFSOSK",
+	"KWWWWWWWWWWWFFSOSK",
+	"KWWWWWWWWWWWFFSOSK",
+	"KWWWWWWWWWWWFFSOSK",
+	"KWWWWWWWWWWWFFSSSK",
+	"KWWWWWWWWWWWFWWWWK",
+	".KKKKKKKKKKKKKKKK.",
+	"......KKKKKK......",
+	"..KKKKKKKKKKKKKK..",
+	"..KWWWWKTTKWWWWK..",
+	"..KWWWKTTTTKWWWK..",
+	"..KWWKTTFFTTKWWK..",
+	"..KWKTTFKKFTTKWK..",
+	"..KKTTTFKKFTTTKK..",
+	"..KKTTTTFFTTTTKK..",
+	"..KTTTTTTTTTTTTK..",
+	".KFFTTTTTTTTTFFTK.",
+	"KFKKFTTTTTTTFKKFTK",
+	"KFKKFTTTTTTTFKKFTK",
+	"KTFFTTTTTTTTTFFTTK",
+	".KKKKKKKKKKKKKKKK.",
+] as const;
+
+export type RobotPose = "rest" | "awake" | "side";
+
+const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
+	rest: REST,
+	awake: AWAKE,
+	side: SIDE,
+};
 
 // マスの種類ごとの色（CSSのクラス）
 const TONES = {
@@ -56,6 +118,10 @@ const TONES = {
 	S: classes.robotScreen,
 	E: classes.robotEye,
 	L: classes.robotLamp,
+	O: classes.robotEyeOpen,
+	Y: classes.robotLampYellow,
+	B: classes.robotLampBlue,
+	T: classes.robotTread,
 } as const;
 
 type Tone = keyof typeof TONES;
@@ -65,9 +131,9 @@ function isTone(mark: string): mark is Tone {
 }
 
 // 同じ種類で横に続くマスを1本の長方形にまとめる（マスごとに描くと、マスの境目に細い隙間が見えることがある）
-function runsOf(): { tone: Tone; x: number; y: number; length: number }[] {
+function runsOf(rows: readonly string[]): { tone: Tone; x: number; y: number; length: number }[] {
 	const runs: { tone: Tone; x: number; y: number; length: number }[] = [];
-	ROBOT.forEach((row, y) => {
+	rows.forEach((row, y) => {
 		let x = 0;
 		while (x < row.length) {
 			const mark = row.charAt(x);
@@ -80,18 +146,38 @@ function runsOf(): { tone: Tone; x: number; y: number; length: number }[] {
 	return runs;
 }
 
-const RUNS = runsOf();
+const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
+	rest: runsOf(REST),
+	awake: runsOf(AWAKE),
+	side: runsOf(SIDE),
+};
 
-export function PixelRobot({ cell }: { cell: number }) {
+// 形ごとのマスの数（正面は30×31、横向きは18×31。高さは同じなので、並べると足もとがそろう）
+export function robotSize(pose: RobotPose): { width: number; height: number } {
+	const rows = POSES[pose];
+	return { width: rows[0]?.length ?? 0, height: rows.length };
+}
+
+export function PixelRobot({
+	cell,
+	pose = "rest",
+	className,
+}: {
+	cell: number;
+	pose?: RobotPose;
+	className?: string;
+}) {
+	const { width, height } = robotSize(pose);
 	return (
 		<svg
-			width={WIDTH * cell}
-			height={HEIGHT * cell}
-			viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+			width={width * cell}
+			height={height * cell}
+			viewBox={`0 0 ${width} ${height}`}
+			className={className}
 			shapeRendering="crispEdges"
 			aria-hidden
 		>
-			{RUNS.map(({ tone, x, y, length }) => (
+			{RUNS[pose].map(({ tone, x, y, length }) => (
 				<rect key={`${x}-${y}`} className={TONES[tone]} x={x} y={y} width={length} height={1} />
 			))}
 		</svg>

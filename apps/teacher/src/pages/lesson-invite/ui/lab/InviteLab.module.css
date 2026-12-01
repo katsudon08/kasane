@@ -112,14 +112,36 @@
 
 /*
  * 授業が終わっている: 題と主ボタンを、画面の上下左右の真ん中に縦に並べる
- * 画面の余白は上より下が広いので、その差だけ上を空けて、画面の真ん中にそろえる
+ * 主ボタンは、位置を整数のpxにそろえる（うまく動かなかった画面と同じ作り）
+ * そのまま真ん中に置くと位置が0.5pxずれることがあり、ボタンの面と重ねの境目がぼやけるため
+ * - 上下: 題の行の高さ・間・主ボタンの高さを整数のpxにし、その合計から上の余白を計算して、整数のpxに切り捨てる
+ *   画面の余白は上より下が広いので、画面全体の真ん中に置く位置から、画面の上の余白を引く
+ * - 左右: 並べる場所の幅と、主ボタンの幅を偶数のpxにする
  */
 .ended {
+	--ended-title: round(var(--u) * 45, 1px);
+	--ended-gap: round(var(--u) * 32, 1px);
+	/* 主ボタンの高さは、共通の部品（lab.module.css）の主ボタンと同じ式 */
+	--ended-content: calc(var(--ended-title) + var(--ended-gap) + round(var(--u) * 72, 1px));
+
 	display: flex;
-	flex: 1;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
-	gap: calc(var(--u) * 32);
-	margin-top: calc(var(--pad-bottom) - var(--pad-top));
+	gap: var(--ended-gap);
+	box-sizing: border-box;
+	width: round(down, 100vw - var(--pad-x) * 2, 2px);
+	padding-top: max(0px, round(down, (100dvh - var(--ended-content)) / 2, 1px) - var(--pad-top));
+}
+
+/* 題の行の高さ（30pxの1.5倍）を、整数のpxにする */
+.endedTitle {
+	line-height: var(--ended-title);
+}
+
+/*
+ * 主ボタンの幅は文言の長さで決まるので、偶数のpxに切り上げる
+ * calc-size()を使えないブラウザーでは、文言の長さの幅のまま
+ */
+.endedAction {
+	width: calc-size(fit-content, round(up, size, 2px));
 }

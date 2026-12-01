@@ -45,7 +45,7 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 					<span className={`${classes.endedIcon} ${labStyles.pixel}`}>
 						<ProgressIcon name="stop" size={36} />
 					</span>
-					<h1 className={labStyles.title}>この授業は終わっています</h1>
+					<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
 					<LabButton tone="instruct" primary className={classes.endedAction}>
 						ホームへ戻る
 					</LabButton>

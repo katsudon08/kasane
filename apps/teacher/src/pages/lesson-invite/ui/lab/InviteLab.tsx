@@ -133,10 +133,11 @@ function Invite({
 function Ended() {
 	return (
 		<section className={classes.ended}>
-			<h1 className={labStyles.title}>この授業は終わっています</h1>
+			<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
 			<LabButton
 				tone="instruct"
 				primary
+				className={classes.endedAction}
 				start={<LabIcon name="chevronLeft" size={27} className={labStyles.pixelInButton} />}
 			>
 				ホームへ戻る

@@ -254,7 +254,10 @@ export function HeroStack() {
 
 /*
  * 案4「ダッシュ」: こま送りを、迫力のある1枚の絵にしたもの（見本のスプラトゥーン3の、斜めの構図と大きな主役）
- * - 画面を斜めに横切る大きな帯。主ボタンの重ねと同じく、水色の面の下に濃い青の層をずらす（KASANE＝重ね）
+ * - 画面を斜めに横切る大きな帯を、試験場のコースにする
+ *   アプリの2Dの迷路の地図と同じ濃い灰色の枠に、同じマスの印（床・スタート・落とし穴・ゴールの電池）を一列に並べる
+ *   ロボットはスタートを出て落とし穴を越え、ゴールの電池へ向かっている途中
+ *   帯の下には、主ボタンの重ねと同じく、水色と濃い青の層をずらす（KASANE＝重ね）
  * - 大きな横向きのロボットが、帯の上を右上へ駆けていく。頭は帯からはみ出させて、枠に収めない
  * - ロボットが読み取ってきた命令のカードが、後ろに舞う。手前ほど大きく、離れるほど小さく、向きをばらばらに傾ける
  * - 後ろに白い線を引いて、速さを見せる
@@ -262,27 +265,43 @@ export function HeroStack() {
  * 帯とロボットは画面いっぱいの絵として、ロゴ・一文・ボタンの後ろに敷く
  */
 const DASH_CELL = 10;
-// カードの位置は、ロボットの左上から（px）。手前（新しく読み取った物）から順に
+/*
+ * カードの位置は、ロボットの左上から（px）。手前（新しく読み取った物）から順に
+ * カードは帯の上の宙に並べ、コースのマスに重ねない（落とし穴に重なると、カードが落ちていくように見えた）
+ * 4:3の画面でもロゴと一文に重ならないよう、ロゴの下の端と一文の下の端より下に置く
+ */
 const TRAIL: readonly { card: PixelIconName; x: number; y: number; size: number; angle: number }[] =
 	[
-		{ card: "arrowUp", x: -160, y: 40, size: 84, angle: -12 },
-		{ card: "turnRight", x: -300, y: 132, size: 70, angle: 11 },
-		{ card: "arrowUp", x: -425, y: 206, size: 58, angle: -19 },
-		{ card: "repeat", x: -530, y: 262, size: 48, angle: 15 },
+		{ card: "arrowUp", x: -130, y: 92, size: 84, angle: -12 },
+		{ card: "turnRight", x: -270, y: 138, size: 70, angle: 11 },
+		{ card: "arrowUp", x: -395, y: 150, size: 58, angle: -19 },
+		{ card: "repeat", x: -500, y: 170, size: 48, angle: 15 },
 	];
 
-// 速さの線（ロボットの左の端から左へ。y はロボットの上から）。帯に重なる高さにだけ引く
+// コースのマス（左から）。ロボットは7つ目のマス（60〜70%）を走っている
+const COURSE: readonly Cell[] = [
+	"floor",
+	"start",
+	"floor",
+	"hole",
+	"floor",
+	"floor",
+	"floor",
+	"floor",
+	"goal",
+	"floor",
+];
+
+// 速さの線（ロボットの左の端から左へ。y はロボットの上から）。コースのマスの上にだけ引く（枠に乗せない）
 const SPEED_LINES: readonly (readonly { x: number; y: number; length: number }[])[] = [
 	[
-		{ x: 40, y: 150, length: 150 },
-		{ x: 20, y: 200, length: 230 },
-		{ x: 60, y: 250, length: 120 },
-		{ x: 30, y: 292, length: 180 },
+		{ x: 20, y: 208, length: 210 },
+		{ x: 60, y: 248, length: 120 },
+		{ x: 30, y: 288, length: 170 },
 	],
 	[
-		{ x: 70, y: 160, length: 110 },
-		{ x: 30, y: 212, length: 190 },
-		{ x: 20, y: 262, length: 210 },
+		{ x: 50, y: 218, length: 140 },
+		{ x: 20, y: 258, length: 200 },
 		{ x: 80, y: 296, length: 90 },
 	],
 ];
@@ -291,7 +310,14 @@ export function DashScene() {
 	const { width, height } = robotSize("side");
 	return (
 		<div className={classes.dash} aria-hidden>
-			<span className={classes.dashBand} />
+			<span className={classes.dashBand}>
+				{COURSE.map((cell, index) => (
+					// マスは並びが変わらないので、順番をkeyにする
+					<span key={index} className={classes.dashTile}>
+						<CellIcon cell={cell} startDirection="east" />
+					</span>
+				))}
+			</span>
 			<span
 				className={classes.dashRunner}
 				style={{ width: width * DASH_CELL, height: height * DASH_CELL }}

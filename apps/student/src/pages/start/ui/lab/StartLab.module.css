@@ -576,25 +576,48 @@
 	padding-left: 5%;
 }
 
+/*
+ * コースの帯。画面の幅の140%に、マスを10個並べる（1マスは画面の幅の14%。正方形にするため、高さも幅から決める）
+ * 枠は迷路の2Dの地図と同じ濃い灰色。下に重ねの水色と濃い青の層をずらす
+ */
 .dashBand {
+	--tile: 14vw;
+
 	position: absolute;
 	top: 44%;
 	right: -20%;
 	left: -20%;
-	height: 190px;
-	background: var(--kasane-sky);
-	box-shadow: 0 18px 0 var(--kasane-deep);
+	display: grid;
+	grid-template-columns: repeat(10, var(--tile));
+	padding: 10px 0;
+	background: #3d4751;
+	box-shadow:
+		0 12px 0 var(--kasane-sky),
+		0 24px 0 var(--kasane-deep);
 	transform: rotate(-9deg);
 }
 
+.dashTile {
+	display: block;
+	width: var(--tile);
+	height: var(--tile);
+}
+
+.dashTile svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
 /*
- * ロボットは画面の右寄り（右の端から測り、4:3の画面でもロゴに重ならないようにする）
+ * ロボットは画面の右寄り（4:3の画面でもロゴに重ならない）
  * 足もとを帯の下のほうに置き、頭を帯の上へはみ出させる
  */
 .dashRunner {
 	position: absolute;
-	right: 12%;
-	bottom: 37%;
+	/* ロボットの真ん中を、コースの7つ目のマスの真ん中（画面の幅の71%）に置く */
+	left: calc(71% - 90px);
+	bottom: 41%;
 }
 
 /* 駆けている姿勢: 足もとを軸に、進む向き（右）へ少し傾ける */
@@ -611,7 +634,7 @@
 	position: absolute;
 	top: 0;
 	right: calc(100% - 20px);
-	fill: #fff;
+	fill: var(--kasane-sky);
 	transform: rotate(-9deg);
 	transform-origin: right center;
 }

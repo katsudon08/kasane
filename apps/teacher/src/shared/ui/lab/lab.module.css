@@ -126,6 +126,14 @@
 		drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-deep));
 }
 
+/*
+ * 押せない間は重ねを出さない（児童画面と同じ。押せないボタンは面と字を薄くしているのに、層だけがくっきり残って目を引くため）
+ * 包む要素は残すので、押せるようになって重ねが出ても、部品の位置は動かない
+ */
+.layers:has(> :disabled) {
+	filter: none;
+}
+
 /* アイコンはblockにして、文字の下の余白を持たせない（箱の中央に置いたときにずれない） */
 .root svg {
 	display: block;

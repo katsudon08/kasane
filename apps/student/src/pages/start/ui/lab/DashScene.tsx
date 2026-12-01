@@ -6,11 +6,14 @@
  * 中身
  * - 画面を斜めに横切る大きな帯を、試験場のコースにする
  *   アプリの2Dの迷路の地図と同じ濃い灰色の枠に、同じマスの印（床・スタート・落とし穴・ゴールの電池）を一列に並べる
- *   ロボットはスタートを出て落とし穴を越え、ゴールの電池へ向かっている途中
+ *   ロボットはスタートを出て、すぐ前の落とし穴とその先のゴールの電池へ向かっている途中
+ *   落とし穴はロボットの前に置く（アプリでは、穴は「うめる」で埋めないと通れない。後ろに置くと、飛び越えたように見える）
  *   帯の下には、主ボタンの重ねと同じく、水色と濃い青の層をずらす（KASANE＝重ね）
- * - 大きな横向きのロボット（授業がおわりましたと同じドット絵、PixelRobot）が、帯の上を右上へ駆けていく
+ * - 大きな横向きのロボット（授業がおわりましたと同じドット絵、PixelRobotの駆ける形）が、帯の上を右上へ駆けていく
+ *   前に傾いた姿勢は、絵を回さずにドット絵のマスをずらして描く（回すと輪郭がぎざぎざになった）
  *   頭は帯からはみ出させて、枠に収めない
  * - ロボットが読み取ってきた命令のカードが、後ろに舞う。手前ほど大きく、離れるほど小さく、向きをばらばらに傾ける
+ *   まっすぐのコースなので、カードは前に進むとくりかえしだけにする（曲がるカードがあると、コースと合わない）
  * - 後ろに水色の線を引いて、速さを見せる
  * - 動き: ロボットがドット絵の1マス分だけ上下に弾み、後ろの線が入れ替わる（走っている様子。仕様書の「ロボットの移動」）
  * 帯とロボットは画面いっぱいの絵として、ロゴ・一文・ボタンの後ろに敷く
@@ -32,21 +35,21 @@ const DASH_CELL = 10;
 const TRAIL: readonly { card: PixelIconName; x: number; y: number; size: number; angle: number }[] =
 	[
 		{ card: "arrowUp", x: -130, y: 92, size: 84, angle: -12 },
-		{ card: "turnRight", x: -270, y: 138, size: 70, angle: 11 },
+		{ card: "arrowUp", x: -270, y: 138, size: 70, angle: 11 },
 		{ card: "arrowUp", x: -395, y: 150, size: 58, angle: -19 },
 		{ card: "repeat", x: -500, y: 170, size: 48, angle: 15 },
 	];
 
-// コースのマス（左から）。ロボットは7つ目のマス（60〜70%）を走っている
+// コースのマス（左から）。ロボットは7つ目のマス（60〜70%）を走っていて、すぐ前が落とし穴、その先がゴール
 const COURSE: readonly Cell[] = [
 	"floor",
 	"start",
 	"floor",
+	"floor",
+	"floor",
+	"floor",
+	"floor",
 	"hole",
-	"floor",
-	"floor",
-	"floor",
-	"floor",
 	"goal",
 	"floor",
 ];
@@ -66,7 +69,7 @@ const SPEED_LINES: readonly (readonly { x: number; y: number; length: number }[]
 ];
 
 export function DashScene() {
-	const { width, height } = robotSize("side");
+	const { width, height } = robotSize("dash");
 	return (
 		<div className={classes.dash} aria-hidden>
 			<span className={classes.dashBand}>
@@ -107,7 +110,7 @@ export function DashScene() {
 					</span>
 				))}
 				<span className={classes.dashRobot}>
-					<PixelRobot cell={DASH_CELL} pose="side" />
+					<PixelRobot cell={DASH_CELL} pose="dash" />
 				</span>
 			</span>
 		</div>

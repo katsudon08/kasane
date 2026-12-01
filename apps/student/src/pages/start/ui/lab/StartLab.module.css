@@ -146,21 +146,16 @@
  */
 .dashRunner {
 	position: absolute;
-	/* ロボットの真ん中を、コースの7つ目のマスの真ん中（画面の幅の71%）に置く */
-	left: calc(71% - 90px);
+	/* ロボット（幅210px）の真ん中を、コースの7つ目のマスの真ん中（画面の幅の71%）に置く */
+	left: calc(71% - 105px);
 	bottom: 41%;
 }
 
-/*
- * 駆けている姿勢: 足もとを軸に、進む向き（右）へ少し傾ける
- * 走っている様子: ドット絵の1マス分だけ弾む
- */
+/* 走っている様子: ドット絵の1マス分だけ弾む（前に傾いた姿勢は、ドット絵の駆ける形で描く） */
 .dashRobot {
 	position: absolute;
 	inset: 0;
 	line-height: 0;
-	rotate: 7deg;
-	transform-origin: 50% 100%;
 	animation: dash-bob 0.36s infinite step-end;
 }
 

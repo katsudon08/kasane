@@ -117,7 +117,3 @@ export const SkipOffline: StoryObj<typeof meta> = { args: { skip: "chooseOffline
 export const SkipOfflineNoneCleared: StoryObj<typeof meta> = {
 	args: { state: "noneCleared", skip: "chooseOffline" },
 };
-// 全部クリアしていると飛ばす先がないので、問題を飛ばすのボタンも板も札も出ない
-export const SkipOfflineAllCleared: StoryObj<typeof meta> = {
-	args: { state: "justCleared", skip: "chooseOffline" },
-};

@@ -125,12 +125,15 @@
  * 絵の箱（DashScene）。16:9の箱を、画面を覆う大きさにして真ん中に置く（4:3では左右を少し切り落とす）
  * --u: 箱の幅の1%。画面の幅の1%と、高さの16/9%の大きいほう
  * 箱の中の位置と大きさは、すべて --u で決める
- * --vp-x・--vp-y: 遠近の消える点（舞台の中の位置）。ロゴの台の右下の奥に置く
+ * --robot-width: ロボットの幅。箱の幅の54%。ただし画面の幅の64%まで（4:3で、頭の左上の角がロゴの台にかからないように）
+ * --robot-left: ロボットの左の端（カードもここから並べる）
+ *   ロボットの右の端は、画面の右の端より1だけ内側にする（4:3では箱の左右が切れるので、顔が切れないよう左へ寄せる）
+ *   画面の右の端は、箱の中では 50 * --u + 50vw
  */
 .dash {
 	--u: max(1vw, calc(100dvh * 16 / 900));
-	--vp-x: calc(26 * var(--u));
-	--vp-y: calc(23 * var(--u));
+	--robot-width: min(calc(54 * var(--u)), 64vw);
+	--robot-left: calc(min(calc(99 * var(--u)), calc(49 * var(--u) + 50vw)) - var(--robot-width));
 
 	position: absolute;
 	top: 50%;
@@ -140,96 +143,24 @@
 	transform: translate(-50%, -50%);
 }
 
-/* 背景の舞台（床と空の帯）。カメラを少し傾けた構図にするため、舞台ごと傾ける（地平線が右へ少し上がる） */
-.stage {
-	position: absolute;
-	inset: 0;
-	transform: rotate(-7deg);
-}
-
 /*
- * 床を置く場所（舞台と同じ大きさ）。遠近の消える点（perspective-origin）を、左の奥に置く
- * 床はまっすぐ寝かせる（90度）ので、消える点の高さが地平線になる。地平線から上は空（壁の色）
- */
-.ground {
-	position: absolute;
-	inset: 0;
-	perspective: calc(36 * var(--u));
-	perspective-origin: var(--vp-x) var(--vp-y);
-}
-
-/*
- * 床。手前（下）の端を軸に、まっすぐ奥へ寝かせる
- * 手前の端は画面の下の端より少し下に置き、コースの列（左から17列目）が手前の端で右（90）に来るよう、左へずらす
- */
-.floor {
-	--tile: calc(12 * var(--u));
-
-	position: absolute;
-	bottom: calc(-3.75 * var(--u));
-	left: calc(89 * var(--u) - 7.5 * var(--tile));
-	display: grid;
-	grid-template-columns: repeat(14, var(--tile));
-	transform: rotateX(90deg);
-	transform-origin: 50% 100%;
-}
-
-.tile {
-	display: block;
-	width: var(--tile);
-	height: var(--tile);
-}
-
-.tile svg {
-	display: block;
-	width: 100%;
-	height: 100%;
-}
-
-/*
- * 空の帯。消える点から、向き（--angle）に放射状に走らせる。奥の端を細く、外の端を太くする
- * 重ねの水色の面の下に、濃い青をずらす（--shade: 帯が左を向くときは-1にして、ずらす向きを下にそろえる）
- * 濃い青は包む要素の影で付ける（面は clip-path で細くするので、同じ要素に付けた影は切り取られる）
- */
-.streak {
-	position: absolute;
-	top: var(--vp-y);
-	left: var(--vp-x);
-	width: calc(var(--length) * var(--u));
-	height: calc(var(--width) * var(--u));
-	transform: translateY(-50%) rotate(calc(var(--angle) * 1deg))
-		translateX(calc(var(--from) * var(--u))) scaleY(var(--shade, 1));
-	transform-origin: 0 50%;
-	filter: drop-shadow(0 calc(0.6 * var(--u)) 0 var(--kasane-deep));
-}
-
-.streakFace {
-	position: absolute;
-	inset: 0;
-	background: var(--kasane-sky);
-	clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
-}
-
-/*
- * ロボット。ドット絵は幅18マス・高さ31マス。--cell はその1マス
- * 幅36。画面の右の手前に、はみ出すほど大きく置く（見本の、手前に迫る主役に当たる）
- * キャタピラは画面の下の外へはみ出し、胴の下は二つのボタンの後ろに入る
- * 頭の上（アンテナの先）は、ダウンロードのボタンより下に置く
- * 右の端は、画面の右の端より1だけ内側までにする（4:3では絵の箱の左右が切れるので、顔の画面と目が切れないよう左へ寄せる）
- *   画面の右の端は、箱の中では 50 * --u + 50vw
+ * ロボット。ドット絵は幅36マス・高さ34マス。--cell はその1マス
+ * 画面の右の手前に、はみ出すほど大きく置く（見本の、手前に迫る主役に当たる）
+ * 16:9では足もとが画面の下の外へはみ出す。胴の下は二つのボタンの後ろに入る（胴の明かりはボタンより上に出す）
+ * 頭の上（アンテナの先）は、弾んだときもダウンロードのボタンより下に置く
+ * 4:3ではロボットが小さくなるので、足もとを画面の下の端（56）にそろえるまで下げる（アンテナの先がボタンから離れる）
  */
 .runner {
-	--robot-width: calc(36 * var(--u));
-	--cell: calc(var(--robot-width) / 18);
+	--cell: calc(var(--robot-width) / 36);
 
 	position: absolute;
-	top: calc(6 * var(--u));
-	left: min(calc(57 * var(--u)), calc(50 * var(--u) + 50vw - 37 * var(--u)));
+	top: max(calc(6 * var(--u)), calc(56 * var(--u) - 34 * var(--cell)));
+	left: var(--robot-left);
 	width: var(--robot-width);
-	height: calc(var(--cell) * 31);
+	height: calc(var(--cell) * 34);
 }
 
-/* 走っている様子: ドット絵の1マス分だけ弾む */
+/* 動いている様子: ドット絵の1マス分だけ弾む */
 .robot {
 	position: absolute;
 	inset: 0;
@@ -251,49 +182,16 @@
 	}
 }
 
-/* 速さの線。ロボットの左に、消える点へ向けて傾けて引く。二組を入れ替えて、走っている様子を見せる */
-.lines {
-	position: absolute;
-	top: 0;
-	right: calc(100% - var(--cell));
-	width: calc(16 * var(--cell));
-	height: 100%;
-	fill: var(--kasane-sky);
-	transform: rotate(12deg);
-	transform-origin: right center;
-}
-
-.lines[data-frame="0"] {
-	animation: dash-lines 0.36s infinite step-end;
-}
-
-.lines[data-frame="1"] {
-	animation: dash-lines 0.36s infinite step-end reverse;
-}
-
-@keyframes dash-lines {
-	0% {
-		opacity: 1;
-	}
-	50% {
-		opacity: 0;
-	}
-}
-
-/* 動きを減らす設定の端末では、弾まず、線は一組だけにする */
+/* 動きを減らす設定の端末では、弾まない */
 @media (prefers-reduced-motion: reduce) {
-	.robot,
-	.lines[data-frame="0"] {
+	.robot {
 		animation: none;
-	}
-	.lines[data-frame="1"] {
-		display: none;
 	}
 }
 
 /*
  * 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印
- * 位置と大きさは、DashSceneから箱の幅に対する%で受け取る（--x・--y・--size）
+ * 位置と大きさは、DashSceneから箱の幅に対する%で受け取る（--x・--y・--size。--x はロボットの左の端から）
  */
 .card {
 	--p: 4px;
@@ -302,7 +200,7 @@
 
 	position: absolute;
 	top: calc(var(--y) * var(--u));
-	left: calc(var(--x) * var(--u));
+	left: calc(var(--robot-left) + var(--x) * var(--u));
 	display: grid;
 	place-items: center;
 	width: calc(var(--size) * var(--u));

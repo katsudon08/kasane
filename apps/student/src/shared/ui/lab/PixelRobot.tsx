@@ -16,8 +16,15 @@
  *   奥行きは、右へ6マス・上へ3マスずらして描く（左上の手前から見下ろす）。光は左上から当たるので、上の面は白、右の面は灰色
  *   奥行きの段は2マスずつにそろえる（右へ2マス進むごとに上へ1マス）。段の幅が不ぞろいだと、右側が歪んで見えた
  *   上の面の奥の縁は黒の線にし、外側の線は途切れないようにつなぐ（上の面の左奥で線が切れていた）
- *   頭の右の面は画面の段と同じ明るい灰色、胴の右の面（キャタピラの横）はキャタピラの板と同じ暗い灰色
- *   胴の上の面は、キャタピラの上だけ黒、胴の上は白。頭と胴の間を正面の形より1行空け、黒い首を白い面の上に見せる
+ *   頭と胴の右の面は、画面の段と同じ明るい灰色
+ *   キャタピラは、robot.glbを同じ向きから見たときと同じく、横から見て三角の柱にする（箱に見えないように）
+ *   - 左のキャタピラは前の面だけ見える。頂が奥行きの半分にあるので、前の面は上へ行くほど右へ寄り、上の外側が斜めに欠ける
+ *   - 右のキャタピラは、横の面を、頂が胴の上の面の奥の角に届く三角にする。前の辺は黒の2マスの太い線（前の面）にする
+ *     奥行きの6マスのまま前の面を4マスで描くと、横の三角が細い灰色の帯になり、三角に読めなかった
+ *   - 右のキャタピラの横の面には、下の二つの車輪だけを描く（横向きの形と同じ、明るい灰色の輪に黒い軸を、横に縮めて3マス×4マスに）
+ *     上の車輪は、三角の上が細くて輪が前の線や縁に重なり、ごちゃついたので描かない。車輪がないと三角の板に見える
+ *   - 三角の前の辺の上（胴の右の面）は明るい灰色で見せる（横向きの形で、三角の上の角に胴の白が見えるのと同じ）
+ *   胴の上の面は白。頭と胴の間を正面の形より1行空け、黒い首を白い面の上に見せる
  *   （胴の上の面を黒くすると、首と見分けがつかなかった）。首は正面の6マスに、右の面の2マスを足す
  *   首は奥の1行だけにし、手前の1行は胴の上の面（白）にする（2行では首が長すぎた）
  *   アンテナは、頭の上の面の真ん中（奥行きの半分）から生やす。上の面の奥の縁から生やすと、縁から棒が生えて見えた
@@ -189,21 +196,21 @@ const OBLIQUE = [
 	".....KWWFSOOSSSSOOSSSFWWKFFFFKK.....",
 	".....KWWFSSSSSSSSSSSSFWWKFFKK.......",
 	".....KWWFFFFFFFFFFFFFFWWKFK.........",
-	".....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
-	"...KKKKKKWWWKKKKKKKKWWWWWWWWWKKKKKTK",
-	".KKKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTK",
-	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWYYWBBWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWYYWBBWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTKK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTKKKK",
-	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..",
-	"KKKK......................KKKKKK....",
+	"...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...",
+	"..KKKKKKKWWWKKKKKKKKWWWWWWWWKKKKK...",
+	"..KKKKKWWWWWWWWWWWWWWWWWWWKKFFFKK...",
+	"..KKKKKKKKKKKKKKKKKKKKKKKKFFFFKKK...",
+	"..KKKWWWWWWWWWWWWWWWWWWWWKFFFFKKTK..",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFFFFKKTK..",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFFFKKTTK..",
+	".KKKKWWWWWWWWWWWWWWYYWBBWKFFFKKTTK..",
+	".KKKKWWWWWWWWWWWWWWYYWBBWKFFKKTTFTK.",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFFKKTFKFK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKFFKKTFKFK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKFKKFTTFTK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKFKFKFTTTKK",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKFKFTKK..",
+	"KKKK......................KKTFKK....",
 	"KKKK......................KKKK......",
 ] as const;
 

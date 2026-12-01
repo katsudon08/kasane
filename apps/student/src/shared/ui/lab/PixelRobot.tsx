@@ -19,8 +19,10 @@
  *   頭と胴の右の面は、画面の段と同じ明るい灰色
  *   キャタピラは、robot.glbを同じ向きから見たときと同じく、横から見て三角の柱にする（箱に見えないように）
  *   - 左のキャタピラは前の面だけ見える。頂が奥行きの半分にあるので、前の面は上へ行くほど右へ寄り、上の外側が斜めに欠ける
- *   - 右のキャタピラは、横の面を、頂が胴の上の面の奥の角に届く三角にする。前の辺は黒の2マスの太い線（前の面）にする
- *     奥行きの6マスのまま前の面を4マスで描くと、横の三角が細い灰色の帯になり、三角に読めなかった
+ *   - 右のキャタピラの前の面は、左と同じ4マスの幅で、左と同じだけ上へ行くほど右へ寄せる
+ *     前の面を2マスにすると、左より細く見えて釣り合わなかった
+ *   - 右のキャタピラの横の面は、頂が胴の上の面の奥の角に届く三角にし、奥の下の角を頭の右の面より3マス奥（右）へ出す（絵の幅は39マス）
+ *     奥行きの6マスに収めると、横の三角が細い灰色の帯になり、三角に読めなかった
  *   - 右のキャタピラの横の面には、下の二つの車輪だけを描く（横向きの形と同じ、明るい灰色の輪に黒い軸を、横に縮めて3マス×4マスに）
  *     上の車輪は、三角の上が細くて輪が前の線や縁に重なり、ごちゃついたので描かない。車輪がないと三角の板に見える
  *   - 三角の前の辺の上（胴の右の面）は明るい灰色で見せる（横向きの形で、三角の上の角に胴の白が見えるのと同じ）
@@ -177,41 +179,41 @@ const DASH = [
 ] as const;
 
 const OBLIQUE = [
-	"............K.......................",
-	".............K........K.............",
-	"..............K......K..............",
-	"...............K....K...............",
-	"..........KKKKKKKKKKKKKKKKKKKKK.....",
-	"........KKWWWWWWWKKWWWWWWWWKKFK.....",
-	"......KKWWWWWWWWWWWWWWWWWKKFFFK.....",
-	"......KKKKKKKKKKKKKKKKKKKFFFFFK.....",
-	".....KWWWWWWWWWWWWWWWWWWKFFFFFK.....",
-	".....KWWFFFFFFFFFFFFFFWWKFFFFFK.....",
-	".....KWWFSSSSSSSSSSSSFWWKFFFFFK.....",
-	".....KWWFSSSSSSSSSSSSFWWKFFFFFK.....",
-	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
-	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
-	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
-	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
-	".....KWWFSOOSSSSOOSSSFWWKFFFFKK.....",
-	".....KWWFSSSSSSSSSSSSFWWKFFKK.......",
-	".....KWWFFFFFFFFFFFFFFWWKFK.........",
-	"...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...",
-	"..KKKKKKKWWWKKKKKKKKWWWWWWWWKKKKK...",
-	"..KKKKKWWWWWWWWWWWWWWWWWWWKKFFFKK...",
-	"..KKKKKKKKKKKKKKKKKKKKKKKKFFFFKKK...",
-	"..KKKWWWWWWWWWWWWWWWWWWWWKFFFFKKTK..",
-	".KKKKWWWWWWWWWWWWWWWWWWWWKFFFFKKTK..",
-	".KKKKWWWWWWWWWWWWWWWWWWWWKFFFKKTTK..",
-	".KKKKWWWWWWWWWWWWWWYYWBBWKFFFKKTTK..",
-	".KKKKWWWWWWWWWWWWWWYYWBBWKFFKKTTFTK.",
-	".KKKKWWWWWWWWWWWWWWWWWWWWKFFKKTFKFK.",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKFFKKTFKFK.",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKFKKFTTFTK.",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKFKFKFTTTKK",
-	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKFKFTKK..",
-	"KKKK......................KKTFKK....",
-	"KKKK......................KKKK......",
+	"............K..........................",
+	".............K........K................",
+	"..............K......K.................",
+	"...............K....K..................",
+	"..........KKKKKKKKKKKKKKKKKKKKK........",
+	"........KKWWWWWWWKKWWWWWWWWKKFK........",
+	"......KKWWWWWWWWWWWWWWWWWKKFFFK........",
+	"......KKKKKKKKKKKKKKKKKKKFFFFFK........",
+	".....KWWWWWWWWWWWWWWWWWWKFFFFFK........",
+	".....KWWFFFFFFFFFFFFFFWWKFFFFFK........",
+	".....KWWFSSSSSSSSSSSSFWWKFFFFFK........",
+	".....KWWFSSSSSSSSSSSSFWWKFFFFFK........",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK........",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK........",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK........",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFFK........",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFKK........",
+	".....KWWFSSSSSSSSSSSSFWWKFFKK..........",
+	".....KWWFFFFFFFFFFFFFFWWKFK............",
+	"...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.....",
+	"..KKKKKKKWWWKKKKKKKKWWWWWWWWKKKKTK.....",
+	"..KKKKKWWWWWWWWWWWWWWWWWWWKKKKKKTK.....",
+	"..KKKKKKKKKKKKKKKKKKKKKKKKFFKKKKTTK....",
+	"..KKKWWWWWWWWWWWWWWWWWWWWKFFKKKKTTK....",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTTK...",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTTK...",
+	".KKKKWWWWWWWWWWWWWWYYWBBWKFKKKKTTTTTK..",
+	".KKKKWWWWWWWWWWWWWWYYWBBWKFKKKKTTTTFK..",
+	".KKKKWWWWWWWWWWWWWWWWWWWWKFKKKKTTTFKFK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTFKFK.",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTFTTTFTKK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKFKFTTKK..",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKFKFKK....",
+	"KKKK......................KKKKTFK......",
+	"KKKK......................KKKKK........",
 ] as const;
 
 export type RobotPose = "rest" | "awake" | "fault" | "side" | "dash" | "oblique";
@@ -271,7 +273,7 @@ const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	oblique: runsOf(OBLIQUE),
 };
 
-// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。斜めの形は36×35）
+// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。斜めの形は39×35）
 export function robotSize(pose: RobotPose): { width: number; height: number } {
 	const rows = POSES[pose];
 	return { width: rows[0]?.length ?? 0, height: rows.length };

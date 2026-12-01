@@ -688,3 +688,32 @@
 	border-right-width: 8px;
 	border-bottom-width: 8px;
 }
+
+/*
+ * ロボットのドット絵（PixelRobot。授業がおわりましたの印・入口のヒーローエリア）の色
+ * 白い面と字の色の縁に、画面と段だけ灰色を足す（色の面は増やさない）
+ */
+.robotLine {
+	fill: var(--ink);
+}
+
+.robotFace {
+	fill: #fff;
+}
+
+.robotRecess {
+	fill: var(--steel-3);
+}
+
+.robotScreen {
+	fill: #0d1114;
+}
+
+/* 閉じた目と消えた明かり。光っていないことが分かるよう、暗い灰色にする */
+.robotEye {
+	fill: var(--ink-soft);
+}
+
+.robotLamp {
+	fill: var(--steel-3);
+}

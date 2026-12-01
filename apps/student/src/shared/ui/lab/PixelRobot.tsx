@@ -1,14 +1,14 @@
 /*
- * 休んでいるロボット（授業がおわりましたの試作の印。UI設計の先行作業）
- * 入口の背景のロボット（立方体で組んだrobot.glb）を正面から見たドット絵にし、目を閉じて、胴の明かりも消す
- * 授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
+ * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりましたの印。入口のヒーローエリアでも使う予定）
+ * 3Dのロボット（robot.glb）を正面から見たドット絵にする。今は、目を閉じて胴の明かりも消した、休んでいる形だけ
+ * 授業がおわりましたでは、授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
  * - 頭: 白い四角に、段のある穴と黒い画面。目は光らせず、閉じた横線にする（光るのは動いているロボットの目だけ）
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
  * - 首は黒、胴は白、両側に黒いキャタピラ（横から見て三角なので、上の外側を欠く）
  * - 白い面は地（壁の色）と見分けがつくよう、字の色で縁取る
  * 1マスの大きさ（cell）は整数のpxにする（階段がにじまないように）
  */
-import classes from "./EndedLab.module.css";
+import classes from "./lab.module.css";
 
 // K: 縁とキャタピラ（字の色）、W: 白い面、F: 画面の穴の段、S: 画面、E: 閉じた目、L: 消えた明かり
 const ROBOT = [
@@ -82,7 +82,7 @@ function runsOf(): { tone: Tone; x: number; y: number; length: number }[] {
 
 const RUNS = runsOf();
 
-export function RestingRobot({ cell }: { cell: number }) {
+export function PixelRobot({ cell }: { cell: number }) {
 	return (
 		<svg
 			width={WIDTH * cell}

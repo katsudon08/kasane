@@ -11,8 +11,7 @@
  */
 import { BotOff } from "lucide-react";
 
-import { LabButton, LabLook, labStyles } from "../../../../shared/ui/lab";
-import { RestingRobot } from "./RestingRobot";
+import { LabButton, LabLook, PixelRobot, labStyles } from "../../../../shared/ui/lab";
 
 import classes from "./EndedLab.module.css";
 
@@ -28,7 +27,7 @@ export function EndedLab({ signature }: { signature: boolean }) {
 				<section className={classes.ended} aria-labelledby="ended-title">
 					<span className={classes.robot}>
 						{signature ? (
-							<RestingRobot cell={5} />
+							<PixelRobot cell={5} />
 						) : (
 							<BotOff aria-hidden size={96} strokeWidth={1.75} />
 						)}

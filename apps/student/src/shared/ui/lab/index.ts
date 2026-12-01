@@ -10,6 +10,7 @@ export { LabOffline } from "./LabOffline";
 export { LabConfirm, LabSheet } from "./LabSheet";
 export { LockIcon } from "./LockIcon";
 export { PixelDigits } from "./PixelDigits";
+export { PixelRobot } from "./PixelRobot";
 export { default as labStyles } from "./lab.module.css";
 export { PIXEL_GLYPH_HEIGHT, PIXEL_GLYPH_WIDTH, pixelCells } from "./pixel-font";
 export { GOAL_BATTERY, pixelArtCells } from "./pixel-icons";

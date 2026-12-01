@@ -17,6 +17,7 @@
  *   頭の右の面は画面の段と同じ明るい灰色、胴の右の面（キャタピラの横）はキャタピラの板と同じ暗い灰色
  *   胴の上の面は、キャタピラの上だけ黒、胴の上は白。頭と胴の間を正面の形より1行空け、黒い首を白い面の上に見せる
  *   （胴の上の面を黒くすると、首と見分けがつかなかった）。首は正面の6マスに、右の面の2マスを足す
+ *   首は奥の1行だけにし、手前の1行は胴の上の面（白）にする（2行では首が長すぎた）
  *   目は1マス左へずらし、左前を見ているように見せる
  * - fault: 正面。休んでいる形の閉じた目を、×の目に替えた、止まってしまった形（うまく動かなかったで使う）
  *   ×は閉じた目と同じ場所・同じ幅（3マス）に置く。明かりも消したまま
@@ -186,7 +187,7 @@ const OBLIQUE = [
 	".....KWWFFFFFFFFFFFFFFWWKFK.........",
 	"......KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
 	"...KKKKKWWWWKKKKKKKKWWWWWWWWKKKKKKKK",
-	"..KKKKKWWWWWKKKKKKKKWWWWWWWKKKKKTTTK",
+	"..KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTK",
 	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",

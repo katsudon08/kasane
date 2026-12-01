@@ -9,8 +9,8 @@
  *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
  *   黒い画面と目を前（右）の端に寄せて、どちらを向いているかが分かるようにする
  *   前の面を細く見せる灰色の線（段）は、線が浮いて見えたので描かない
- * - dash: 右へ駆けている横向き。頭を3マス前に出し（首は2マス）、アンテナを後ろへなびかせて、前に傾いた姿勢にする
- *   絵ごと回して傾けると、ドット絵の輪郭がぎざぎざになるので、マスをずらして描く
+ * - dash: 右へ駆けている横向き。横向きの形のアンテナを、後ろへなびかせる
+ *   頭を前に出して前に傾けた形も試したが、首が前に出て見えて気持ち悪いと言われたのでやめた
  *   アンテナは、横からは2本の腕が重なって1本に見える
  * - 頭: 白い四角に、段のある穴と黒い画面。目は光らせず、閉じた横線にする（光るのは動いているロボットの目だけ）
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
@@ -106,37 +106,37 @@ const SIDE = [
 ] as const;
 
 const DASH = [
-	".........K...........",
-	"..........K..........",
-	"...........K.........",
-	"...........K.........",
-	"....KKKKKKKKKKKKKKKK.",
-	"...KWWWWWWWWWWWWWWWWK",
-	"...KWWWWWWWWWWWWWWWWK",
-	"...KWWWWWWWWWWWWWSSSK",
-	"...KWWWWWWWWWWWWWSSSK",
-	"...KWWWWWWWWWWWWWSOSK",
-	"...KWWWWWWWWWWWWWSOSK",
-	"...KWWWWWWWWWWWWWSOSK",
-	"...KWWWWWWWWWWWWWSOSK",
-	"...KWWWWWWWWWWWWWSOSK",
-	"...KWWWWWWWWWWWWWSSSK",
-	"...KWWWWWWWWWWWWWWWWK",
-	"....KKKKKKKKKKKKKKKK.",
-	"........KKKKKK.......",
-	"..KKKKKKKKKKKKKK.....",
-	"..KWWWWKTTKWWWWK.....",
-	"..KWWWKTTTTKWWWK.....",
-	"..KWWKTTFFTTKWWK.....",
-	"..KWKTTFKKFTTKWK.....",
-	"..KKTTTFKKFTTTKK.....",
-	"..KKTTTTFFTTTTKK.....",
-	"..KTTTTTTTTTTTTK.....",
-	".KFFTTTTTTTTTFFTK....",
-	"KFKKFTTTTTTTFKKFTK...",
-	"KFKKFTTTTTTTFKKFTK...",
-	"KTFFTTTTTTTTTFFTTK...",
-	".KKKKKKKKKKKKKKKK....",
+	"......K...........",
+	".......K..........",
+	"........K.........",
+	"........K.........",
+	".KKKKKKKKKKKKKKKK.",
+	"KWWWWWWWWWWWWWWWWK",
+	"KWWWWWWWWWWWWWWWWK",
+	"KWWWWWWWWWWWWWSSSK",
+	"KWWWWWWWWWWWWWSSSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSOSK",
+	"KWWWWWWWWWWWWWSSSK",
+	"KWWWWWWWWWWWWWWWWK",
+	".KKKKKKKKKKKKKKKK.",
+	"......KKKKKK......",
+	"..KKKKKKKKKKKKKK..",
+	"..KWWWWKTTKWWWWK..",
+	"..KWWWKTTTTKWWWK..",
+	"..KWWKTTFFTTKWWK..",
+	"..KWKTTFKKFTTKWK..",
+	"..KKTTTFKKFTTTKK..",
+	"..KKTTTTFFTTTTKK..",
+	"..KTTTTTTTTTTTTK..",
+	".KFFTTTTTTTTTFFTK.",
+	"KFKKFTTTTTTTFKKFTK",
+	"KFKKFTTTTTTTFKKFTK",
+	"KTFFTTTTTTTTTFFTTK",
+	".KKKKKKKKKKKKKKKK.",
 ] as const;
 
 export type RobotPose = "rest" | "awake" | "side" | "dash";
@@ -191,7 +191,7 @@ const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	dash: runsOf(DASH),
 };
 
-// 形ごとのマスの数（正面は30×31、横向きは18×31、駆ける形は21×31。高さは同じなので、並べると足もとがそろう）
+// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう）
 export function robotSize(pose: RobotPose): { width: number; height: number } {
 	const rows = POSES[pose];
 	return { width: rows[0]?.length ?? 0, height: rows.length };

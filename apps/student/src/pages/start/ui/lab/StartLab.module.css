@@ -137,50 +137,36 @@
 	transform: translate(-50%, -50%);
 }
 
-/*
- * コースの帯。-12度に傾け、右上へ上がっていく向きにする
- * 枠は迷路の2Dの地図と同じ濃い灰色。下に重ねの水色と濃い青の層をずらす
- * 帯の位置は、帯の左の端と、帯の真ん中の線の高さ（帯の幅の真ん中で）で決める
- */
-.band {
+/* 背景の舞台（床と空の帯）。カメラを傾けた構図にするため、舞台ごと傾ける（地平線が右上へ上がる） */
+.stage {
 	position: absolute;
+	inset: 0;
+	transform: rotate(-6deg);
+}
+
+/*
+ * 床を置く場所（舞台と同じ大きさ）。遠近の消える点（perspective-origin）を、右の真ん中あたりの奥に置く
+ * 地平線から上は空（壁の色）になり、ロボットの頭が空に出る（見上げる構図）
+ * 床は手前（下）の端を軸に、まっすぐ奥へ倒す。手前の端は画面の幅より広くして、左右の端まで床で埋める
+ */
+.ground {
+	position: absolute;
+	inset: 0;
+	perspective: calc(60 * var(--u));
+	perspective-origin: 95% 45%;
+}
+
+.floor {
+	--tile: calc(13 * var(--u));
+
+	/* コースの列（真ん中）が、手前の端で画面の左寄り（22）に来るよう、左へずらす */
+	position: absolute;
+	bottom: calc(-6 * var(--u));
+	left: calc(50% - 28 * var(--u));
 	display: grid;
-	grid-auto-columns: var(--tile);
-	grid-auto-flow: column;
-	padding: var(--pad) 0;
-	background: #3d4751;
-	transform: rotate(-12deg);
-}
-
-/*
- * 手前のコース: マス18（9個）。左の端は-29（帯の真ん中は52）。真ん中の線は、帯の真ん中で高さ40を通る
- * 4:3の画面で、大きなロボットのアンテナが左上のロゴの台に隠れないよう、箱の真ん中より少し右に寄せる
- */
-.nearBand {
-	--tile: calc(18 * var(--u));
-	--pad: calc(0.8 * var(--u));
-
-	top: calc(40 * var(--u) - (var(--tile) + var(--pad) * 2) / 2);
-	left: calc(-29 * var(--u));
-	box-shadow:
-		0 calc(1 * var(--u)) 0 var(--kasane-sky),
-		0 calc(2 * var(--u)) 0 var(--kasane-deep);
-}
-
-/*
- * 奥のコース: マス9（18個）。左の端は-26（帯の真ん中は55）。真ん中の線は、帯の真ん中で高さ20.27を通る
- * 奥の小さなロボットが、大きなロボットの右（右上のダウンロードのボタンより下）を走る高さにする
- * 左上のロゴの台には、帯もロボットもかからない
- */
-.farBand {
-	--tile: calc(9 * var(--u));
-	--pad: calc(0.4 * var(--u));
-
-	top: calc(20.27 * var(--u) - (var(--tile) + var(--pad) * 2) / 2);
-	left: calc(-26 * var(--u));
-	box-shadow:
-		0 calc(0.5 * var(--u)) 0 var(--kasane-sky),
-		0 calc(1 * var(--u)) 0 var(--kasane-deep);
+	grid-template-columns: repeat(15, var(--tile));
+	transform: translateX(-50%) rotateX(72deg);
+	transform-origin: 50% 100%;
 }
 
 .tile {
@@ -195,50 +181,49 @@
 	height: 100%;
 }
 
+/* 空の帯。重ねの水色の面の下に濃い青をずらし、地平線の上を斜めに走らせる */
+.streak {
+	position: absolute;
+	background: var(--kasane-sky);
+	box-shadow: 0 calc(0.8 * var(--u)) 0 var(--kasane-deep);
+	transform: rotate(-10deg);
+}
+
+.streakWide {
+	top: calc(6 * var(--u));
+	left: calc(42 * var(--u));
+	width: calc(80 * var(--u));
+	height: calc(3.6 * var(--u));
+}
+
+.streakThin {
+	top: calc(14 * var(--u));
+	left: calc(58 * var(--u));
+	width: calc(60 * var(--u));
+	height: calc(1.4 * var(--u));
+}
+
 /*
  * ロボット。ドット絵は幅18マス・高さ31マス。--cell はその1マス
- * 真ん中をコースのマスの真ん中に置き、足もとをその位置の帯の真ん中より少し下（マスの下のほう）に置く
+ * 幅20。足もとをコースの上（手前の床）に置く
  */
 .runner {
+	--robot-width: calc(20 * var(--u));
 	--cell: calc(var(--robot-width) / 18);
 
 	position: absolute;
+	top: calc(46 * var(--u) - var(--cell) * 31);
+	left: calc(40 * var(--u));
 	width: var(--robot-width);
 	height: calc(var(--cell) * 31);
 }
 
-/*
- * 手前の大きなロボット: 幅20。手前のコースの5つ目のマス（真ん中が52。帯の真ん中と同じ）
- * 足もとは、帯の真ん中（高さ40）より4下。頭は箱の上の近くまで出る
- */
-.nearRunner {
-	--robot-width: calc(20 * var(--u));
-
-	top: calc(44 * var(--u) - var(--cell) * 31);
-	left: calc(42 * var(--u));
-}
-
-/*
- * 奥の小さなロボット: 幅7。奥のコースの11番目のマス（真ん中が68.5）。大きなロボットより先を走っている
- * その位置の帯の真ん中は、20.27 - (68.5 - 55) × tan(12度) ≒ 17.4。足もとはそれより1.6下
- */
-.farRunner {
-	--robot-width: calc(7 * var(--u));
-
-	top: calc(19 * var(--u) - var(--cell) * 31);
-	left: calc(65 * var(--u));
-}
-
-/* 走っている様子: ドット絵の1マス分だけ弾む。二台の弾む時をずらす */
+/* 走っている様子: ドット絵の1マス分だけ弾む */
 .robot {
 	position: absolute;
 	inset: 0;
 	line-height: 0;
 	animation: dash-bob 0.36s infinite step-end;
-}
-
-.farRunner .robot {
-	animation-delay: -0.18s;
 }
 
 .robot svg {
@@ -255,7 +240,7 @@
 	}
 }
 
-/* 速さの線。ロボットの左に、帯と同じ向きに傾けて引く。二組を入れ替えて、走っている様子を見せる */
+/* 速さの線。ロボットの左に、少し傾けて引く。二組を入れ替えて、走っている様子を見せる */
 .lines {
 	position: absolute;
 	top: 0;

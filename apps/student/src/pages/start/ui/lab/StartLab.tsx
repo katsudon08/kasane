@@ -99,18 +99,24 @@ export function StartLab({ desktop, choiceTone, signature }: Props) {
 function Tagline() {
 	return (
 		<p className={classes.tagline}>
-			<ruby>
-				迷路<rt>めいろ</rt>
-			</ruby>
-			を
-			<ruby>
-				作<rt>つく</rt>
-			</ruby>
-			って、ロボットを
-			<ruby>
-				動<rt>うご</rt>
-			</ruby>
-			かそう
+			{/* 折り返すときは「迷路を作って、」の後だけにする（それぞれのまとまりの中では折り返さない） */}
+			<span className={classes.phrase}>
+				<ruby>
+					迷路<rt>めいろ</rt>
+				</ruby>
+				を
+				<ruby>
+					作<rt>つく</rt>
+				</ruby>
+				って、
+			</span>
+			<span className={classes.phrase}>
+				ロボットを
+				<ruby>
+					動<rt>うご</rt>
+				</ruby>
+				かそう
+			</span>
 		</p>
 	);
 }

@@ -1,34 +1,31 @@
 /*
  * 「ロボットの試験場」の入口の画面（UI設計の先行作業の試作）
- * 色・ボタンは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと背景だけを置く
- * 背景の画像は16:9。画面いっぱいに広げ、4:3では左右が切り取られる（看板の文字とロボットは真ん中の4分の3に収めてある）
- * ボタンは画面の下に置く（画像の下のほうは、何も置いていない手前の床）
+ * 色・ボタンは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びと絵だけを置く
+ * 帯とロボットの絵（.dash）を画面いっぱいに敷き、その上に、左上のロゴと一文・下の二つのボタンを重ねる
+ * 地は壁の色（KASANEらしさを入れる画面ではドット）のまま
  */
 .screen {
 	position: relative;
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
 	align-items: center;
-	justify-content: flex-end;
+	justify-items: center;
+	gap: 20px;
 	min-height: 100dvh;
-	padding: 18px;
-	padding-bottom: max(18px, 6dvh);
+	/* 上は、右上のダウンロードのボタン（下の端が82px）とロゴが重ならない高さまで空ける */
+	padding: 100px 18px max(18px, 6dvh);
+	overflow: hidden;
 }
 
-/*
- * 背景の画像を敷く。KASANEらしさを入れる画面の地のドット（.root[data-signature="true"]）より強く指定する
- * 画像は明るい試験場の写真のような絵で、ドットを重ねると絵が汚れて見えるため、どちらの画面でもドットは敷かない
- */
-.screen.screen[data-signature] {
-	background: var(--wall) url("./start-background.jpg") center / cover no-repeat;
+/* ロゴ・一文・ボタンを絵の手前に出す（右上のダウンロードのボタンは、もとからabsolute） */
+.screen > .top,
+.screen > .choices {
+	position: relative;
+	z-index: 1;
 }
 
-/* 縦長の画面では、切り取ると文字が切れるので、横幅に合わせて上に置く */
-@media (max-aspect-ratio: 1 / 1) {
-	.screen.screen[data-signature] {
-		background-size: 100% auto;
-		background-position: center top;
-	}
+.screen > .download {
+	z-index: 1;
 }
 
 .visuallyHidden {
@@ -70,26 +67,13 @@
 	font-weight: 700;
 }
 
-/*
- * 2Dの案（ドット絵のロボットのヒーローエリア）
- * 上にロゴと一文、真ん中にヒーローエリア、下に二つのボタン。地は壁の色（KASANEらしさを入れる画面ではドット）のまま
- */
-.flatScreen {
-	position: relative;
-	display: grid;
-	grid-template-rows: auto 1fr auto;
-	align-items: center;
-	justify-items: center;
-	gap: 20px;
-	min-height: 100dvh;
-	/* 上は、右上のダウンロードのボタン（下の端が82px）とロゴが重ならない高さまで空ける */
-	padding: 100px 18px max(18px, 6dvh);
-}
-
+/* ロゴと一文。左上に寄せる */
 .top {
 	display: grid;
-	justify-items: center;
+	justify-self: start;
+	justify-items: start;
 	gap: 20px;
+	padding-left: 5%;
 }
 
 /* 何ができるかの一文。内容の強さ（2段目: 24px・太字・黒） */
@@ -99,11 +83,6 @@
 	font-size: 24px;
 	font-weight: 700;
 	line-height: 1.6;
-}
-
-.hero {
-	display: grid;
-	place-items: center;
 }
 
 /* ロゴ「KASANE」の層の色。主ボタンの重ねと同じ水色と濃い青 */
@@ -120,460 +99,12 @@
 }
 
 /*
- * 案1「こま送り」: 上の段にカード、下の段にロボット。4つの列は床の1マスの幅（ドット絵の28マス分）
- * 床の帯はロボットの後ろに敷き、ロボットは床の上の面に立たせる
- */
-.steps {
-	--tile: 196px;
-	--robot-height: 217px;
-
-	position: relative;
-	/* 床の帯を、こまの後ろ（画面の地より手前）に置く */
-	isolation: isolate;
-	display: grid;
-	grid-template-columns: repeat(4, var(--tile));
-	grid-template-rows: auto auto;
-	row-gap: 28px;
-	align-items: end;
-	justify-items: center;
-	padding-bottom: 16px;
-}
-
-/* 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印 */
-.card {
-	--p: 4px;
-	--frame-edge: var(--steel-3);
-	--frame-face: #fff;
-
-	display: grid;
-	grid-row: 1;
-	place-items: center;
-	width: 64px;
-	height: 64px;
-	border-width: 3px;
-	border-style: solid;
-	border-radius: 12px;
-	color: var(--ink);
-}
-
-/* 止まった形のこま */
-.frame {
-	position: relative;
-	display: block;
-	grid-row: 2;
-	line-height: 0;
-}
-
-/* 動く形のロボット。1列目の位置から、1マスずつ右へ動かす */
-.mover {
-	position: relative;
-	display: block;
-	grid-row: 2;
-	grid-column: 1 / -1;
-	justify-self: start;
-	width: var(--tile);
-	height: var(--robot-height);
-}
-
-.hop {
-	position: absolute;
-	inset: 0;
-}
-
-.moverSide,
-.moverFront {
-	position: absolute;
-	bottom: 0;
-	line-height: 0;
-}
-
-/* 進んでいることを示す線。ロボットのすぐ後ろ（左） */
-.motion {
-	position: absolute;
-	right: calc(100% + 8px);
-	bottom: 0;
-	fill: var(--ink-soft);
-}
-
-.steps[data-motion="true"] .frame,
-.steps[data-motion="false"] .mover {
-	display: none;
-}
-
-/*
- * 動き（8秒で繰り返す）
- * - 0〜8%: スタートで止まっている
- * - 1枚目〜3枚目のカード（前に進む）: カードを光らせ、少し遅れてロボットが1マス進む（10〜20%・22〜32%・34〜44%）
- * - 4枚目のカード（右に曲がる）: 44〜58%に光らせ、48%で正面に入れ替えて、ひと跳ねする
- * - 58〜88%: こちらを向いたまま止まる
- * - 88〜95%: 消えてスタートに戻り、また現れる
- * 進むときは、ドット絵の1マス（7px）ずつ28回に刻む。カードと形の入れ替えは、途中の値を作らずに切り替える
- */
-.steps[data-motion="true"] .mover {
-	animation:
-		step-move 8s infinite,
-		step-fade 8s infinite;
-}
-
-@keyframes step-move {
-	0%,
-	10% {
-		transform: translateX(0);
-		animation-timing-function: steps(28, end);
-	}
-	20%,
-	22% {
-		transform: translateX(var(--tile));
-		animation-timing-function: steps(28, end);
-	}
-	32%,
-	34% {
-		transform: translateX(calc(var(--tile) * 2));
-		animation-timing-function: steps(28, end);
-	}
-	44%,
-	91% {
-		transform: translateX(calc(var(--tile) * 3));
-		animation-timing-function: step-end;
-	}
-	91.5%,
-	100% {
-		transform: translateX(0);
-	}
-}
-
-@keyframes step-fade {
-	0%,
-	88% {
-		opacity: 1;
-	}
-	90.5%,
-	92.5% {
-		opacity: 0;
-	}
-	95%,
-	100% {
-		opacity: 1;
-	}
-}
-
-.steps[data-motion="true"] .moverSide {
-	animation: step-side 8s infinite step-end;
-}
-
-@keyframes step-side {
-	0% {
-		opacity: 1;
-	}
-	48% {
-		opacity: 0;
-	}
-	91.5% {
-		opacity: 1;
-	}
-}
-
-.steps[data-motion="true"] .moverFront {
-	animation: step-front 8s infinite step-end;
-}
-
-@keyframes step-front {
-	0% {
-		opacity: 0;
-	}
-	48% {
-		opacity: 1;
-	}
-	91.5% {
-		opacity: 0;
-	}
-}
-
-/* 曲がってこちらを向いたときの、ひと跳ね（ドット絵の2マス） */
-.steps[data-motion="true"] .hop {
-	animation: step-hop 8s infinite step-end;
-}
-
-@keyframes step-hop {
-	0% {
-		transform: none;
-	}
-	48% {
-		transform: translateY(-14px);
-	}
-	50.5% {
-		transform: none;
-	}
-}
-
-/* 進んでいる間だけ、後ろの線を出す */
-.steps[data-motion="true"] .moverLines {
-	animation: step-lines 8s infinite step-end;
-}
-
-@keyframes step-lines {
-	0% {
-		opacity: 0;
-	}
-	10% {
-		opacity: 1;
-	}
-	20% {
-		opacity: 0;
-	}
-	22% {
-		opacity: 1;
-	}
-	32% {
-		opacity: 0;
-	}
-	34% {
-		opacity: 1;
-	}
-	44% {
-		opacity: 0;
-	}
-}
-
-/* 読み取っているカード: 青（指示の色）の面に白い印 */
-.steps[data-motion="true"] .card[data-step="0"] {
-	animation: read-first 8s infinite step-end;
-}
-
-.steps[data-motion="true"] .card[data-step="1"] {
-	animation: read-second 8s infinite step-end;
-}
-
-.steps[data-motion="true"] .card[data-step="2"] {
-	animation: read-third 8s infinite step-end;
-}
-
-.steps[data-motion="true"] .card[data-step="3"] {
-	animation: read-fourth 8s infinite step-end;
-}
-
-@keyframes read-first {
-	0% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-	8% {
-		--frame-edge: var(--blue);
-		--frame-face: var(--blue);
-		color: #fff;
-	}
-	20% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-}
-
-@keyframes read-second {
-	0% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-	20% {
-		--frame-edge: var(--blue);
-		--frame-face: var(--blue);
-		color: #fff;
-	}
-	32% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-}
-
-@keyframes read-third {
-	0% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-	32% {
-		--frame-edge: var(--blue);
-		--frame-face: var(--blue);
-		color: #fff;
-	}
-	44% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-}
-
-@keyframes read-fourth {
-	0% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-	44% {
-		--frame-edge: var(--blue);
-		--frame-face: var(--blue);
-		color: #fff;
-	}
-	58% {
-		--frame-edge: var(--steel-3);
-		--frame-face: #fff;
-		color: var(--ink);
-	}
-}
-
-/* 動きを減らす設定の端末では、動かさずに止まった形を出す */
-@media (prefers-reduced-motion: reduce) {
-	.steps[data-motion="true"] .frame {
-		display: block;
-	}
-	.steps[data-motion="true"] .mover {
-		display: none;
-	}
-	.steps[data-motion="true"] .card {
-		animation: none;
-	}
-}
-
-/*
- * 床の帯。迷路の2Dの床と同じ明るいパネルの上の面（継ぎ目でマスを区切る）と、少し暗い前の面
- * 継ぎ目は、床の1マスの幅ごと
- */
-.floor {
-	position: absolute;
-	right: -40px;
-	bottom: 0;
-	left: -40px;
-	z-index: -1;
-	height: 28px;
-	border-top: 2px solid var(--ink-soft);
-	background:
-		repeating-linear-gradient(
-				90deg,
-				transparent 0 39px,
-				#a9b1b9 39px 41px,
-				transparent 41px var(--tile)
-			)
-			0 0 / 100% 14px no-repeat,
-		linear-gradient(#dde1e5, #dde1e5) 0 0 / 100% 14px no-repeat,
-		var(--steel-3);
-}
-
-/* 案2「めいろ」: 迷路の2Dの地図と同じ濃い灰色の枠に、マスの印を並べる */
-.mazeFrame {
-	--p: 4px;
-
-	padding: 10px;
-	border-radius: 10px;
-	background: #3d4751;
-}
-
-.maze {
-	position: relative;
-}
-
-.mazeCell {
-	position: absolute;
-	display: block;
-}
-
-.mazeCell svg {
-	display: block;
-	width: 100%;
-	height: 100%;
-}
-
-.route {
-	position: absolute;
-	inset: 0;
-}
-
-.routePassed {
-	fill: none;
-	stroke: var(--blue);
-	stroke-width: 4;
-}
-
-.routeDot {
-	fill: var(--blue);
-}
-
-.routeAhead {
-	fill: none;
-	stroke: var(--blue);
-	stroke-width: 4;
-	stroke-dasharray: 10 8;
-}
-
-.mazeRobot {
-	position: absolute;
-	display: block;
-	line-height: 0;
-}
-
-/* 案3「つみあげる」: ロゴと、ブロックを運ぶロボットを一つの絵として重ねる */
-.stack {
-	position: relative;
-}
-
-.stack > svg {
-	display: block;
-}
-
-/* 弧の跡。小さな四角の点 */
-.stackDot {
-	position: absolute;
-	width: 8px;
-	height: 8px;
-	background: var(--ink-soft);
-}
-
-/* 運ばれているブロック。ロゴの1マスと同じ作り（字の色の面の右下に、水色と濃い青の層） */
-.stackBlock {
-	position: absolute;
-	background: var(--ink);
-	box-shadow:
-		6px 6px 0 0 var(--kasane-sky),
-		12px 12px 0 0 var(--kasane-deep);
-}
-
-.stackRobot {
-	position: absolute;
-	display: block;
-	line-height: 0;
-}
-
-/*
- * 案4「ダッシュ」: 帯とロボットを画面いっぱいの絵として敷き、ロゴ・一文・ボタンをその上に重ねる
+ * 帯とロボットの絵（DashScene）
  * 帯は-9度に傾け、右上へ上がっていく向きにする（ロボットが右上へ駆けていく）
  */
-.dashScreen {
-	overflow: hidden;
-}
-
-/* ロゴ・一文・ボタンを絵の手前に出す（右上のダウンロードのボタンは、もとからabsolute） */
-.dashScreen > .top,
-.dashScreen > .choices {
-	position: relative;
-	z-index: 1;
-}
-
-.dashScreen > .download {
-	z-index: 1;
-}
-
 .dash {
 	position: absolute;
 	inset: 0;
-}
-
-/* ロゴと一文は左上に寄せる */
-.dashTop {
-	justify-self: start;
-	justify-items: start;
-	padding-left: 5%;
 }
 
 /*
@@ -620,41 +151,16 @@
 	bottom: 41%;
 }
 
-/* 駆けている姿勢: 足もとを軸に、進む向き（右）へ少し傾ける */
+/*
+ * 駆けている姿勢: 足もとを軸に、進む向き（右）へ少し傾ける
+ * 走っている様子: ドット絵の1マス分だけ弾む
+ */
 .dashRobot {
 	position: absolute;
 	inset: 0;
 	line-height: 0;
 	rotate: 7deg;
 	transform-origin: 50% 100%;
-}
-
-/* 速さの線。ロボットの左に、帯と同じ向きに傾けて引く */
-.dashLines {
-	position: absolute;
-	top: 0;
-	right: calc(100% - 20px);
-	fill: var(--kasane-sky);
-	transform: rotate(-9deg);
-	transform-origin: right center;
-}
-
-.dashCard {
-	--p: 4px;
-	--frame-edge: var(--steel-3);
-	--frame-face: #fff;
-
-	position: absolute;
-	display: grid;
-	place-items: center;
-	border-width: 3px;
-	border-style: solid;
-	border-radius: 12px;
-	color: var(--ink);
-}
-
-/* 走っている様子: 1マス分弾み、線の組を入れ替える */
-.dashRobot {
 	animation: dash-bob 0.36s infinite step-end;
 }
 
@@ -665,6 +171,16 @@
 	50% {
 		transform: translateY(-10px);
 	}
+}
+
+/* 速さの線。ロボットの左に、帯と同じ向きに傾けて引く。二組を入れ替えて、走っている様子を見せる */
+.dashLines {
+	position: absolute;
+	top: 0;
+	right: calc(100% - 20px);
+	fill: var(--kasane-sky);
+	transform: rotate(-9deg);
+	transform-origin: right center;
 }
 
 .dashLines[data-frame="0"] {
@@ -684,6 +200,7 @@
 	}
 }
 
+/* 動きを減らす設定の端末では、弾まず、線は一組だけにする */
 @media (prefers-reduced-motion: reduce) {
 	.dashRobot,
 	.dashLines[data-frame="0"] {
@@ -692,4 +209,19 @@
 	.dashLines[data-frame="1"] {
 		display: none;
 	}
+}
+
+/* 命令のカード。白い面に灰色の枠（副ボタンと同じ作り）で、中にピクセル絵の命令の印 */
+.dashCard {
+	--p: 4px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	position: absolute;
+	display: grid;
+	place-items: center;
+	border-width: 3px;
+	border-style: solid;
+	border-radius: 12px;
+	color: var(--ink);
 }

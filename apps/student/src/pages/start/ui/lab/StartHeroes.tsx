@@ -251,3 +251,80 @@ export function HeroStack() {
 		</div>
 	);
 }
+
+/*
+ * 案4「ダッシュ」: こま送りを、迫力のある1枚の絵にしたもの（見本のスプラトゥーン3の、斜めの構図と大きな主役）
+ * - 画面を斜めに横切る大きな帯。主ボタンの重ねと同じく、水色の面の下に濃い青の層をずらす（KASANE＝重ね）
+ * - 大きな横向きのロボットが、帯の上を右上へ駆けていく。頭は帯からはみ出させて、枠に収めない
+ * - ロボットが読み取ってきた命令のカードが、後ろに舞う。手前ほど大きく、離れるほど小さく、向きをばらばらに傾ける
+ * - 後ろに白い線を引いて、速さを見せる
+ * - 動き: ロボットがドット絵の1マス分だけ上下に弾み、後ろの線が入れ替わる（走っている様子。仕様書の「ロボットの移動」）
+ * 帯とロボットは画面いっぱいの絵として、ロゴ・一文・ボタンの後ろに敷く
+ */
+const DASH_CELL = 10;
+// カードの位置は、ロボットの左上から（px）。手前（新しく読み取った物）から順に
+const TRAIL: readonly { card: PixelIconName; x: number; y: number; size: number; angle: number }[] =
+	[
+		{ card: "arrowUp", x: -160, y: 40, size: 84, angle: -12 },
+		{ card: "turnRight", x: -300, y: 132, size: 70, angle: 11 },
+		{ card: "arrowUp", x: -425, y: 206, size: 58, angle: -19 },
+		{ card: "repeat", x: -530, y: 262, size: 48, angle: 15 },
+	];
+
+// 速さの線（ロボットの左の端から左へ。y はロボットの上から）。帯に重なる高さにだけ引く
+const SPEED_LINES: readonly (readonly { x: number; y: number; length: number }[])[] = [
+	[
+		{ x: 40, y: 150, length: 150 },
+		{ x: 20, y: 200, length: 230 },
+		{ x: 60, y: 250, length: 120 },
+		{ x: 30, y: 292, length: 180 },
+	],
+	[
+		{ x: 70, y: 160, length: 110 },
+		{ x: 30, y: 212, length: 190 },
+		{ x: 20, y: 262, length: 210 },
+		{ x: 80, y: 296, length: 90 },
+	],
+];
+
+export function DashScene() {
+	const { width, height } = robotSize("side");
+	return (
+		<div className={classes.dash} aria-hidden>
+			<span className={classes.dashBand} />
+			<span
+				className={classes.dashRunner}
+				style={{ width: width * DASH_CELL, height: height * DASH_CELL }}
+			>
+				{SPEED_LINES.map((lines, frame) => (
+					<svg
+						// 線の組は入れ替えるだけなので、順番をkeyにする
+						key={frame}
+						className={classes.dashLines}
+						data-frame={frame}
+						width={320}
+						height={height * DASH_CELL}
+						shapeRendering="crispEdges"
+					>
+						{lines.map(({ x, y, length }) => (
+							<rect key={y} x={320 - x - length} y={y} width={length} height={DASH_CELL} />
+						))}
+					</svg>
+				))}
+				{TRAIL.map(({ card, x, y, size, angle }) => (
+					<span
+						key={`${x}-${y}`}
+						className={`${classes.dashCard} ${labStyles.framed}`}
+						style={{ left: x, top: y, width: size, height: size, rotate: `${angle}deg` }}
+					>
+						{/* ピクセル絵は9の倍数の大きさにして、1マスをちょうどのpxにする */}
+						<PixelIcon name={card} size={Math.floor((size * 0.56) / 9) * 9} />
+					</span>
+				))}
+				<span className={classes.dashRobot}>
+					<PixelRobot cell={DASH_CELL} pose="side" />
+				</span>
+			</span>
+		</div>
+	);
+}

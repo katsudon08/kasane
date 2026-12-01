@@ -9,14 +9,15 @@ import { StartLab } from "./lab/StartLab";
 const meta = {
 	title: "lab/入口",
 	component: StartLab,
-	args: { hero: "steps", motion: true, desktop: true, choiceTone: "go", signature: true },
+	args: { hero: "dash", motion: true, desktop: true, choiceTone: "go", signature: true },
 	argTypes: {
 		hero: {
 			name: "ヒーローエリア",
-			options: ["steps", "maze", "stack", "facility"],
+			options: ["dash", "steps", "maze", "stack", "facility"],
 			control: {
 				type: "inline-radio",
 				labels: {
+					dash: "ダッシュ",
 					steps: "こま送り",
 					maze: "めいろ",
 					stack: "つみあげる",
@@ -43,9 +44,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Steps: Story = {};
+export const Dash: Story = {};
 
-export const StepsStill: Story = { args: { motion: false } };
+export const Steps: Story = { args: { hero: "steps" } };
+
+export const StepsStill: Story = { args: { hero: "steps", motion: false } };
 
 export const Maze: Story = { args: { hero: "maze" } };
 

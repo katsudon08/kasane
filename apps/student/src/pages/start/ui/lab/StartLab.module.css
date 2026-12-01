@@ -544,3 +544,129 @@
 	display: block;
 	line-height: 0;
 }
+
+/*
+ * 案4「ダッシュ」: 帯とロボットを画面いっぱいの絵として敷き、ロゴ・一文・ボタンをその上に重ねる
+ * 帯は-9度に傾け、右上へ上がっていく向きにする（ロボットが右上へ駆けていく）
+ */
+.dashScreen {
+	overflow: hidden;
+}
+
+/* ロゴ・一文・ボタンを絵の手前に出す（右上のダウンロードのボタンは、もとからabsolute） */
+.dashScreen > .top,
+.dashScreen > .choices {
+	position: relative;
+	z-index: 1;
+}
+
+.dashScreen > .download {
+	z-index: 1;
+}
+
+.dash {
+	position: absolute;
+	inset: 0;
+}
+
+/* ロゴと一文は左上に寄せる */
+.dashTop {
+	justify-self: start;
+	justify-items: start;
+	padding-left: 5%;
+}
+
+.dashBand {
+	position: absolute;
+	top: 44%;
+	right: -20%;
+	left: -20%;
+	height: 190px;
+	background: var(--kasane-sky);
+	box-shadow: 0 18px 0 var(--kasane-deep);
+	transform: rotate(-9deg);
+}
+
+/*
+ * ロボットは画面の右寄り（右の端から測り、4:3の画面でもロゴに重ならないようにする）
+ * 足もとを帯の下のほうに置き、頭を帯の上へはみ出させる
+ */
+.dashRunner {
+	position: absolute;
+	right: 12%;
+	bottom: 37%;
+}
+
+/* 駆けている姿勢: 足もとを軸に、進む向き（右）へ少し傾ける */
+.dashRobot {
+	position: absolute;
+	inset: 0;
+	line-height: 0;
+	rotate: 7deg;
+	transform-origin: 50% 100%;
+}
+
+/* 速さの線。ロボットの左に、帯と同じ向きに傾けて引く */
+.dashLines {
+	position: absolute;
+	top: 0;
+	right: calc(100% - 20px);
+	fill: #fff;
+	transform: rotate(-9deg);
+	transform-origin: right center;
+}
+
+.dashCard {
+	--p: 4px;
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	position: absolute;
+	display: grid;
+	place-items: center;
+	border-width: 3px;
+	border-style: solid;
+	border-radius: 12px;
+	color: var(--ink);
+}
+
+/* 走っている様子: 1マス分弾み、線の組を入れ替える */
+.dashRobot {
+	animation: dash-bob 0.36s infinite step-end;
+}
+
+@keyframes dash-bob {
+	0% {
+		transform: none;
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+}
+
+.dashLines[data-frame="0"] {
+	animation: dash-lines 0.36s infinite step-end;
+}
+
+.dashLines[data-frame="1"] {
+	animation: dash-lines 0.36s infinite step-end reverse;
+}
+
+@keyframes dash-lines {
+	0% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dashRobot,
+	.dashLines[data-frame="0"] {
+		animation: none;
+	}
+	.dashLines[data-frame="1"] {
+		display: none;
+	}
+}

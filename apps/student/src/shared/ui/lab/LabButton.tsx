@@ -10,6 +10,7 @@
  *   - それ以外のアイコン（▶・ごみ箱など）は、文字の左（start）に置く
  * - KASANEらしさを入れる画面では、角をピクセルの角にし、主ボタンには重ね（後ろにずらした色の層）を付ける
  *   重ねは包む要素に付けるので、そのときはclassNameを包む要素に付ける（並べ方の指定が包む要素に効くように）
+ *   押せない間は、包む要素は残したまま重ねだけを消す（lab.module.cssの.layers）
  */
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 

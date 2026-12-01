@@ -1,0 +1,97 @@
+/*
+ * 「ロボットの試験場」の授業がおわりましたの画面（UI設計の先行作業の試作）
+ * 色・ボタン・見出しのフォントは、ほかの画面と共通の部品（shared/ui/lab）にある。ここには、この画面の並びとロボットの色だけを置く
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	min-height: 640px;
+	padding: 14px 18px 18px;
+}
+
+/* ロボット・知らせ・ボタンを、画面の上下左右の真ん中に縦に並べる */
+.ended {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+}
+
+/*
+ * ロボット。知らせとの間は、知らせとボタンの間より狭くし、ロボットと知らせを一つのまとまりに見せる
+ * 箱の高さは、KASANEらしさの有無（ドット絵か線のアイコンか）で変えず、偶数のpxにする
+ * 縦に並べたまとまりの高さが偶数なら、上下の真ん中に置いたときにロボットが整数のpxの位置に来て、ドット絵の段がそろう
+ * ドット絵（31マス×5px＝155px）は箱の下に置く（真ん中に置くと0.5pxずれる）
+ */
+.robot {
+	display: grid;
+	place-items: end center;
+	height: 156px;
+	margin-bottom: 24px;
+	color: var(--ink-soft);
+}
+
+/*
+ * 知らせ（1段目: 画面の名前と同じ30px・太字）。ドット絵のフォントでは、16pxの方眼に合わせて32px（1マス2px）
+ * 「授業（じゅぎょう）」は、ルビが親文字より長く、ふつうの大きさ（0.5em）だと親文字の間が空くので、0.4emにする
+ * 行の高さは、ルビが収まり、どちらのフォントでも見出しの高さが整数のpx（56px）になる値にする（1.6だと54.19px）
+ */
+.title {
+	--title-size: 30px;
+
+	margin: 0 0 40px;
+	color: var(--ink);
+	font-size: var(--title-size);
+	font-weight: 700;
+	line-height: 56px;
+	text-align: center;
+}
+
+[data-signature="true"] .title {
+	--title-size: 32px;
+}
+
+.title rt {
+	font-size: 0.4em;
+}
+
+/* 主ボタンと副ボタン。授業に参加するの主ボタンと同じ幅にする */
+.actions {
+	display: grid;
+	gap: 16px;
+	width: min(640px, 100%);
+}
+
+/* 主ボタンの重ねは下へ10px（5px×2層）はみ出すので、その分だけ広げて、見えるすき間を16pxにそろえる */
+[data-signature="true"] .actions {
+	gap: 26px;
+}
+
+/* ロボットの色。白い面と字の色の縁に、画面と段だけ灰色を足す（色の面は増やさない） */
+.robotLine {
+	fill: var(--ink);
+}
+
+.robotFace {
+	fill: #fff;
+}
+
+.robotRecess {
+	fill: var(--steel-3);
+}
+
+.robotScreen {
+	fill: #0d1114;
+}
+
+/* 閉じた目と消えた明かり。光っていないことが分かるよう、暗い灰色にする */
+.robotEye {
+	fill: var(--ink-soft);
+}
+
+.robotLamp {
+	fill: var(--steel-3);
+}

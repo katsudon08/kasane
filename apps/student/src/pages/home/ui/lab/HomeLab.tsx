@@ -78,7 +78,8 @@ function plainText(value: RubyTextValue): string {
 export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip, signature }: Props) {
 	const allCleared = clearedCount >= TUTORIALS.length;
 	const mazesState = mazesStateOf(clearedCount, mazes);
-	const [skip, setSkip] = useState<SkipStep>(initialSkip);
+	// 全部クリアしていれば飛ばす先がないので、問題を飛ばすのボタンを出さず、板も札も出さない
+	const [skip, setSkip] = useState<SkipStep>(allCleared ? "closed" : initialSkip);
 	const closeSkip = () => setSkip("closed");
 
 	if (loadFailed) {

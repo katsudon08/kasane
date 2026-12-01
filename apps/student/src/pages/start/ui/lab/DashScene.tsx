@@ -4,8 +4,9 @@
  * - 絵を画面の端まで埋める（地だけの所を残さない）
  * - 主役（大きなロボット）を画面の真ん中寄りに大きく置き、頭を画面の上の近くまで出す
  * - 奥にもう一本の小さなコースと小さなロボットを置き、奥行きを出す（二台が競争しているように見せる）
+ *   小さなロボットは大きなロボットの右（先）を走らせ、左上のロゴの台に隠れないようにする
  * - 斜めの線（コースを-12度に傾ける）で勢いを出す
- * - ロゴは左下の台に載せ、ボタンは右下に置く（StartLab.tsx）
+ * - ロゴは左上の台に載せ、ボタンは右下に置く（StartLab.tsx）
  * 中身
  * - コースは、アプリの2Dの迷路の地図と同じ濃い灰色の枠に、同じマスの印（床・スタート・落とし穴・ゴールの電池）を一列に並べる
  *   帯の下には、主ボタンの重ねと同じく、水色と濃い青の層をずらす（KASANE＝重ね）
@@ -38,8 +39,9 @@ const NEAR_COURSE: readonly Cell[] = [
 	"floor",
 ];
 
-// 奥のコース（左から）。小さなロボットは6つ目のマスを走っている
+// 奥のコース（左から）。小さなロボットは11番目のマスを走っていて、すぐ前が落とし穴、その先がゴール
 const FAR_COURSE: readonly Cell[] = [
+	"floor",
 	"floor",
 	"floor",
 	"floor",
@@ -49,10 +51,9 @@ const FAR_COURSE: readonly Cell[] = [
 	"floor",
 	"floor",
 	"floor",
+	"floor",
 	"hole",
-	"floor",
 	"goal",
-	"floor",
 	"floor",
 	"floor",
 	"floor",
@@ -65,10 +66,10 @@ const FAR_COURSE: readonly Cell[] = [
  * 大きなロボットの後ろから、二本のコースの間を、左へ流れていく
  */
 const CARDS: readonly { card: PixelIconName; x: number; y: number; size: number }[] = [
-	{ card: "arrowUp", x: 31, y: 21, size: 7.5 },
-	{ card: "arrowUp", x: 21.5, y: 26, size: 6 },
-	{ card: "arrowUp", x: 13, y: 29.5, size: 4.8 },
-	{ card: "repeat", x: 5.5, y: 32, size: 3.8 },
+	{ card: "arrowUp", x: 32, y: 26.5, size: 7.5 },
+	{ card: "arrowUp", x: 23, y: 29.5, size: 6 },
+	{ card: "arrowUp", x: 15, y: 32.5, size: 4.8 },
+	{ card: "repeat", x: 8, y: 35, size: 3.8 },
 ];
 
 /*

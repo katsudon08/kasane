@@ -66,10 +66,10 @@ const FAR_COURSE: readonly Cell[] = [
  * 大きなロボットの後ろから、二本のコースの間を、左へ流れていく
  */
 const CARDS: readonly { card: PixelIconName; x: number; y: number; size: number }[] = [
-	{ card: "arrowUp", x: 32, y: 26.5, size: 7.5 },
-	{ card: "arrowUp", x: 23, y: 29.5, size: 6 },
-	{ card: "arrowUp", x: 15, y: 32.5, size: 4.8 },
-	{ card: "repeat", x: 8, y: 35, size: 3.8 },
+	{ card: "arrowUp", x: 34, y: 26.5, size: 7.5 },
+	{ card: "arrowUp", x: 25, y: 29.5, size: 6 },
+	{ card: "arrowUp", x: 17, y: 32.5, size: 4.8 },
+	{ card: "repeat", x: 10, y: 35, size: 3.8 },
 ];
 
 /*

@@ -14,6 +14,8 @@
  *   アンテナは、横からは2本の腕が重なって1本に見える
  * - oblique: 左前を向いた斜めの形。動いている正面の形に、右の面と上の面を足す（入口のヒーローエリアで使う）
  *   奥行きは、右へ6マス・上へ3マスずらして描く（左上の手前から見下ろす）。光は左上から当たるので、上の面は白、右の面は灰色
+ *   奥行きの段は2マスずつにそろえる（右へ2マス進むごとに上へ1マス）。段の幅が不ぞろいだと、右側が歪んで見えた
+ *   上の面の奥の縁は黒の線にし、外側の線は途切れないようにつなぐ（上の面の左奥で線が切れていた）
  *   頭の右の面は画面の段と同じ明るい灰色、胴の右の面（キャタピラの横）はキャタピラの板と同じ暗い灰色
  *   胴の上の面は、キャタピラの上だけ黒、胴の上は白。頭と胴の間を正面の形より1行空け、黒い首を白い面の上に見せる
  *   （胴の上の面を黒くすると、首と見分けがつかなかった）。首は正面の6マスに、右の面の2マスを足す
@@ -172,10 +174,10 @@ const OBLIQUE = [
 	".............K........K.............",
 	"..............K......K..............",
 	"...............K....K...............",
-	"...........KKKKKKKKKKKKKKKKKKKK.....",
-	"........KWWWWWWWWKKWWWWWWWWKKKK.....",
-	".......KWWWWWWWWWWWWWWWWWWKFFFK.....",
-	"......KKKKKKKKKKKKKKKKKKKKFFFFK.....",
+	"..........KKKKKKKKKKKKKKKKKKKKK.....",
+	"........KKWWWWWWWKKWWWWWWWWKKFK.....",
+	"......KKWWWWWWWWWWWWWWWWWKKFFFK.....",
+	"......KKKKKKKKKKKKKKKKKKKFFFFFK.....",
 	".....KWWWWWWWWWWWWWWWWWWKFFFFFK.....",
 	".....KWWFFFFFFFFFFFFFFWWKFFFFFK.....",
 	".....KWWFSSSSSSSSSSSSFWWKFFFFFK.....",
@@ -184,13 +186,13 @@ const OBLIQUE = [
 	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
 	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
 	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
-	".....KWWFSOOSSSSOOSSSFWWKFFFFFK.....",
-	".....KWWFSSSSSSSSSSSSFWWKFFKKK......",
+	".....KWWFSOOSSSSOOSSSFWWKFFFFKK.....",
+	".....KWWFSSSSSSSSSSSSFWWKFFKK.......",
 	".....KWWFFFFFFFFFFFFFFWWKFK.........",
-	"......KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
-	"...KKKKKWWWWKKKKKKKKWWWWWWWWKKKKKKKK",
-	"..KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTK",
-	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTTK",
+	".....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+	"...KKKKKKWWWKKKKKKKKWWWWWWWWWKKKKKTK",
+	".KKKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTK",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
@@ -198,11 +200,11 @@ const OBLIQUE = [
 	"KKKKKWWWWWWWWWWWWWWYYWBBWKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTTK",
+	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTTTKK",
 	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTTKKKK",
-	"KKKKKWWWWWWWWWWWWWWWWWWWWKKKKKTKKKKK",
-	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.",
+	"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..",
 	"KKKK......................KKKKKK....",
-	"KKKK......................KKKKK.....",
+	"KKKK......................KKKK......",
 ] as const;
 
 export type RobotPose = "rest" | "awake" | "fault" | "side" | "dash" | "oblique";

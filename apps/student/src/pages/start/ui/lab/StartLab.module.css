@@ -212,15 +212,19 @@
 
 /*
  * ロボット。ドット絵は幅18マス・高さ31マス。--cell はその1マス
- * 幅23。画面の右の手前に置き、足もとをコースの上に載せる（足もとは二つのボタンより上）
+ * 幅36。画面の右の手前に、はみ出すほど大きく置く（見本の、手前に迫る主役に当たる）
+ * キャタピラは画面の下の外へはみ出し、胴の下は二つのボタンの後ろに入る
+ * 頭の上（アンテナの先）は、ダウンロードのボタンより下に置く
+ * 右の端は、画面の右の端より1だけ内側までにする（4:3では絵の箱の左右が切れるので、顔の画面と目が切れないよう左へ寄せる）
+ *   画面の右の端は、箱の中では 50 * --u + 50vw
  */
 .runner {
-	--robot-width: calc(23 * var(--u));
+	--robot-width: calc(36 * var(--u));
 	--cell: calc(var(--robot-width) / 18);
 
 	position: absolute;
-	top: calc(45.5 * var(--u) - var(--cell) * 31);
-	left: calc(53 * var(--u));
+	top: calc(6 * var(--u));
+	left: min(calc(57 * var(--u)), calc(50 * var(--u) + 50vw - 37 * var(--u)));
 	width: var(--robot-width);
 	height: calc(var(--cell) * 31);
 }
@@ -256,7 +260,7 @@
 	height: 100%;
 	fill: var(--kasane-sky);
 	transform: rotate(12deg);
-	transform-origin: right 75%;
+	transform-origin: right center;
 }
 
 .lines[data-frame="0"] {

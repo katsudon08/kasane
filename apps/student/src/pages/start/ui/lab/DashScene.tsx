@@ -95,20 +95,22 @@ const CARDS: readonly { card: PixelIconName; x: number; y: number; size: number 
 
 /*
  * 速さの線（ロボットのドット絵のマスで数える。x はロボットの左の端から左へ、y はロボットの上から）
- * キャタピラの高さにだけ引く
+ * 頭の下から胴の高さに引く（ロボットが大きく、キャタピラは画面の下の外に出るため）
  */
 const SPEED_LINES: readonly (readonly { x: number; y: number; length: number }[])[] = [
 	[
-		{ x: 1, y: 20, length: 13 },
-		{ x: 4, y: 24, length: 8 },
-		{ x: 2, y: 28, length: 11 },
+		{ x: 1, y: 14, length: 12 },
+		{ x: 4, y: 17, length: 8 },
+		{ x: 2, y: 20, length: 10 },
 	],
 	[
-		{ x: 3, y: 21, length: 9 },
-		{ x: 1, y: 25, length: 12 },
-		{ x: 5, y: 29, length: 6 },
+		{ x: 3, y: 15, length: 9 },
+		{ x: 1, y: 18, length: 11 },
+		{ x: 5, y: 21, length: 6 },
 	],
 ];
+// 速さの線の太さ（マス）。ロボットが大きいので、1マスより細くする
+const LINE_THICKNESS = 0.6;
 // 速さの線を描く場所の幅（ロボットのドット絵のマス）
 const LINES_WIDTH = 16;
 // ロボットのドット絵の高さ（マス）
@@ -169,7 +171,13 @@ export function DashScene() {
 						shapeRendering="crispEdges"
 					>
 						{lines.map(({ x, y, length }) => (
-							<rect key={y} x={LINES_WIDTH - x - length} y={y} width={length} height={1} />
+							<rect
+								key={y}
+								x={LINES_WIDTH - x - length}
+								y={y}
+								width={length}
+								height={LINE_THICKNESS}
+							/>
 						))}
 					</svg>
 				))}

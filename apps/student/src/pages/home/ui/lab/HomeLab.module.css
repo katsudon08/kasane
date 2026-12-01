@@ -280,11 +280,17 @@
 	font-size: 32px;
 }
 
-/* 問題を飛ばす: 始める問題の並び。板の幅いっぱいに1列で並べる */
+/* 問題を飛ばす: 始める問題の並び。板の幅いっぱいに2列で並べる（左から右、上から下の順） */
 .skipTargets {
 	display: grid;
+	grid-template-columns: repeat(2, 1fr);
 	gap: 8px;
 	width: 100%;
+}
+
+/* 「全部の問題を飛ばす」は、問題の後の行に2列分の幅で置く */
+.skipTarget[data-all] {
+	grid-column: 1 / -1;
 }
 
 .skipTarget {

@@ -445,6 +445,11 @@
 	border-radius: 20px;
 }
 
+/* 選ぶもの（「Lv.6 かぎを取ってゴールしよう」の形）を2列に並べられる幅 */
+.sheet[data-wide] {
+	max-width: min(880px, calc(100vw - 48px));
+}
+
 .sheet[data-tone="danger"] {
 	--frame-edge: var(--red-edge);
 	--tone-face: var(--red-edge);

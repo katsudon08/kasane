@@ -364,6 +364,8 @@ function SkipAsk({ onConfirmed, onCancel }: { onConfirmed: () => void; onCancel:
 
 /*
  * 問題を飛ばす 2: どの問題から始めるかを選ぶ。今の問題より後の問題と「全部の問題を飛ばす」を並べる
+ * 問題は2列に並べ、「全部の問題を飛ばす」は最後の行に2列分の幅で置く
+ * - 1列だと、一つもクリアしていないとき（7つ並ぶ）に板が画面の高さいっぱいになり、送れなかったときの札が板のボタンに重なる
  * 選んでいるものは青の塗りつぶし。何も選んでいない間は「問題を飛ばす」を押せない
  */
 function SkipChoose({
@@ -377,7 +379,7 @@ function SkipChoose({
 }) {
 	const [to, setTo] = useState<number | null>(initialTo);
 	return (
-		<LabSheet label="始める問題を選ぶ">
+		<LabSheet label="始める問題を選ぶ" wide>
 			<p className={labStyles.sheetMessage}>
 				どの
 				<ruby>
@@ -396,6 +398,7 @@ function SkipChoose({
 						type="button"
 						className={`${classes.skipTarget} ${labStyles.framed}`}
 						data-selected={target === to || undefined}
+						data-all={target === ALL_SKIPPED || undefined}
 						aria-pressed={target === to}
 						onClick={() => setTo(target)}
 					>

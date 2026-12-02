@@ -1,7 +1,7 @@
 /*
  * 読み込めないときの画面（UI設計の先行作業の試作。ホーム・しょうさい・めいろをもらうで同じ）
  * 画面に出すものがないので、画面ごとこの形に差し替える。ロボット・文・主ボタン「もう一度」を、真ん中に縦に並べる
- * - ロボットは目を開けたまま、アンテナを見上げて電波を探している（PixelRobotのsearch）
+ * - ロボットは目の代わりに、画面に「…」を出して、つながるのを待っている（PixelRobotのwait）
  *   注意の黄色の印は使わない。児童が何かを間違えたわけでも、ロボットが壊れたわけでもないので
  *   授業がおわりました（目を閉じて休む）・うまく動かなかった（目が×で止まる）と同じく、ロボットの表情で何が起きたかを伝える
  * 押した後の失敗（送れないなど）は、画面の下の札（LabNoticeDock）で出す。こちらは何も出せないときだけ
@@ -23,7 +23,7 @@ export function LabOffline({ onRetry }: { onRetry?: () => void }) {
 			<div className={classes.offlineBody}>
 				<span className={classes.offlineRobot}>
 					{signature ? (
-						<PixelRobot cell={5} pose="search" />
+						<PixelRobot cell={5} pose="wait" />
 					) : (
 						<WifiOff aria-hidden size={96} strokeWidth={1.75} />
 					)}

@@ -5,9 +5,11 @@
  *   授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
  * - awake: 正面。目を開け（縦長の水色の目が二つ）、胴の明かり（黄と青）をつけた、動いている形
  *   目は黒い画面の真ん中から左右に同じ距離に置く（robot.glbを正面から測った位置）
- * - search: 正面。動いている形の目を黒い画面の上の端へ寄せ、アンテナを見上げて電波を探している形（読み込めないときに使う）
+ * - wait: 正面。動いている形の目の代わりに、黒い画面に「…」（水色の2×2マスの点を三つ）を出した、待っている形（読み込めないときに使う）
  *   インターネットにつながらないことを、壊れた・止まったではなく「つながるのを待っている」として伝える
- *   目は動いている形と同じ場所の2マスの幅のまま、上の端から3マスにする。明かりはつけたまま（ロボットは動いている）
+ *   点は画面の上下左右の真ん中に、2マスずつ空けて並べる。間を1マスにすると、点がつながって一本の棒に見えた
+ *   目を上の端へ寄せてアンテナを見上げる形も試したが、目の位置だけでは起きている顔と見分けにくく、「…」にした（ユーザーの判断）
+ *   明かりはつけたまま（ロボットは動いている）
  * - side: 右を向いた横向き。進んでいる様子を見せるときに使う
  *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
  *   黒い画面と目を前（右）の端に寄せて、どちらを向いているかが分かるようにする
@@ -97,13 +99,13 @@ const AWAKE = REST.map((row, y) =>
 		.join(""),
 );
 
-// アンテナを見上げる正面。動いている形の目を、黒い画面の上の端へ寄せて短くする
-const SEARCH = AWAKE.map((row, y) =>
+// 待っている正面。動いている形の目を消し、黒い画面（横は9〜20マス目、縦は7〜14行目）の真ん中に「…」を出す
+const WAIT_DOT_COLUMNS = [10, 11, 14, 15, 18, 19];
+const WAIT = AWAKE.map((row, y) =>
 	row
 		.split("")
 		.map((mark, x) => {
-			const eyeColumn = x === 11 || x === 12 || x === 17 || x === 18;
-			if (eyeColumn && y >= 7 && y <= 9) return "O";
+			if ((y === 10 || y === 11) && WAIT_DOT_COLUMNS.includes(x)) return "O";
 			if (mark === "O") return "S";
 			return mark;
 		})
@@ -231,12 +233,12 @@ const OBLIQUE = [
 	"KKKK......................KKKKK........",
 ] as const;
 
-export type RobotPose = "rest" | "awake" | "search" | "fault" | "side" | "dash" | "oblique";
+export type RobotPose = "rest" | "awake" | "wait" | "fault" | "side" | "dash" | "oblique";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
 	awake: AWAKE,
-	search: SEARCH,
+	wait: WAIT,
 	fault: FAULT,
 	side: SIDE,
 	dash: DASH,
@@ -283,7 +285,7 @@ function runsOf(rows: readonly string[]): { tone: Tone; x: number; y: number; le
 const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(REST),
 	awake: runsOf(AWAKE),
-	search: runsOf(SEARCH),
+	wait: runsOf(WAIT),
 	fault: runsOf(FAULT),
 	side: runsOf(SIDE),
 	dash: runsOf(DASH),

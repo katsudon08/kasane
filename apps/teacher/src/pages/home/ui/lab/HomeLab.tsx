@@ -161,7 +161,7 @@ function SkeletonLesson() {
 
 /*
  * 一覧の代わりに出す板（まだない・読み込めなかった）。進み具合の「まだいない」の板と同じ作り
- * 読み込めなかったときは、アンテナを見上げて電波を探しているロボットを上に付けて、「まだない」と見分ける
+ * 読み込めなかったときは、画面に「…」を出してつながるのを待っているロボットを上に付けて、「まだない」と見分ける
  * 児童画面の読み込めないときと同じ形。注意の黄色の印は使わない（何かを間違えたわけではないので）
  */
 function Board({
@@ -182,7 +182,7 @@ function Board({
 		>
 			{alert && (
 				<span className={classes.boardRobot}>
-					<PixelRobot cell={3} pose="search" />
+					<PixelRobot cell={3} pose="wait" />
 				</span>
 			)}
 			<h2 className={classes.boardTitle}>{title}</h2>

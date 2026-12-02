@@ -3,7 +3,7 @@
  * 児童画面の共通の部品（apps/studentのshared/ui/lab/PixelRobot）と同じ絵。教師画面で使う正面の形だけを写す
  * 児童画面と同じく、注意の印の代わりにロボットの表情で、何が起きたかを伝える
  * - rest: 目を閉じて胴の明かりも消した、休んでいる形。授業が終わっていることを、失敗ではなく「今日の試験はここまで」として伝える
- * - search: 目を開けて黒い画面の上の端へ寄せ、アンテナを見上げて電波を探している形。読み込めない（つながらない）ことを伝える
+ * - wait: 目の代わりに、黒い画面に「…」を出した、待っている形。読み込めない（つながらない）ことを、壊れたではなく「つながるのを待っている」として伝える
  * - fault: 閉じた目を×に替えた、止まってしまった形。画面がうまく動かなかったことを伝える
  *   赤は使わない（プロジェクターに映した画面で起きても、児童を驚かせないように）
  * 絵を直すときは、児童画面の絵も同じに直す（アンテナはrobot.glbと同じく、正面から見て右の腕が1マス短い）
@@ -14,7 +14,7 @@ import classes from "./lab.module.css";
 
 /*
  * K: 縁とキャタピラ（字の色）、W: 白い面、F: 画面の穴の段、S: 画面、E: 閉じた目、L: 消えた明かり
- * O: 開いた目、Y・B: ついた明かり（黄・青）、X: ×の目（消えた明かりと同じ色）
+ * O: 開いた目と「…」の点、Y・B: ついた明かり（黄・青）、X: ×の目（消えた明かりと同じ色）
  */
 const REST = [
 	"...........K..................",
@@ -50,12 +50,16 @@ const REST = [
 	"KKKK......................KKKK",
 ] as const;
 
-// アンテナを見上げる形。閉じた目を消し、2マスの幅・3マスの高さの開いた目を画面の上の端に置いて、明かりをつける
-const SEARCH = REST.map((row, y) =>
+/*
+ * 待っている形。閉じた目を消し、黒い画面（横は9〜20マス目、縦は7〜14行目）の真ん中に「…」を出して、明かりをつける
+ * 「…」は水色の2×2マスの点を三つ、2マスずつ空けて並べる
+ */
+const WAIT_DOT_COLUMNS = [10, 11, 14, 15, 18, 19];
+const WAIT = REST.map((row, y) =>
 	row
 		.split("")
 		.map((mark, x) => {
-			if (y >= 7 && y <= 9 && (x === 11 || x === 12 || x === 17 || x === 18)) return "O";
+			if ((y === 10 || y === 11) && WAIT_DOT_COLUMNS.includes(x)) return "O";
 			if (mark === "E") return "S";
 			if (mark === "L") return x < 21 ? "Y" : "B";
 			return mark;
@@ -78,7 +82,7 @@ const FAULT = REST.map((row, y) =>
 		.join(""),
 );
 
-export type RobotPose = "rest" | "search" | "fault";
+export type RobotPose = "rest" | "wait" | "fault";
 
 // 絵のマスの数（どの形も同じ）
 const ROBOT_WIDTH = 30;
@@ -122,7 +126,7 @@ function runsOf(rows: readonly string[]): { tone: Tone; x: number; y: number; le
 
 const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(REST),
-	search: runsOf(SEARCH),
+	wait: runsOf(WAIT),
 	fault: runsOf(FAULT),
 };
 

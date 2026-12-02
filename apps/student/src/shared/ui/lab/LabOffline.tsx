@@ -1,27 +1,32 @@
 /*
  * 読み込めないときの画面（UI設計の先行作業の試作。ホーム・しょうさい・めいろをもらうで同じ）
- * 画面に出すものがないので、画面ごとこの形に差し替える。注意の印・文・主ボタン「もう一度」を、真ん中に縦に並べる
+ * 画面に出すものがないので、画面ごとこの形に差し替える。ロボット・文・主ボタン「もう一度」を、真ん中に縦に並べる
+ * - ロボットは目を開けたまま、アンテナを見上げて電波を探している（PixelRobotのsearch）
+ *   注意の黄色の印は使わない。児童が何かを間違えたわけでも、ロボットが壊れたわけでもないので
+ *   授業がおわりました（目を閉じて休む）・うまく動かなかった（目が×で止まる）と同じく、ロボットの表情で何が起きたかを伝える
  * 押した後の失敗（送れないなど）は、画面の下の札（LabNoticeDock）で出す。こちらは何も出せないときだけ
  * 押してほしいボタンは文の中で「」に入れて名指しする（ほかの画面の「「ボタン名」をもう一度おしてね」と同じ形）
  * ここではまだ何も押していないので「もう一度」は付けず、ボタンの名前の「もう一度」だけを名指しする
  */
-import { TriangleAlert } from "lucide-react";
+import { WifiOff } from "lucide-react";
 
 import { LabButton } from "./LabButton";
-import { LabIcon } from "./LabIcon";
+import { useSignature } from "./LabLook";
+import { PixelRobot } from "./PixelRobot";
 
 import classes from "./lab.module.css";
 
 export function LabOffline({ onRetry }: { onRetry?: () => void }) {
+	const signature = useSignature();
 	return (
 		<section className={classes.offline} aria-label="インターネットにつながっていません">
 			<div className={classes.offlineBody}>
-				<span className={`${classes.offlineIcon} ${classes.pixel}`}>
-					<LabIcon
-						name="alert"
-						size={45}
-						fallback={<TriangleAlert aria-hidden size={40} strokeWidth={2.5} />}
-					/>
+				<span className={classes.offlineRobot}>
+					{signature ? (
+						<PixelRobot cell={5} pose="search" />
+					) : (
+						<WifiOff aria-hidden size={96} strokeWidth={1.75} />
+					)}
 				</span>
 				<p className={classes.sheetMessage}>
 					インターネットにつながっていません。「もう

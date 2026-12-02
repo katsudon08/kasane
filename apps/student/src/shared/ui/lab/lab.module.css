@@ -623,10 +623,9 @@
 }
 
 /*
- * 読み込めないときの画面（LabOffline）。残りの場所の上下左右の真ん中に、印・文・主ボタンを縦に並べる
- * 印は、注意の札と同じ黄色の面に注意の絵
+ * 読み込めないときの画面（LabOffline）。残りの場所の上下左右の真ん中に、ロボット・文・主ボタンを縦に並べる
  * 主ボタンが整数のpxの位置に来るように、並べる場所（.offlineBody）の幅と高さを偶数のpxに切り捨てる
- * 中身の高さ（印72px・文44px・主ボタン84px・間20px）も偶数のpxなので、真ん中に置いても余りが割り切れる
+ * 中身の高さ（ロボット156px・文44px・主ボタン84px・間20px）も偶数のpxなので、真ん中に置いても余りが割り切れる
  * 残りの場所の大きさは置く画面ごとに違うので、残りの場所を基準にした絶対配置の%で測る
  * （container queryの単位は、高さを決めずにmin-heightだけを決めた画面（ホーム）で0になった）
  */
@@ -649,16 +648,16 @@
 	height: round(down, 100%, 2px);
 }
 
-.offlineIcon {
-	--p: 6px;
-
+/*
+ * ロボット。箱の大きさと置き方は、授業がおわりました・うまく動かなかったのロボットと同じ
+ * 箱の高さは、KASANEらしさの有無（ドット絵か線のアイコンか）で変えず、偶数のpxにする
+ * ドット絵（31マス×5px＝155px）は箱の下に置く（真ん中に置くと0.5pxずれる）
+ */
+.offlineRobot {
 	display: grid;
-	place-items: center;
-	width: 72px;
-	height: 72px;
-	border-radius: 16px;
-	background: var(--amber);
-	color: var(--ink);
+	place-items: end center;
+	height: 156px;
+	color: var(--ink-soft);
 }
 
 .offlineAction {

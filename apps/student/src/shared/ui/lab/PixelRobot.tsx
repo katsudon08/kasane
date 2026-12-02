@@ -1,10 +1,13 @@
 /*
- * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりました・うまく動かなかったの印と、入口のヒーローエリア）
- * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は六つ
+ * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりました・うまく動かなかった・読み込めないときの印と、入口のヒーローエリア）
+ * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は七つ
  * - rest: 正面。目を閉じて胴の明かりも消した、休んでいる形（既定。授業がおわりましたで使う）
  *   授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
  * - awake: 正面。目を開け（縦長の水色の目が二つ）、胴の明かり（黄と青）をつけた、動いている形
  *   目は黒い画面の真ん中から左右に同じ距離に置く（robot.glbを正面から測った位置）
+ * - search: 正面。動いている形の目を黒い画面の上の端へ寄せ、アンテナを見上げて電波を探している形（読み込めないときに使う）
+ *   インターネットにつながらないことを、壊れた・止まったではなく「つながるのを待っている」として伝える
+ *   目は動いている形と同じ場所の2マスの幅のまま、上の端から3マスにする。明かりはつけたまま（ロボットは動いている）
  * - side: 右を向いた横向き。進んでいる様子を見せるときに使う
  *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
  *   黒い画面と目を前（右）の端に寄せて、どちらを向いているかが分かるようにする
@@ -89,6 +92,19 @@ const AWAKE = REST.map((row, y) =>
 			if (y >= 9 && y <= 13 && (x === 11 || x === 12 || x === 17 || x === 18)) return "O";
 			if (mark === "E") return "S";
 			if (mark === "L") return x < 21 ? "Y" : "B";
+			return mark;
+		})
+		.join(""),
+);
+
+// アンテナを見上げる正面。動いている形の目を、黒い画面の上の端へ寄せて短くする
+const SEARCH = AWAKE.map((row, y) =>
+	row
+		.split("")
+		.map((mark, x) => {
+			const eyeColumn = x === 11 || x === 12 || x === 17 || x === 18;
+			if (eyeColumn && y >= 7 && y <= 9) return "O";
+			if (mark === "O") return "S";
 			return mark;
 		})
 		.join(""),
@@ -215,11 +231,12 @@ const OBLIQUE = [
 	"KKKK......................KKKKK........",
 ] as const;
 
-export type RobotPose = "rest" | "awake" | "fault" | "side" | "dash" | "oblique";
+export type RobotPose = "rest" | "awake" | "search" | "fault" | "side" | "dash" | "oblique";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
 	awake: AWAKE,
+	search: SEARCH,
 	fault: FAULT,
 	side: SIDE,
 	dash: DASH,
@@ -266,6 +283,7 @@ function runsOf(rows: readonly string[]): { tone: Tone; x: number; y: number; le
 const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(REST),
 	awake: runsOf(AWAKE),
+	search: runsOf(SEARCH),
 	fault: runsOf(FAULT),
 	side: runsOf(SIDE),
 	dash: runsOf(DASH),

@@ -12,7 +12,13 @@ import { TUTORIALS } from "@kasane/core";
 import { useState } from "react";
 
 import type { StudentStatus } from "../../../../entities/lesson";
-import { LabButton, LabNotice, LabNoticeDock, labStyles } from "../../../../shared/ui/lab";
+import {
+	LabButton,
+	LabNotice,
+	LabNoticeDock,
+	PixelRobot,
+	labStyles,
+} from "../../../../shared/ui/lab";
 import { ProgressIcon } from "./ProgressIcon";
 
 import classes from "./ProgressLab.module.css";
@@ -42,9 +48,8 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 		return (
 			<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 				<div className={classes.ended}>
-					<span className={`${classes.endedIcon} ${labStyles.pixel}`}>
-						<ProgressIcon name="stop" size={36} />
-					</span>
+					{/* 児童画面の授業がおわりましたと同じく、目を閉じて明かりを消し、休んでいるロボット（今日の試験はここまで） */}
+					<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
 					<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
 					<LabButton tone="instruct" primary className={classes.endedAction}>
 						ホームへ戻る

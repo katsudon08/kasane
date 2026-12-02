@@ -21,6 +21,7 @@ import {
 	LabMeter,
 	LabNotice,
 	LabNoticeDock,
+	PixelRobot,
 	labStyles,
 } from "../../../../shared/ui/lab";
 
@@ -129,10 +130,14 @@ function Invite({
 	);
 }
 
-// 授業が終わっている（他人の授業・存在しない授業も含む）。題と、ホームへ戻るボタンを真ん中に出す
+/*
+ * 授業が終わっている（他人の授業・存在しない授業も含む）。ロボット・題・ホームへ戻るボタンを真ん中に出す
+ * ロボットは、進み具合の「この授業は終わっています」と同じく、目を閉じて明かりを消し、休んでいる形
+ */
 function Ended() {
 	return (
 		<section className={classes.ended}>
+			<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
 			<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
 			<LabButton
 				tone="instruct"

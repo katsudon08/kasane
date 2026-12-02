@@ -16,7 +16,14 @@
 import type { ReactNode } from "react";
 
 import { lessonTitle } from "../../../../entities/lesson";
-import { LabButton, LabIcon, LabNotice, LabNoticeDock, labStyles } from "../../../../shared/ui/lab";
+import {
+	LabButton,
+	LabIcon,
+	LabNotice,
+	LabNoticeDock,
+	PixelRobot,
+	labStyles,
+} from "../../../../shared/ui/lab";
 
 import classes from "./HomeLab.module.css";
 
@@ -154,7 +161,8 @@ function SkeletonLesson() {
 
 /*
  * 一覧の代わりに出す板（まだない・読み込めなかった）。進み具合の「まだいない」の板と同じ作り
- * 読み込めなかったときは、注意の札と同じ黄色の面の印を上に付けて、「まだない」と見分ける
+ * 読み込めなかったときは、アンテナを見上げて電波を探しているロボットを上に付けて、「まだない」と見分ける
+ * 児童画面の読み込めないときと同じ形。注意の黄色の印は使わない（何かを間違えたわけではないので）
  */
 function Board({
 	alert = false,
@@ -173,8 +181,8 @@ function Board({
 			role={alert ? "alert" : undefined}
 		>
 			{alert && (
-				<span className={`${labStyles.noticeIcon} ${labStyles.pixel}`}>
-					<LabIcon name="alert" size={27} />
+				<span className={classes.boardRobot}>
+					<PixelRobot cell={3} pose="search" />
 				</span>
 			)}
 			<h2 className={classes.boardTitle}>{title}</h2>

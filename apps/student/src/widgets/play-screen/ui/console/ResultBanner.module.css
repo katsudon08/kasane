@@ -120,7 +120,10 @@
 		#fff;
 }
 
-/* 帯の中。暗い地に白い字。ロボット・文・ボタンを真ん中に縦に並べる */
+/*
+ * 帯の中。ほかの画面と同じ壁の色の地に、字の色の字（ユーザーの判断。暗い地だとロボットの縁が溶けて、板にのせる必要があった）
+ * ロボット・文・ボタンを真ん中に縦に並べる
+ */
 .body {
 	display: flex;
 	flex-direction: column;
@@ -131,7 +134,8 @@
 	 * 縦に並べた中身がテープに詰まって見えないよう、テープとの間をさらに24px空ける（ユーザーの判断）
 	 */
 	padding: round(40px + 2.8vw, 1px) round(max(40px, 6vw), 1px);
-	color: #fff;
+	background: var(--wall);
+	color: var(--ink);
 	text-align: center;
 	animation: body-open 200ms ease-out both;
 }
@@ -145,32 +149,14 @@
 	width: round(down, 100%, 2px);
 }
 
-.band[data-kind="failure"] .body {
-	background: #1d2126;
-}
-
-.band[data-kind="goal"] .body {
-	background: var(--navy);
-}
-
-/*
- * ロボットを置く場所と、その下に敷く板
- * 帯の地は暗く、ロボットの縁（字の色）が地に溶けるので、ほかの画面と同じ壁の色の板にのせる
- * 板はロボット（30×31マス×4px＝120×124px）の周りに16pxずつの余白を取り、偶数のpx（152×156px）にする
- */
+/* ロボット（30×31マス×4px＝120×124px。幅も高さも偶数のpx）を置く場所 */
 .robot {
 	display: flex;
 	justify-content: center;
 }
 
 .robot > svg {
-	--p: 8px;
-
-	box-sizing: content-box;
 	flex-shrink: 0;
-	padding: 16px;
-	background: var(--wall);
-	clip-path: var(--pixel-clip);
 }
 
 /*
@@ -191,7 +177,10 @@
 	text-wrap: pretty;
 }
 
-/* ゴールの文は大きくし、入口の「KASANE」と同じく水色と濃い青の層を右下へずらして重ねる */
+/*
+ * ゴールの文は大きくし、入口の「KASANE」と同じく、字の色の字に水色と濃い青の層を右下へずらして重ねる
+ * （入口と同じく、白い字は壁の色の地に溶けるので使わない）
+ */
 .band[data-kind="goal"] .message {
 	/* ドット絵のフォント。48px（1マス3px）で描く。行の高さ76pxで、ルビ込みの1行が84px */
 	font-size: 48px;

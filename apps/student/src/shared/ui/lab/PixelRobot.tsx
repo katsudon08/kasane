@@ -1,6 +1,6 @@
 /*
- * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりました・うまく動かなかった・読み込めないときの印と、入口のヒーローエリア）
- * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は七つ
+ * ロボットのドット絵（UI設計の先行作業の試作。授業がおわりました・うまく動かなかった・読み込めないとき・確認の板の印と、入口のヒーローエリア）
+ * 3Dのロボット（robot.glb）をドット絵にする。形（pose）は九つ
  * - rest: 正面。目を閉じて胴の明かりも消した、休んでいる形（既定。授業がおわりましたで使う）
  *   授業が終わったことを、失敗や注意ではなく「今日の試験はここまで」として伝える
  * - awake: 正面。目を開け（縦長の水色の目が二つ）、胴の明かり（黄と青）をつけた、動いている形
@@ -12,6 +12,10 @@
  *   間を1マスにすると、点がつながって一本の棒に見えた。「…」は光らせない（光るのはロボットの目だけ）
  *   「…」を顔の中（黒い画面）に出す形も試したが、目が消えて表情がなくなるので、頭の上に出す（ユーザーの判断）
  *   「…」の分だけ、ほかの正面の形より4行高い（足もとをそろえて並べるときは、上に4行はみ出す）
+ * - caution: 正面。動いている形の頭の上に「！」を出した、注意している形（消えてもどせない操作の確認の板で使う）
+ *   迷路を消す・作るのをやめるの確認で、「これをすると消えるよ」を伝える。板の縁の色（赤・黄）はそのまま残す
+ * - ask: 正面。動いている形の頭の上に「？」を出した、たずねている形（問題を飛ばす前に、先生に確認したかを聞く板で使う）
+ *   「！」「？」は「…」と同じく字の色・2マスの太さで、アンテナの上の真ん中に置く。印の分だけ、ほかの正面の形より9行高い
  * - side: 右を向いた横向き。進んでいる様子を見せるときに使う
  *   キャタピラは、robot.glbと同じく横から見て三角。三つの車輪に巻いたベルトにして、三角の板に見えないようにする
  *   黒い画面と目を前（右）の端に寄せて、どちらを向いているかが分かるようにする
@@ -102,17 +106,31 @@ const AWAKE = REST.map((row, y) =>
 );
 
 /*
- * 待っている正面。動いている形の目を、黒い画面（縦は7〜14行目）の上の端へ寄せて短くし、アンテナを見上げさせる
- * その上に、頭の上の「…」の2行と、アンテナとの間の2行を足す
+ * 頭の上の印（「…」「！」「？」）を、アンテナの上の真ん中に置いた形を作る
+ * 印は字の色。線の太さは2マス（「…」の点と同じ）。印とアンテナの間は2行空ける
  */
-const WAIT_DOTS = "..........KK..KK..KK..........";
-const WAIT_GAP = "..............................";
-const WAIT = [
-	WAIT_DOTS,
-	WAIT_DOTS,
-	WAIT_GAP,
-	WAIT_GAP,
-	...AWAKE.map((row, y) =>
+const MARK_GAP = 2;
+
+function withMark(mark: readonly string[], base: readonly string[]): string[] {
+	const width = base[0]?.length ?? 0;
+	const centered = mark.map((row) => {
+		const left = Math.floor((width - row.length) / 2);
+		return ".".repeat(left) + row + ".".repeat(width - left - row.length);
+	});
+	return [...centered, ...Array<string>(MARK_GAP).fill(".".repeat(width)), ...base];
+}
+
+const DOTS_MARK = ["KK..KK..KK", "KK..KK..KK"];
+const BANG_MARK = ["KK", "KK", "KK", "KK", "..", "KK", "KK"];
+const QUESTION_MARK = [".KKKK.", "KK..KK", "...KK.", "..KK..", "......", "..KK..", "..KK.."];
+
+/*
+ * 待っている正面。動いている形の目を、黒い画面（縦は7〜14行目）の上の端へ寄せて短くし、アンテナを見上げさせる
+ * その上に「…」を出す
+ */
+const WAIT = withMark(
+	DOTS_MARK,
+	AWAKE.map((row, y) =>
 		row
 			.split("")
 			.map((mark, x) => {
@@ -123,7 +141,13 @@ const WAIT = [
 			})
 			.join(""),
 	),
-];
+);
+
+// 注意している正面。動いている形の頭の上に「！」を出す
+const CAUTION = withMark(BANG_MARK, AWAKE);
+
+// たずねている正面。動いている形の頭の上に「？」を出す
+const ASK = withMark(QUESTION_MARK, AWAKE);
 
 // 止まってしまった正面。休んでいる形から、閉じた目（横線）を消して、同じ3マスの幅に×の目を置く
 const FAULT = REST.map((row, y) =>
@@ -246,12 +270,23 @@ const OBLIQUE = [
 	"KKKK......................KKKKK........",
 ] as const;
 
-export type RobotPose = "rest" | "awake" | "wait" | "fault" | "side" | "dash" | "oblique";
+export type RobotPose =
+	| "rest"
+	| "awake"
+	| "wait"
+	| "caution"
+	| "ask"
+	| "fault"
+	| "side"
+	| "dash"
+	| "oblique";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
 	awake: AWAKE,
 	wait: WAIT,
+	caution: CAUTION,
+	ask: ASK,
 	fault: FAULT,
 	side: SIDE,
 	dash: DASH,
@@ -299,13 +334,15 @@ const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(REST),
 	awake: runsOf(AWAKE),
 	wait: runsOf(WAIT),
+	caution: runsOf(CAUTION),
+	ask: runsOf(ASK),
 	fault: runsOf(FAULT),
 	side: runsOf(SIDE),
 	dash: runsOf(DASH),
 	oblique: runsOf(OBLIQUE),
 };
 
-// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。待っている形は30×35、斜めの形は39×35）
+// 形ごとのマスの数（正面は30×31、横向きと駆ける形は18×31。高さは同じなので、並べると足もとがそろう。待っている形は30×35、注意・たずねる形は30×40、斜めの形は39×35）
 export function robotSize(pose: RobotPose): { width: number; height: number } {
 	const rows = POSES[pose];
 	return { width: rows[0]?.length ?? 0, height: rows.length };

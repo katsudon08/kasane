@@ -6,6 +6,8 @@
  * - wait: 目を開けて黒い画面の上の端へ寄せ、アンテナを見上げて、頭の上に「…」を出した、待っている形
  *   読み込めない（つながらない）ことを、壊れたではなく「つながるのを待っている」として伝える
  *   「…」の分だけ、ほかの形より4行高い（31行に対して35行）
+ * - caution: 目を開けて、頭の上に「！」を出した、注意している形。授業を終える確認の板で、もどせない操作の前の注意を伝える
+ *   「！」の分だけ、ほかの形より9行高い（40行）。板の縁の赤はそのまま残す
  * - fault: 閉じた目を×に替えた、止まってしまった形。画面がうまく動かなかったことを伝える
  *   赤は使わない（プロジェクターに映した画面で起きても、児童を驚かせないように）
  * 絵を直すときは、児童画面の絵も同じに直す（アンテナはrobot.glbと同じく、正面から見て右の腕が1マス短い）
@@ -53,28 +55,43 @@ const REST = [
 ] as const;
 
 /*
- * 待っている形。閉じた目を消し、2マスの幅・3マスの高さの開いた目を黒い画面の上の端に置いて、明かりをつける
- * その上に、頭の上の「…」（字の色の2×2マスの点を三つ、2マスずつ空ける）の2行と、アンテナとの間の2行を足す
+ * 頭の上の印（「…」「！」）を、アンテナの上の真ん中に置いた形を作る
+ * 印は字の色。線の太さは2マス（「…」の点と同じ）。印とアンテナの間は2行空ける
  */
-const WAIT_DOTS = "..........KK..KK..KK..........";
-const WAIT_GAP = "..............................";
-const WAIT = [
-	WAIT_DOTS,
-	WAIT_DOTS,
-	WAIT_GAP,
-	WAIT_GAP,
-	...REST.map((row, y) =>
+const MARK_GAP = 2;
+
+function withMark(mark: readonly string[], base: readonly string[]): string[] {
+	const width = base[0]?.length ?? 0;
+	const centered = mark.map((row) => {
+		const left = Math.floor((width - row.length) / 2);
+		return ".".repeat(left) + row + ".".repeat(width - left - row.length);
+	});
+	return [...centered, ...Array<string>(MARK_GAP).fill(".".repeat(width)), ...base];
+}
+
+const DOTS_MARK = ["KK..KK..KK", "KK..KK..KK"];
+const BANG_MARK = ["KK", "KK", "KK", "KK", "..", "KK", "KK"];
+
+// 閉じた目を消し、指定した行に2マスの幅の開いた目を置いて、明かりをつける（目を開けた形）
+function openEyes(rows: readonly number[]): string[] {
+	return REST.map((row, y) =>
 		row
 			.split("")
 			.map((mark, x) => {
-				if (y >= 7 && y <= 9 && (x === 11 || x === 12 || x === 17 || x === 18)) return "O";
+				if (rows.includes(y) && (x === 11 || x === 12 || x === 17 || x === 18)) return "O";
 				if (mark === "E") return "S";
 				if (mark === "L") return x < 21 ? "Y" : "B";
 				return mark;
 			})
 			.join(""),
-	),
-];
+	);
+}
+
+// 待っている形。開いた目を黒い画面の上の端（3マスの高さ）に置いてアンテナを見上げさせ、頭の上に「…」を出す
+const WAIT = withMark(DOTS_MARK, openEyes([7, 8, 9]));
+
+// 注意している形。開いた目（5マスの高さ、児童画面の動いている形と同じ）の頭の上に「！」を出す
+const CAUTION = withMark(BANG_MARK, openEyes([9, 10, 11, 12, 13]));
 
 // 止まってしまった形。閉じた目（横線）を消して、同じ3マスの幅に×の目を置く
 const FAULT = REST.map((row, y) =>
@@ -91,15 +108,16 @@ const FAULT = REST.map((row, y) =>
 		.join(""),
 );
 
-export type RobotPose = "rest" | "wait" | "fault";
+export type RobotPose = "rest" | "wait" | "caution" | "fault";
 
 const POSES: Readonly<Record<RobotPose, readonly string[]>> = {
 	rest: REST,
 	wait: WAIT,
+	caution: CAUTION,
 	fault: FAULT,
 };
 
-// 絵の幅のマスの数（どの形も同じ）。高さは形ごとに違う（待っている形だけ、頭の上の「…」の分だけ高い）
+// 絵の幅のマスの数（どの形も同じ）。高さは形ごとに違う（待っている・注意している形は、頭の上の印の分だけ高い）
 const ROBOT_WIDTH = 30;
 
 // マスの種類ごとの色（CSSのクラス）
@@ -141,6 +159,7 @@ function runsOf(rows: readonly string[]): { tone: Tone; x: number; y: number; le
 const RUNS: Readonly<Record<RobotPose, ReturnType<typeof runsOf>>> = {
 	rest: runsOf(POSES.rest),
 	wait: runsOf(POSES.wait),
+	caution: runsOf(POSES.caution),
 	fault: runsOf(POSES.fault),
 };
 

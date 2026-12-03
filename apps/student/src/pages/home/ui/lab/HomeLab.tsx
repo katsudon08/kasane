@@ -306,7 +306,8 @@ function SkipButton({ onClick }: { onClick: () => void }) {
 }
 
 /*
- * 問題を飛ばす 1: 先生に確認したかを聞く。飛ばした問題は元に戻せないので、注意の黄色
+ * 問題を飛ばす 1: 先生に確認したかを聞く。飛ばした問題は元に戻せないので、注意の黄色の縁にする
+ * 印は、頭の上に「？」を出したロボット（先生に確認したかをたずねる）
  * 安全な側（まだ確認していない）を右の主ボタンにし、閉じるだけにする
  */
 function SkipAsk({ onConfirmed, onCancel }: { onConfirmed: () => void; onCancel: () => void }) {
@@ -314,7 +315,8 @@ function SkipAsk({ onConfirmed, onCancel }: { onConfirmed: () => void; onCancel:
 		<LabConfirm
 			label="問題を飛ばす確認"
 			tone="caution"
-			icon={<LabIcon name="skip" size={45} fallback={<SkipForward aria-hidden size={40} />} />}
+			robot="ask"
+			plainIcon={<SkipForward aria-hidden size={40} />}
 			message={
 				<>
 					<ruby>

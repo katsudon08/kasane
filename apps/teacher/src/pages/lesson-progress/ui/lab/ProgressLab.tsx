@@ -202,9 +202,8 @@ function CloseConfirm({ onClose, onContinue }: { onClose: () => void; onContinue
 			aria-label="授業を終えますか"
 		>
 			<div className={`${classes.sheet} ${labStyles.framed}`}>
-				<span className={`${classes.sheetIcon} ${labStyles.pixel}`}>
-					<ProgressIcon name="stop" size={36} />
-				</span>
+				{/* 児童画面の確認の板と同じく、頭の上に「！」を出したロボットで、もどせない操作の前の注意を伝える */}
+				<PixelRobot cell={3} pose="caution" />
 				<h2 className={classes.sheetTitle}>授業を終えますか</h2>
 				<p className={classes.sheetMessage}>
 					授業を終えると、児童のタブレットに「この授業は終わりました」と表示され、この授業の続きはできなくなります

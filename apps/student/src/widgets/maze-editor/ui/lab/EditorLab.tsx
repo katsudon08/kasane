@@ -449,19 +449,14 @@ function EditNotice({ reason }: { reason: EditError }) {
 	);
 }
 
-// 作っている途中で画面を離れようとしたときの確認。注意なので黄色の縁と、黄色の面の注意の印
+// 作っている途中で画面を離れようとしたときの確認。注意なので黄色の縁と、頭の上に「！」を出したロボット
 function LeaveConfirm({ onStay }: { onStay: () => void }) {
 	return (
 		<LabConfirm
 			label="迷路を作るのをやめる確認"
 			tone="caution"
-			icon={
-				<LabIcon
-					name="alert"
-					size={45}
-					fallback={<TriangleAlert aria-hidden size={40} strokeWidth={2.5} />}
-				/>
-			}
+			robot="caution"
+			plainIcon={<TriangleAlert aria-hidden size={40} strokeWidth={2.5} />}
 			message={
 				<>
 					まだ

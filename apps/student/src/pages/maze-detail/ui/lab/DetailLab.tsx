@@ -252,13 +252,14 @@ function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: (
 	);
 }
 
-// 「この迷路を消す」の確認。もどせない操作なので、赤い縁と、赤の面に白いごみ箱の印で注意を示す
+// 「この迷路を消す」の確認。もどせない操作なので、赤い縁と、頭の上に「！」を出したロボットで注意を示す
 function DeleteSheet({ onCancel }: { onCancel: () => void }) {
 	return (
 		<LabConfirm
 			label="迷路を消す確認"
 			tone="danger"
-			icon={<LabIcon name="trash" size={45} fallback={<Trash2 aria-hidden size={40} />} />}
+			robot="caution"
+			plainIcon={<Trash2 aria-hidden size={40} />}
 			message={
 				<>
 					この

@@ -20,8 +20,15 @@
 	background: rgb(13 20 28 / 0.55);
 }
 
-/* 高さは、中身で決まる大きさから偶数のpxに切り上げる（余った1pxは下のテープの下に入る） */
+/*
+ * 高さは、中身で決まる大きさから偶数のpxに切り上げる（余った1pxは下のテープの下に入る）
+ * --tilt: テープの傾き。動きが出るよう大きめにする（ユーザーの判断）
+ * --lift: テープの端が、画面の端で帯から浮く高さ（画面の幅の半分×傾きのtan）。整数のpxに丸める
+ */
 .band {
+	--tilt: 7deg;
+	--lift: round(50vw * tan(var(--tilt)), 1px);
+
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -40,32 +47,33 @@
 }
 
 /*
- * テープは中心で回すので、端ほど帯から浮く。浮く分（画面の幅の半分×傾きのtan）より多く帯に重ねて、隙間を作らない
- * 上は1.6°（tan≒0.028）で、画面の端で1.4vw浮く。下は1.2°（tan≒0.021）で1.05vw浮く
- * 重ねる幅は整数のpxに丸める（帯の中の主ボタンの位置が小数のpxにならないように）
+ * 上と下のテープは、どちらも左下から右上へ同じ角度（--tilt）で貼る（向きをそろえる。ユーザーの判断）
+ * テープは中心で回すので、端ほど帯から浮く。浮く分（--lift）より6px多く帯に重ねて、隙間を作らない
+ * 上は右の端、下は左の端が帯から浮き、反対の端は帯の中へ深く入る
+ * 重ねる幅は整数のpx（帯の中の主ボタンの位置が小数のpxにならないように）
  */
 .tape[data-at="top"] {
-	margin-bottom: round(-6px - 1.4vw, 1px);
-	transform: rotate(-1.6deg);
+	margin-bottom: calc(-6px - var(--lift));
+	transform: rotate(calc(-1 * var(--tilt)));
 	animation: tape-in-left 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .tape[data-at="bottom"] {
-	margin-top: round(-6px - 1.05vw, 1px);
-	transform: rotate(1.2deg);
+	margin-top: calc(-6px - var(--lift));
+	transform: rotate(calc(-1 * var(--tilt)));
 	animation: tape-in-right 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 /* 出てくるとき: 帯が上下に開き、テープが左右から貼られる */
 @keyframes tape-in-left {
 	from {
-		transform: translateX(-100%) rotate(-1.6deg);
+		transform: translateX(-100%) rotate(calc(-1 * var(--tilt)));
 	}
 }
 
 @keyframes tape-in-right {
 	from {
-		transform: translateX(100%) rotate(1.2deg);
+		transform: translateX(100%) rotate(calc(-1 * var(--tilt)));
 	}
 }
 
@@ -130,13 +138,20 @@
 	align-items: center;
 	gap: 24px;
 	/*
-	 * 上下は、テープが一番深くかぶる端（重ねた分＋浮く分）よりも、中身を内側に置く。どちらも整数のpxに丸める
-	 * 縦に並べた中身がテープに詰まって見えないよう、テープとの間をさらに24px空ける（ユーザーの判断）
+	 * 上下は、帯の真ん中でテープと中身の間が52px空くようにする（重ねた分の6px＋--liftに52pxを足す。ユーザーの判断で広げた量）
+	 * 中身は真ん中に寄っているので、テープが深く入る画面の端には中身がない
+	 * 左右は整数のpxに丸める
 	 */
-	padding: round(40px + 2.8vw, 1px) round(max(40px, 6vw), 1px);
+	padding: calc(58px + var(--lift)) round(max(40px, 6vw), 1px);
 	background: var(--wall);
 	color: var(--ink);
 	text-align: center;
+	/*
+	 * 地の上と下の縁を、テープと同じ傾きに切り取る（左が低く右が高い平行四辺形）
+	 * 水平のままだと、上のテープの左上と下のテープの右下に、地の三角形がはみ出して見える
+	 * 切り取る線は、どこでもテープの下に隠れる（上は左の端で2×--lift、下は右の端で2×--lift下げる）
+	 */
+	clip-path: polygon(0 calc(var(--lift) * 2), 100% 0, 100% calc(100% - var(--lift) * 2), 0 100%);
 	animation: body-open 200ms ease-out both;
 }
 

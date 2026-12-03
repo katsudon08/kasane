@@ -126,8 +126,11 @@
 	flex-direction: column;
 	align-items: center;
 	gap: 24px;
-	/* 上下は、テープが一番深くかぶる端（重ねた分＋浮く分）よりも、中身を内側に置く。どちらも整数のpxに丸める */
-	padding: round(16px + 2.8vw, 1px) round(max(40px, 6vw), 1px);
+	/*
+	 * 上下は、テープが一番深くかぶる端（重ねた分＋浮く分）よりも、中身を内側に置く。どちらも整数のpxに丸める
+	 * 縦に並べた中身がテープに詰まって見えないよう、テープとの間をさらに24px空ける（ユーザーの判断）
+	 */
+	padding: round(40px + 2.8vw, 1px) round(max(40px, 6vw), 1px);
 	color: #fff;
 	text-align: center;
 	animation: body-open 200ms ease-out both;

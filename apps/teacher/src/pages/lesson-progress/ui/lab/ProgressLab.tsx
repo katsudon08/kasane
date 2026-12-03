@@ -179,10 +179,16 @@ function SkeletonMonitor() {
 	);
 }
 
-// 児童がまだいないときの板
+/*
+ * 児童がまだいないときの板
+ * 上に、目を閉じて休んでいるロボットを置く（まだ誰も試験を始めていない。ホームの「開いている授業はありません」と同じ形）
+ */
 function Waiting({ title, children }: { title: string; children: string }) {
 	return (
 		<div className={`${classes.waiting} ${labStyles.monitor} ${labStyles.framed}`}>
+			<span className={classes.waitingRobot}>
+				<PixelRobot cell={3} pose="rest" />
+			</span>
 			<h2 className={classes.waitingTitle}>{title}</h2>
 			<p className={classes.waitingText}>{children}</p>
 		</div>

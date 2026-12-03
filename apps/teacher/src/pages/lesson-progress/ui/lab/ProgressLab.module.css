@@ -223,6 +223,20 @@
 	text-align: center;
 }
 
+/*
+ * 板の上のロボット（31マス×3px）を置く場所。題との間を、題と文の間より少し広げる（ホームの板と同じ）
+ * 板の幅は画面の幅で決まり、奇数のpxのときに真ん中に置くと、ロボットが0.5pxずれて段がにじむ
+ * 置く場所の幅を偶数のpxに切り捨てて板の左に寄せ、その真ん中に置く（ロボットの幅は90pxなので、整数のpxの位置に来る）
+ */
+.waitingRobot {
+	display: flex;
+	flex-shrink: 0;
+	align-self: flex-start;
+	justify-content: center;
+	width: round(down, 100%, 2px);
+	margin-bottom: 4px;
+}
+
 .waitingTitle {
 	margin: 0;
 	font-size: 24px;

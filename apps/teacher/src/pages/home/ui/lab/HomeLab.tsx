@@ -161,8 +161,10 @@ function SkeletonLesson() {
 
 /*
  * 一覧の代わりに出す板（まだない・読み込めなかった）。進み具合の「まだいない」の板と同じ作り
- * 読み込めなかったときは、アンテナを見上げ、頭の上に「…」を出してつながるのを待っているロボットを上に付けて、「まだない」と見分ける
- * 児童画面の読み込めないときと同じ形。注意の黄色の印は使わない（何かを間違えたわけではないので）
+ * どちらも上にロボットを置き、表情で見分ける
+ * - まだない: 目を閉じて休んでいるロボット（まだ何も動いていない。授業がおわりましたと同じ形、ユーザーの判断）
+ * - 読み込めなかった: アンテナを見上げ、頭の上に「…」を出してつながるのを待っているロボット
+ *   児童画面の読み込めないときと同じ形。注意の黄色の印は使わない（何かを間違えたわけではないので）
  */
 function Board({
 	alert = false,
@@ -180,11 +182,9 @@ function Board({
 			className={`${classes.board} ${labStyles.monitor} ${labStyles.framed}`}
 			role={alert ? "alert" : undefined}
 		>
-			{alert && (
-				<span className={classes.boardRobot}>
-					<PixelRobot cell={3} pose="wait" />
-				</span>
-			)}
+			<span className={classes.boardRobot}>
+				<PixelRobot cell={3} pose={alert ? "wait" : "rest"} />
+			</span>
 			<h2 className={classes.boardTitle}>{title}</h2>
 			<p className={classes.boardText}>{children}</p>
 			{action}

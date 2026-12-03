@@ -4,7 +4,9 @@
  *   このフォントは16pxの方眼で描かれているので、大きさは16pxの倍数にして、点をにじませない
  * - pixelを付けると、3Dの階の札と同じピクセルの字で描く（「1F」「5×5」のように、3Dの札とそろえたい札だけ）
  * - 入れない画面では、ふつうの字（Digits）で描く
- * size: ふつうの字の大きさ（px）。ドット絵のフォントとピクセルの字は、これに近い大きさにする
+ * size: ふつうの字の大きさ（1180×820の画面でのpx）。ドット絵のフォントとピクセルの字は、これに近い大きさにする
+ * どれも映す画面の大きさに合わせて --u で伸び縮みする
+ * - ドット絵のフォントは、1180×820では16pxの倍数、ほかの画面では8pxの倍数に丸める（1点が0.5pxの倍数になり、1pxに2画素の画面でにじまない）
  */
 import { Digits } from "./Digits";
 import { useSignature } from "./LabLook";
@@ -38,7 +40,9 @@ export function LabNumber({ value, size, trim = true, pixel = false, className }
 		return (
 			<span
 				className={[classes.display, classes.dotDigits, className].filter(Boolean).join(" ")}
-				style={{ fontSize }}
+				style={{
+					fontSize: `max(${DOT_GRID}px, round(var(--u, 1px) * ${fontSize}, ${DOT_GRID / 2}px))`,
+				}}
 			>
 				{value}
 			</span>

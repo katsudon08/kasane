@@ -1,3 +1,4 @@
+export { artStyle, cellLength } from "./art-size";
 export { Digits } from "./Digits";
 export { LabButton } from "./LabButton";
 export { LabCamera } from "./LabCamera";

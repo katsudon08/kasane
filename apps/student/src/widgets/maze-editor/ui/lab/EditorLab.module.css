@@ -7,17 +7,18 @@
 .screen {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	height: 100dvh;
-	min-height: 640px;
+	min-height: round(var(--u) * 640, 1px);
 	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
-	padding: 14px calc(18px + var(--odd-right)) calc(18px + var(--odd-bottom)) 18px;
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
 }
 
 .header {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: round(var(--u) * 12, 1px);
 }
 
 /*
@@ -35,38 +36,41 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 28px;
+	gap: round(var(--u) * 28, 1px);
 	min-height: 0;
-	padding-bottom: calc(14px + 64px + 14px - 18px);
+	padding-bottom: calc(
+		round(var(--u) * 14, 1px) + round(var(--u) * 64, 1px) + round(var(--u) * 14, 1px) -
+			round(var(--u) * 18, 1px)
+	);
 }
 
 .sizeQuestion {
 	margin: 0;
 	color: var(--ink);
-	font-size: 28px;
+	font-size: calc(var(--u) * 28);
 	font-weight: 700;
 	line-height: 1.6;
 }
 
 .sizeChoices {
 	display: flex;
-	gap: 24px;
+	gap: round(var(--u) * 24, 1px);
 }
 
 .sizeChoice {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 18px;
-	width: 340px;
-	padding: 24px 20px 28px;
-	border-width: 3px;
+	gap: round(var(--u) * 18, 1px);
+	width: round(var(--u) * 340, 1px);
+	padding: round(var(--u) * 24, 1px) round(var(--u) * 20, 1px) round(var(--u) * 28, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
-	border-radius: 20px;
+	border-radius: round(var(--u) * 20, 1px);
 	color: var(--ink);
 	font: inherit;
 	cursor: pointer;
@@ -80,11 +84,11 @@
 	display: grid;
 	align-items: center;
 	justify-items: center;
-	height: 300px;
+	height: round(var(--u) * 300, 1px);
 }
 
 .sizeMap {
-	--map-size: calc(var(--cells) * 42px);
+	--map-size: calc(var(--cells) * round(var(--u) * 42, 1px));
 
 	display: block;
 }
@@ -100,23 +104,23 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	/* 名前は20文字まで。入力欄とボタンの幅を取り、板を広げる */
-	width: 520px;
+	width: round(var(--u) * 520, 1px);
 	max-width: 100%;
 }
 
 .nameBox {
-	--p: 4px;
+	--p: round(var(--u) * 4, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	display: flex;
 	width: 100%;
-	min-height: 64px;
-	border-width: 2px;
+	min-height: round(var(--u) * 64, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 12px;
+	border-radius: round(var(--u) * 12, 1px);
 }
 
 /* 書いている間は、縁を青にして、今ここに字が入ることを示す */
@@ -127,12 +131,12 @@
 .nameInput {
 	width: 100%;
 	min-width: 0;
-	padding: 0 16px;
+	padding: 0 round(var(--u) * 16, 1px);
 	border: 0;
 	background: transparent;
 	color: var(--ink);
 	font: inherit;
-	font-size: 22px;
+	font-size: calc(var(--u) * 22);
 	font-weight: 700;
 	outline: none;
 }
@@ -142,20 +146,20 @@
 	display: grid;
 	flex: 1;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	gap: 18px;
+	gap: round(var(--u) * 18, 1px);
 	min-height: 0;
 }
 
 .board,
 .console {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	min-height: 0;
-	padding: 16px;
-	border-radius: 18px;
+	padding: round(var(--u) * 16, 1px);
+	border-radius: round(var(--u) * 18, 1px);
 	background: #fff;
 }
 
@@ -164,13 +168,13 @@
  * しょうさい画面の3Dの板と同じ、明るい灰色の地
  */
 .preview {
-	--p: 6px;
+	--p: round(var(--u) * 6, 1px);
 
 	position: relative;
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
 }
 
@@ -186,12 +190,12 @@
 	display: flex;
 	flex-shrink: 0;
 	justify-content: center;
-	gap: 10px;
+	gap: round(var(--u) * 10, 1px);
 }
 
 .tabs {
 	display: flex;
-	gap: 6px;
+	gap: round(var(--u) * 6, 1px);
 }
 
 /* 階・道具・足す減らすのボタンは、白い面に灰色の枠（副ボタンと同じ） */
@@ -204,14 +208,14 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 64px;
-	padding: 4px 12px;
-	border-width: 2px;
+	min-height: round(var(--u) * 64, 1px);
+	padding: round(var(--u) * 4, 1px) round(var(--u) * 12, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	color: var(--ink);
 	font: inherit;
-	font-size: 20px;
+	font-size: calc(var(--u) * 20);
 	font-weight: 700;
 	line-height: 1.4;
 	cursor: pointer;
@@ -219,18 +223,18 @@
 
 /* 階の切り替えの行は、押しやすいよう80pxの高さにする（足す・減らすは正方形） */
 .step {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 
-	width: 80px;
-	min-height: 80px;
+	width: round(var(--u) * 80, 1px);
+	min-height: round(var(--u) * 80, 1px);
 	padding: 0;
 }
 
 .tab {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 
-	width: 84px;
-	min-height: 80px;
+	width: round(var(--u) * 84, 1px);
+	min-height: round(var(--u) * 80, 1px);
 }
 
 /*
@@ -310,8 +314,8 @@
 }
 
 .gridCell:focus-visible {
-	outline: 4px solid var(--blue);
-	outline-offset: -4px;
+	outline: max(1px, round(var(--u) * 4, 1px)) solid var(--blue);
+	outline-offset: round(var(--u) * -4, 1px);
 }
 
 /* 道具は4つずつ2段に並べる（3Dの見本に高さを譲る）。2段の高さはそろえる */
@@ -319,7 +323,7 @@
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	grid-auto-rows: 1fr;
-	gap: 8px;
+	gap: round(var(--u) * 8, 1px);
 }
 
 /*
@@ -327,11 +331,11 @@
  * 3Dの見本に高さを譲るため、絵は36px、上下の余白と行の高さを詰める
  */
 .tool {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 
 	flex-direction: column;
-	gap: 2px;
-	padding: 6px 4px;
+	gap: round(var(--u) * 2, 1px);
+	padding: round(var(--u) * 6, 1px) round(var(--u) * 4, 1px);
 	line-height: 1.2;
 	text-align: center;
 }
@@ -341,14 +345,14 @@
 .toolName {
 	display: grid;
 	align-items: end;
-	min-height: 32px;
+	min-height: round(var(--u) * 32, 1px);
 }
 
 .toolIcon {
 	display: block;
 	flex-shrink: 0;
-	width: 36px;
-	height: 36px;
+	width: round(var(--u) * 36, 1px);
+	height: round(var(--u) * 36, 1px);
 }
 
 .toolIcon > svg {

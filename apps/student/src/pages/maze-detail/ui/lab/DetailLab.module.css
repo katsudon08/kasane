@@ -6,17 +6,18 @@
 .screen {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	height: 100dvh;
-	min-height: 640px;
+	min-height: round(var(--u) * 640, 1px);
 	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
-	padding: 14px calc(18px + var(--odd-right)) calc(18px + var(--odd-bottom)) 18px;
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
 }
 
 .header {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: round(var(--u) * 12, 1px);
 }
 
 /*
@@ -24,13 +25,13 @@
  * 角はプレイ画面のモニターと同じ大きさ
  */
 .stage {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 
 	position: relative;
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
-	border-radius: 18px;
+	border-radius: round(var(--u) * 18, 1px);
 	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
 }
 
@@ -45,7 +46,7 @@
 .actions {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: round(var(--u) * 12, 1px);
 }
 
 .actions[data-kind="tutorial"] {
@@ -53,12 +54,12 @@
 }
 
 .actions[data-kind="tutorial"] .play {
-	flex: 0 0 440px;
+	flex: 0 0 round(var(--u) * 440, 1px);
 }
 
 .actions[data-kind="maze"] .play {
 	flex: 1 1 0;
-	min-width: 280px;
+	min-width: round(var(--u) * 280, 1px);
 }
 
 /*
@@ -71,7 +72,7 @@
 
 /* 消すは、ほかの副ボタンから離す。印だけを赤くして注意を示す（色だけに頼らず、ごみ箱の形も添える） */
 .delete {
-	margin-right: 24px;
+	margin-right: round(var(--u) * 24, 1px);
 }
 
 .deleteIcon {
@@ -84,7 +85,7 @@
  */
 .qr {
 	display: block;
-	width: min(70dvh, 70vw, calc(100dvh - 310px));
+	width: min(70dvh, 70vw, calc(100dvh - round(var(--u) * 310, 1px)));
 	height: auto;
 	shape-rendering: crispEdges;
 }

@@ -7,18 +7,19 @@
 .screen {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	height: 100dvh;
-	min-height: 640px;
+	min-height: round(var(--u) * 640, 1px);
 	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
-	padding: 14px calc(18px + var(--odd-right)) calc(18px + var(--odd-bottom)) 18px;
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
 }
 
 /* 見出しの行: もどるボタン、案内板、カードの上限 */
 .header {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: round(var(--u) * 12, 1px);
 }
 
 /* カードの上限。補足なので面を付けず、数字だけを大きく太くする */
@@ -29,13 +30,13 @@
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
-	min-height: 64px;
-	padding: 0 16px;
-	border-width: 2px;
+	min-height: round(var(--u) * 64, 1px);
+	padding: 0 round(var(--u) * 16, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	color: var(--ink-soft);
-	font-size: 20px;
+	font-size: calc(var(--u) * 20);
 	line-height: 1.3;
 }
 
@@ -46,7 +47,7 @@
 .limitInner {
 	display: flex;
 	align-items: baseline;
-	gap: 6px;
+	gap: round(var(--u) * 6, 1px);
 }
 
 .limitInner > span {
@@ -56,7 +57,7 @@
 
 .limitCount {
 	color: var(--ink);
-	font-size: 36px;
+	font-size: calc(var(--u) * 36);
 	font-weight: 700;
 }
 
@@ -64,20 +65,20 @@
 	display: grid;
 	flex: 1;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	gap: 18px;
+	gap: round(var(--u) * 18, 1px);
 	min-height: 0;
 }
 
 /* 左: モニター。カメラ映像と迷路の3Dを重ねる */
 .monitor {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 
 	position: relative;
 	/* ミニマップの大きさを、モニターの幅の割合（cqw）で決めるため */
 	container-type: inline-size;
 	min-height: 0;
 	overflow: hidden;
-	border-radius: 18px;
+	border-radius: round(var(--u) * 18, 1px);
 	/* カメラ映像の代わり。教室の机の上を写したような、暗くぼやけた色 */
 	background:
 		radial-gradient(ellipse at 30% 70%, rgb(150 132 110 / 0.55), transparent 60%),
@@ -95,11 +96,11 @@
 /* 右上のミニマップ。地図のマス目が主役なので、板の丸みは控えめにする */
 .minimap {
 	/* 枠を含めた一辺。モニターの幅の3割まで。枠の太さは、エディタのマス目と同じ割合で地図の大きさに比例する */
-	--map-size: min(30cqw, 168px);
+	--map-size: min(30cqw, round(var(--u) * 168, 1px));
 
 	position: absolute;
-	top: 12px;
-	right: 12px;
+	top: round(var(--u) * 12, 1px);
+	right: round(var(--u) * 12, 1px);
 	pointer-events: none;
 }
 
@@ -115,28 +116,30 @@
 
 /* 右: 操作盤 */
 .console {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: round(var(--u) * 12, 1px);
 	min-height: 0;
-	padding: 16px;
-	border-radius: 18px;
+	padding: round(var(--u) * 16, 1px);
+	border-radius: round(var(--u) * 18, 1px);
 	background: #fff;
 }
 
 /* カードを差しておく受け皿。床のパネルと同じ方眼を薄く引く */
 .tray {
-	--p: 6px;
+	--p: round(var(--u) * 6, 1px);
 
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	background:
-		linear-gradient(rgb(0 0 0 / 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
-		linear-gradient(90deg, rgb(0 0 0 / 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
+		linear-gradient(rgb(0 0 0 / 0.03) round(var(--u), 1px), transparent round(var(--u), 1px)) 0 0 /
+			round(var(--u) * 28, 1px) round(var(--u) * 28, 1px),
+		linear-gradient(90deg, rgb(0 0 0 / 0.03) round(var(--u), 1px), transparent round(var(--u), 1px))
+			0 0 / round(var(--u) * 28, 1px) round(var(--u) * 28, 1px),
 		var(--steel-1);
 }
 
@@ -144,7 +147,7 @@
 .keys {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 10px;
+	gap: round(var(--u) * 10, 1px);
 }
 
 .wide {
@@ -158,14 +161,14 @@
 
 	display: flex;
 	align-items: center;
-	gap: 14px;
-	min-height: 84px;
-	padding: 10px 16px;
-	border-width: 2px;
+	gap: round(var(--u) * 14, 1px);
+	min-height: round(var(--u) * 84, 1px);
+	padding: round(var(--u) * 10, 1px) round(var(--u) * 16, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	color: var(--tone-edge);
-	font-size: 22px;
+	font-size: calc(var(--u) * 22);
 	font-weight: 700;
 	line-height: 1.5;
 }
@@ -183,14 +186,14 @@
 }
 
 .resultIcon {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
-	width: 56px;
-	height: 56px;
-	border-radius: 12px;
+	width: round(var(--u) * 56, 1px);
+	height: round(var(--u) * 56, 1px);
+	border-radius: round(var(--u) * 12, 1px);
 	background: var(--tone-edge);
 	color: #fff;
 }

@@ -6,6 +6,7 @@
  * - ロゴと一文は左上の台に載せ、二つのボタンは右下に置く。ダウンロードのボタンは右上
  *   ロゴは見本どおり左下にも置いてみたが、左上のほうがよいと言われた。台に載せる形は「大正解」と言われた
  * 地は壁の色（KASANEらしさを入れる画面ではドット）のまま
+ * ボタンとロゴの台は、ほかの画面と同じく --u（1180×820の画面での1px）で伸び縮みさせる。ロゴと絵は画面の幅に合わせる
  */
 .screen {
 	position: relative;
@@ -25,21 +26,21 @@
 /* 右上に、二つの選択肢から離して置く（副ボタン: 白い面に灰色の枠と濃い字） */
 .download {
 	position: absolute;
-	top: 18px;
-	right: 18px;
+	top: round(var(--u) * 18, 1px);
+	right: round(var(--u) * 18, 1px);
 	z-index: 1;
 }
 
 /* 二つの選択肢。右下に、同じ幅で横に並べる（左下のロゴの台と下の端をそろえる） */
 .choices {
 	position: absolute;
-	right: max(18px, 3vw);
-	bottom: max(18px, 5dvh);
+	right: max(round(var(--u) * 18, 1px), 3vw);
+	bottom: max(round(var(--u) * 18, 1px), 5dvh);
 	z-index: 1;
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 20px;
-	width: min(calc(100% - 36px), 540px);
+	gap: round(var(--u) * 20, 1px);
+	width: min(calc(100% - round(var(--u) * 36, 1px)), round(var(--u) * 540, 1px));
 }
 
 /* 幅が足りない画面では縦に並べ、授業に参加するを上にする */
@@ -51,9 +52,9 @@
 
 /* 主ボタンと同じ大きさと字（共通の部品のprimaryと同じ値）。重ねは付けない */
 .choices .choice {
-	gap: 12px;
-	min-height: 84px;
-	font-size: 26px;
+	gap: round(var(--u) * 12, 1px);
+	min-height: round(var(--u) * 84, 1px);
+	font-size: calc(var(--u) * 26);
 	font-weight: 700;
 }
 
@@ -64,27 +65,30 @@
  */
 .plateLayers {
 	position: absolute;
-	top: 18px;
+	--layer-step: round(var(--u) * 8, 1px);
+
+	top: round(var(--u) * 18, 1px);
 	/* 位置と大きさは整数のpxに丸める（小数のpxだと、台の面と重ねの層の境目に、混ざった色の1行が出る） */
-	left: round(max(18px, 3vw), 1px);
+	left: round(max(var(--u) * 18, 3vw), 1px);
 	z-index: 1;
-	filter: drop-shadow(8px 8px 0 var(--kasane-sky)) drop-shadow(8px 8px 0 var(--kasane-deep));
+	filter: drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-sky))
+		drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-deep));
 }
 
 .plate {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	display: grid;
 	justify-items: start;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	/* 幅は一文の文字の幅で決まり小数のpxになるので、整数のpxに切り上げる */
 	width: calc-size(fit-content, round(up, size, 1px));
-	padding: 22px 24px 18px;
-	border-width: 3px;
+	padding: round(var(--u) * 22, 1px) round(var(--u) * 24, 1px) round(var(--u) * 18, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
-	border-radius: 16px;
+	border-radius: round(var(--u) * 16, 1px);
 }
 
 /* ロゴ。画面の幅の28%（絵と同じく、画面の大きさに合わせて伸び縮みさせる）。幅と高さは整数のpxに丸める */
@@ -102,9 +106,9 @@
 .tagline {
 	margin: 0;
 	color: var(--ink);
-	font-size: 24px;
+	font-size: calc(var(--u) * 24);
 	font-weight: 700;
-	line-height: 40px;
+	line-height: round(var(--u) * 40, 1px);
 }
 
 /* 一文のまとまり。中では折り返さない */
@@ -127,27 +131,27 @@
 
 /*
  * 絵の箱（DashScene）。16:9の箱を、画面を覆う大きさにして真ん中に置く（4:3では左右を少し切り落とす）
- * --u: 箱の幅の1%。画面の幅の1%と、高さの16/9%の大きいほう
- * 箱の中の位置と大きさは、すべて --u で決める
+ * --box: 箱の幅の1%。画面の幅の1%と、高さの16/9%の大きいほう
+ * 箱の中の位置と大きさは、すべて --box で決める
  * --cell: ロボットのドット絵の1マス。36マスで箱の幅の53%（36マスは、キャタピラの横の三角を奥へ広げる前の絵の幅）
  *   広げたぶん（3マス）は左へずらし、16:9ではロボットの大きさを変えない
  *   ただし39マスで画面の幅の68%まで（4:3で、弾んだ頭の左上の角がロゴの台にかからないように）
  * --robot-width: ロボットの幅（39マス）
  * --robot-left: ロボットの左の端
  *   ロボットの右の端は、画面の右の端より1だけ内側にする（4:3では箱の左右が切れるので、顔が切れないよう左へ寄せる）
- *   画面の右の端は、箱の中では 50 * --u + 50vw
+ *   画面の右の端は、箱の中では 50 * --box + 50vw
  */
 .dash {
-	--u: max(1vw, calc(100dvh * 16 / 900));
-	--cell: min(calc(53 * var(--u) / 36), calc(68vw / 39));
+	--box: max(1vw, calc(100dvh * 16 / 900));
+	--cell: min(calc(53 * var(--box) / 36), calc(68vw / 39));
 	--robot-width: calc(39 * var(--cell));
-	--robot-left: calc(min(calc(99 * var(--u)), calc(49 * var(--u) + 50vw)) - var(--robot-width));
+	--robot-left: calc(min(calc(99 * var(--box)), calc(49 * var(--box) + 50vw)) - var(--robot-width));
 
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	width: calc(100 * var(--u));
-	height: calc(56.25 * var(--u));
+	width: calc(100 * var(--box));
+	height: calc(56.25 * var(--box));
 	transform: translate(-50%, -50%);
 }
 
@@ -160,7 +164,7 @@
  */
 .runner {
 	position: absolute;
-	top: max(calc(6 * var(--u)), calc(56 * var(--u) - 35 * var(--cell)));
+	top: max(calc(6 * var(--box)), calc(56 * var(--box) - 35 * var(--cell)));
 	left: var(--robot-left);
 	width: var(--robot-width);
 	height: calc(var(--cell) * 35);

@@ -40,7 +40,7 @@
 .tape {
 	position: relative;
 	z-index: 1;
-	height: 52px;
+	height: round(var(--u) * 52, 1px);
 	margin-inline: -5vw;
 	overflow: hidden;
 	white-space: nowrap;
@@ -53,13 +53,13 @@
  * 重ねる幅は整数のpx（帯の中の主ボタンの位置が小数のpxにならないように）
  */
 .tape[data-at="top"] {
-	margin-bottom: calc(-6px - var(--lift));
+	margin-bottom: calc(round(var(--u) * -6, 1px) - var(--lift));
 	transform: rotate(calc(-1 * var(--tilt)));
 	animation: tape-in-left 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .tape[data-at="bottom"] {
-	margin-top: calc(-6px - var(--lift));
+	margin-top: calc(round(var(--u) * -6, 1px) - var(--lift));
 	transform: rotate(calc(-1 * var(--tilt)));
 	animation: tape-in-right 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -93,38 +93,39 @@
 
 /* 規制線のテープ: 黄色の地に黒い字と、上下の黒い線 */
 .band[data-kind="failure"] .tape {
-	border-block: 4px solid #1d2126;
+	border-block: max(1px, round(var(--u) * 4, 1px)) solid #1d2126;
 	background: #f5c400;
 	color: #1d2126;
 	/* ドット絵のフォント。32px（1マス2px）で描く */
-	font-size: 32px;
+	font-size: calc(var(--u) * 32);
 	letter-spacing: 0.1em;
-	line-height: 44px;
+	line-height: round(var(--u) * 44, 1px);
 }
 
 .tapeWord {
 	display: inline-block;
-	padding: 0 18px;
+	padding: 0 round(var(--u) * 18, 1px);
 }
 
 /* 言葉と言葉の間の黒い四角（ピクセルの点） */
 .tapeWord::after {
 	display: inline-block;
-	width: 10px;
-	height: 10px;
-	margin-left: 36px;
+	width: round(var(--u) * 10, 1px);
+	height: round(var(--u) * 10, 1px);
+	margin-left: round(var(--u) * 36, 1px);
 	background: #1d2126;
 	/* 四角の中央を、字の形の中央（ベースラインから0.38em上）にそろえる */
-	vertical-align: calc(0.38em - 5px);
+	vertical-align: calc(0.38em - calc(var(--u) * 5));
 	content: "";
 }
 
 /* ゴールのテープ: 白と黒のマス（1マス14px）のチェッカーフラッグ */
 .band[data-kind="goal"] .tape {
-	height: 50px;
-	border-block: 4px solid #1d2126;
+	height: round(var(--u) * 50, 1px);
+	border-block: max(1px, round(var(--u) * 4, 1px)) solid #1d2126;
 	background:
-		conic-gradient(#1d2126 25%, #fff 0 50%, #1d2126 0 75%, #fff 0) 0 0 / 28px 28px,
+		conic-gradient(#1d2126 25%, #fff 0 50%, #1d2126 0 75%, #fff 0) 0 0 / round(var(--u) * 28, 1px)
+			round(var(--u) * 28, 1px),
 		#fff;
 }
 
@@ -136,13 +137,14 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 24px;
+	gap: round(var(--u) * 24, 1px);
 	/*
 	 * 上下は、帯の真ん中でテープと中身の間が52px空くようにする（重ねた分の6px＋--liftに52pxを足す。ユーザーの判断で広げた量）
 	 * 中身は真ん中に寄っているので、テープが深く入る画面の端には中身がない
 	 * 左右は整数のpxに丸める
 	 */
-	padding: calc(58px + var(--lift)) round(max(40px, 6vw), 1px);
+	padding: calc(round(var(--u) * 58, 1px) + var(--lift))
+		round(max(round(var(--u) * 40, 1px), 6vw), 1px);
 	background: var(--wall);
 	color: var(--ink);
 	text-align: center;
@@ -184,9 +186,9 @@
 	box-sizing: border-box;
 	margin: 0;
 	padding-inline: max(0px, (100% - 40em) / 2);
-	font-size: 28px;
+	font-size: calc(var(--u) * 28);
 	font-weight: 700;
-	line-height: 44px;
+	line-height: round(var(--u) * 44, 1px);
 	/* 文節の切れ目で折り返す（「あ／たり」のように言葉の途中で切らない） */
 	word-break: auto-phrase;
 	text-wrap: pretty;
@@ -198,18 +200,18 @@
  */
 .band[data-kind="goal"] .message {
 	/* ドット絵のフォント。48px（1マス3px）で描く。行の高さ76pxで、ルビ込みの1行が84px */
-	font-size: 48px;
-	line-height: 76px;
+	font-size: calc(var(--u) * 48);
+	line-height: round(var(--u) * 76, 1px);
 	/*
 	 * 太字（右へ1マスずらした字）と、その太字を右下へ1マス・2マスずらした水色と濃い青の層
 	 * 影は字の形だけから作られるので、層にも太字の分（右へ1マス）を足す
 	 */
 	text-shadow:
-		3px 0 0 currentColor,
-		3px 3px 0 var(--kasane-sky),
-		6px 3px 0 var(--kasane-sky),
-		6px 6px 0 var(--kasane-deep),
-		9px 6px 0 var(--kasane-deep);
+		round(var(--u) * 3, 1px) 0 0 currentColor,
+		round(var(--u) * 3, 1px) round(var(--u) * 3, 1px) 0 var(--kasane-sky),
+		round(var(--u) * 6, 1px) round(var(--u) * 3, 1px) 0 var(--kasane-sky),
+		round(var(--u) * 6, 1px) round(var(--u) * 6, 1px) 0 var(--kasane-deep),
+		round(var(--u) * 9, 1px) round(var(--u) * 6, 1px) 0 var(--kasane-deep);
 }
 
 /* ルビは小さいので重ねない（にじんで読めなくなる） */
@@ -224,5 +226,5 @@
 }
 
 .action > * {
-	width: min(360px, 100%);
+	width: min(round(var(--u) * 360, 1px), 100%);
 }

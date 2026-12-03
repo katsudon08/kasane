@@ -7,9 +7,9 @@
 .screen {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: round(var(--u) * 20, 1px);
 	min-height: 100dvh;
-	padding: 18px 24px 28px;
+	padding: round(var(--u) * 18, 1px) round(var(--u) * 24, 1px) round(var(--u) * 28, 1px);
 }
 
 /*
@@ -20,11 +20,11 @@
 	display: flex;
 	align-items: center;
 	align-self: flex-start;
-	min-height: 56px;
-	padding: 6px 20px;
-	border-radius: 999px;
+	min-height: round(var(--u) * 56, 1px);
+	padding: round(var(--u) * 6, 1px) round(var(--u) * 20, 1px);
+	border-radius: round(var(--u) * 999, 1px);
 	background: #fff;
-	font-size: 24px;
+	font-size: calc(var(--u) * 24);
 	font-weight: 700;
 	line-height: 1.3;
 }
@@ -32,7 +32,7 @@
 .section {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: round(var(--u) * 10, 1px);
 }
 
 /* 見出しの行。見出しは左、ボタンは右端 */
@@ -40,13 +40,13 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
-	min-height: 64px;
+	gap: round(var(--u) * 12, 1px);
+	min-height: round(var(--u) * 64, 1px);
 }
 
 .sectionTitle {
 	margin: 0;
-	font-size: 28px;
+	font-size: calc(var(--u) * 28);
 	font-weight: 700;
 	line-height: 1.3;
 }
@@ -58,15 +58,15 @@
 .note {
 	margin: 0;
 	color: var(--ink-soft);
-	font-size: 20px;
+	font-size: calc(var(--u) * 20);
 	line-height: 1.5;
 	white-space: nowrap;
 }
 
 .note svg {
 	display: inline-block;
-	margin-right: 8px;
-	vertical-align: calc(0.38em - 12px);
+	margin-right: round(var(--u) * 8, 1px);
+	vertical-align: calc(0.38em - calc(var(--u) * 12));
 }
 
 .note[data-tone="go"] {
@@ -76,13 +76,13 @@
 
 /* 横に送る棚。白い板の端が、送れる範囲を示す */
 .shelf {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 
 	display: flex;
-	gap: 12px;
-	padding: 14px;
+	gap: round(var(--u) * 12, 1px);
+	padding: round(var(--u) * 14, 1px);
 	overflow-x: auto;
-	border-radius: 18px;
+	border-radius: round(var(--u) * 18, 1px);
 	background: #fff;
 }
 
@@ -91,19 +91,19 @@
  * 上にサムネイル（高さ140px）、その右上に状態の印、下に名前（高さ42px）
  */
 .card {
-	--p: 7px;
+	--p: round(var(--u) * 7, 1px);
 	--frame-edge: var(--steel-2);
 	--frame-face: #fff;
 
 	display: flex;
-	flex: 0 0 236px;
+	flex: 0 0 round(var(--u) * 236, 1px);
 	flex-direction: column;
-	gap: 8px;
-	width: 236px;
-	padding: 10px;
-	border-width: 2px;
+	gap: round(var(--u) * 8, 1px);
+	width: round(var(--u) * 236, 1px);
+	padding: round(var(--u) * 10, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 16px;
+	border-radius: round(var(--u) * 16, 1px);
 	color: var(--ink);
 	font: inherit;
 	text-align: left;
@@ -112,21 +112,21 @@
 
 /* 重ねを付けた主のカードを包む要素。棚の中で、カードと同じ幅を取る。重ねはカードの角の段（7px）ずつずらす */
 .cardSlot {
-	--layer-step: 7px;
+	--layer-step: round(var(--u) * 7, 1px);
 
-	flex: 0 0 236px;
+	flex: 0 0 round(var(--u) * 236, 1px);
 }
 
 /* サムネイル。真ん中に番号・地図・アイコンを置く */
 .thumb {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 
 	position: relative;
 	display: grid;
 	place-items: center;
-	height: 140px;
+	height: round(var(--u) * 140, 1px);
 	overflow: hidden;
-	border-radius: 10px;
+	border-radius: round(var(--u) * 10, 1px);
 	background: var(--steel-1);
 	color: var(--ink-soft);
 }
@@ -136,7 +136,7 @@
  * 枠の太さは、エディタのマス目と同じ割合で地図の大きさに比例する（地図の絵には丸みを付けない。付けると四隅のマスが欠ける）
  */
 .thumbFrame {
-	--map-size: 140px;
+	--map-size: round(var(--u) * 140, 1px);
 
 	display: block;
 }
@@ -150,12 +150,12 @@
 /* 状態の印。どのカードでもサムネイルの右上の同じ場所 */
 .mark {
 	position: absolute;
-	top: 10px;
-	right: 10px;
+	top: round(var(--u) * 10, 1px);
+	right: round(var(--u) * 10, 1px);
 	display: grid;
 	place-items: center;
-	width: 28px;
-	height: 28px;
+	width: round(var(--u) * 28, 1px);
+	height: round(var(--u) * 28, 1px);
 }
 
 /*
@@ -164,12 +164,12 @@
  */
 .name {
 	display: block;
-	height: 42px;
-	padding: 0 4px;
+	height: round(var(--u) * 42, 1px);
+	padding: 0 round(var(--u) * 4, 1px);
 	overflow: hidden;
-	font-size: 20px;
+	font-size: calc(var(--u) * 20);
 	font-weight: 700;
-	line-height: 42px;
+	line-height: round(var(--u) * 42, 1px);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -178,19 +178,19 @@
 .level {
 	display: flex;
 	align-items: baseline;
-	gap: 6px;
+	gap: round(var(--u) * 6, 1px);
 	color: var(--ink);
 }
 
 .tutorialNumber {
-	font-size: 56px;
+	font-size: calc(var(--u) * 56);
 	font-weight: 700;
 }
 
 /* 「Lv.」。字の高さだけを箱にして、番号とベースラインでそろえる */
 .levelLabel {
 	display: block;
-	font-size: 28px;
+	font-size: calc(var(--u) * 28);
 	font-weight: 700;
 	line-height: 1;
 	text-box: trim-both cap alphabetic;
@@ -198,7 +198,7 @@
 
 /* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
 [data-signature="true"] .levelLabel {
-	font-size: 32px;
+	font-size: calc(var(--u) * 32);
 }
 
 /*
@@ -207,15 +207,15 @@
  * 余白の差の半分だけずらす（このフォントの数字の右の余白は、「1」が0.152em、「4」が0.002em、ほかは0.028em。番号は64px）
  */
 [data-signature="true"] .level {
-	translate: -0.55px 0;
+	translate: calc(var(--u) * -0.55) 0;
 }
 
 [data-signature="true"] .level[data-digit="1"] {
-	translate: 3.4px 0;
+	translate: calc(var(--u) * 3.4) 0;
 }
 
 [data-signature="true"] .level[data-digit="4"] {
-	translate: -1.4px 0;
+	translate: calc(var(--u) * -1.4) 0;
 }
 
 /* クリア済み: 黄色の星 */
@@ -271,20 +271,20 @@
 .headGroup {
 	display: flex;
 	align-items: baseline;
-	gap: 18px;
+	gap: round(var(--u) * 18, 1px);
 	min-width: 0;
 }
 
 /* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
 [data-signature="true"] .sectionTitle {
-	font-size: 32px;
+	font-size: calc(var(--u) * 32);
 }
 
 /* 問題を飛ばす: 始める問題の並び。板の幅いっぱいに2列で並べる（左から右、上から下の順） */
 .skipTargets {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
-	gap: 8px;
+	gap: round(var(--u) * 8, 1px);
 	width: 100%;
 }
 
@@ -294,21 +294,21 @@
 }
 
 .skipTarget {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	display: flex;
 	align-items: center;
-	gap: 16px;
-	min-height: 64px;
-	padding: 6px 18px;
-	border-width: 2px;
+	gap: round(var(--u) * 16, 1px);
+	min-height: round(var(--u) * 64, 1px);
+	padding: round(var(--u) * 6, 1px) round(var(--u) * 18, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	color: var(--ink);
 	font: inherit;
-	font-size: 22px;
+	font-size: calc(var(--u) * 22);
 	font-weight: 700;
 	line-height: 1.6;
 	text-align: left;
@@ -326,7 +326,7 @@
 /* 「Lv.」と番号。ホームのカードと同じく、ドット絵のフォント（32px） */
 .skipLevel {
 	flex-shrink: 0;
-	min-width: 72px;
+	min-width: round(var(--u) * 72, 1px);
 }
 
 /*
@@ -334,6 +334,6 @@
  * 52pxなら、選ぶものは68px、並び全体は偶数のpx（68＋8＋68＋8＋64）になる
  */
 [data-signature="true"] .skipLevel {
-	font-size: 32px;
-	line-height: 52px;
+	font-size: calc(var(--u) * 32);
+	line-height: round(var(--u) * 52, 1px);
 }

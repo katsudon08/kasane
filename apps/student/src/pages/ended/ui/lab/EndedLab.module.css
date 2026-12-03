@@ -6,9 +6,10 @@
 	display: flex;
 	flex-direction: column;
 	height: 100dvh;
-	min-height: 640px;
+	min-height: round(var(--u) * 640, 1px);
 	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
-	padding: 14px calc(18px + var(--odd-right)) calc(18px + var(--odd-bottom)) 18px;
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
 }
 
 /* ロボット・知らせ・ボタンを、画面の上下左右の真ん中に縦に並べる */
@@ -30,8 +31,8 @@
 .robot {
 	display: grid;
 	place-items: end center;
-	height: 156px;
-	margin-bottom: 24px;
+	height: round(var(--u) * 156, 1px);
+	margin-bottom: round(var(--u) * 24, 1px);
 	color: var(--ink-soft);
 }
 
@@ -41,18 +42,18 @@
  * 行の高さは、ルビが収まり、どちらのフォントでも見出しの高さが整数のpx（56px）になる値にする（1.6だと54.19px）
  */
 .title {
-	--title-size: 30px;
+	--title-size: calc(var(--u) * 30);
 
-	margin: 0 0 40px;
+	margin: 0 0 round(var(--u) * 40, 1px);
 	color: var(--ink);
 	font-size: var(--title-size);
 	font-weight: 700;
-	line-height: 56px;
+	line-height: round(var(--u) * 56, 1px);
 	text-align: center;
 }
 
 [data-signature="true"] .title {
-	--title-size: 32px;
+	--title-size: calc(var(--u) * 32);
 }
 
 .title rt {
@@ -62,11 +63,11 @@
 /* 主ボタンと副ボタン。授業に参加するの主ボタンと同じ幅にする */
 .actions {
 	display: grid;
-	gap: 16px;
-	width: min(640px, 100%);
+	gap: round(var(--u) * 16, 1px);
+	width: min(round(var(--u) * 640, 1px), 100%);
 }
 
 /* 主ボタンの重ねは下へ10px（5px×2層）はみ出すので、その分だけ広げて、見えるすき間を16pxにそろえる */
 [data-signature="true"] .actions {
-	gap: 26px;
+	gap: round(var(--u) * 26, 1px);
 }

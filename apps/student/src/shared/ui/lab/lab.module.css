@@ -8,6 +8,10 @@
  *   - 2: 内容（24px・太字・黒）
  *   - 3: 副ボタン・番号・補足（20px・細字）。副ボタンは白い面に灰色の枠と濃い字にして、押せないボタンと見分けられるようにする
  * - タップできる部分は64px四方以上、文字は20px以上
+ * - 大きさは --u（横長のタブレット1180×820の画面での1px）を掛けて書く
+ *   --u は画面の大きさに合わせて変え、パソコン（1280×720〜1920×1080）や4:3のタブレット（1024×768）にも、同じ割合で映す
+ *   1180×820より小さい画面では字や押す部分も小さくなる（1280×720や1024×768では0.87倍。字は17px台、押す部分は56px前後）
+ *   余白・枠の太さ・ピクセルの角の段・重ねのずれ・ピクセル絵は、round()で整数のpxにそろえる（枠や階段の縁がぼやけないように）
  */
 
 /* 画面の一番外に付けて、色の決まりを配る */
@@ -30,8 +34,13 @@
 	--red-soft: #fde7e6;
 	--kasane-sky: #4dabf7;
 	--kasane-deep: #1452a8;
+	/*
+	 * 横長のタブレット（1180×820）の画面での1px。画面の大きさに合わせ、横と縦の、縮める割合の小さいほうにする
+	 * 16:9の画面では横が、4:3の画面では縦が余るので、並びはその向きに広げる
+	 */
+	--u: min(calc(100dvh / 820), calc(100vw / 1180));
 	/* ピクセルの角の1段の大きさ。部品ごとに上書きする */
-	--p: 4px;
+	--p: round(var(--u) * 4, 1px);
 	/*
 	 * 画面の幅や高さが奇数のpxのときだけ1px、偶数のときは0になる値
 	 * 画面の一番外の要素の右と下のpaddingに足すと、中身の幅と高さが偶数のpxになり、真ん中に置いた主ボタンが整数のpxの位置に来る
@@ -43,6 +52,15 @@
 
 	background: var(--wall);
 	color: var(--ink);
+}
+
+/*
+ * 縦の割合で伸び縮みさせる画面（ホーム）。中身を横に送る棚にしていて、横が狭くても並びが崩れない画面に付ける
+ * 4:3の画面でも、1180×820と同じ割合で画面の下の端まで使う（横の割合に合わせると、下に大きな余白が出る）
+ * 横は1024×768の幅（1180×820の画面で1093px）までにする
+ */
+.root[data-fit="height"] {
+	--u: min(calc(100dvh / 820), calc(100vw / 1024));
 }
 
 /*
@@ -128,8 +146,14 @@
 	 * 段と違う幅でずらすと、右上と左下で、層の階段が部品の階段から外れて細い切れ端が出る
 	 * 段の違う部品を包むときは、包む要素で --layer-step を決める
 	 */
-	filter: drop-shadow(var(--layer-step, 5px) var(--layer-step, 5px) 0 var(--kasane-sky))
-		drop-shadow(var(--layer-step, 5px) var(--layer-step, 5px) 0 var(--kasane-deep));
+	filter: drop-shadow(
+			var(--layer-step, round(var(--u) * 5, 1px)) var(--layer-step, round(var(--u) * 5, 1px)) 0
+				var(--kasane-sky)
+		)
+		drop-shadow(
+			var(--layer-step, round(var(--u) * 5, 1px)) var(--layer-step, round(var(--u) * 5, 1px)) 0
+				var(--kasane-deep)
+		);
 }
 
 /*
@@ -146,7 +170,12 @@
  */
 .root[data-signature="true"] {
 	background:
-		radial-gradient(circle, rgb(23 48 90 / 0.09) 1px, transparent 1.4px) 0 0 / 8px 8px,
+		radial-gradient(
+				circle,
+				rgb(23 48 90 / 0.09) round(var(--u), 1px),
+				transparent calc(var(--u) * 1.4)
+			)
+			0 0 / round(var(--u) * 8, 1px) round(var(--u) * 8, 1px),
 		var(--wall);
 }
 
@@ -176,7 +205,7 @@
  * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける（薄い面だけの副ボタンは、押せないように見えた）
  */
 .button {
-	--p: 5px;
+	--p: round(var(--u) * 5, 1px);
 	--face: #fff;
 	--edge: var(--steel-3);
 	--text: #3d4751;
@@ -186,16 +215,16 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
-	min-height: 64px;
-	padding: 6px 12px;
+	gap: round(var(--u) * 8, 1px);
+	min-height: round(var(--u) * 64, 1px);
+	padding: round(var(--u) * 6, 1px) round(var(--u) * 12, 1px);
 	/* 枠の色と面の色はframedが付ける（border-colorを上書きしないよう、太さと線の種類だけを書く） */
-	border-width: 2px;
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	color: var(--text);
 	font: inherit;
-	font-size: 20px;
+	font-size: calc(var(--u) * 20);
 	line-height: 1.2;
 	cursor: pointer;
 }
@@ -224,9 +253,9 @@
 
 /* 主ボタン（1段目）: 高く、太字の文字と色の面 */
 .primary {
-	gap: 12px;
-	min-height: 84px;
-	font-size: 26px;
+	gap: round(var(--u) * 12, 1px);
+	min-height: round(var(--u) * 84, 1px);
+	font-size: calc(var(--u) * 26);
 	font-weight: 700;
 }
 
@@ -271,21 +300,33 @@
  * 値は大きさ30pxのときの、lucideの絵の左右の余白（シェブロンは左右とも約9px、再生の三角は左5px・右2.5px、一時停止は左右5px）
  */
 .chevronIcon {
-	margin-inline: -9px;
+	margin-inline: round(var(--u) * -9, 1px);
 }
 
 .playIcon {
-	margin-right: -2.5px;
-	margin-left: -5px;
+	margin-right: calc(var(--u) * -2.5);
+	margin-left: round(var(--u) * -5, 1px);
 }
 
 .pauseIcon {
-	margin-inline: -5px;
+	margin-inline: round(var(--u) * -5, 1px);
 }
 
-/* ボタンの中のピクセル絵のアイコン（27px）。再生・一時停止・山形は、9マスの左右2マスずつ（6px）が空いているので打ち消す */
+/*
+ * ピクセル絵（アイコン・ロボット・ピクセルの字）の大きさ。部品（art-size.ts）が、--u から計算した幅と高さを変数に入れる
+ * styleに直接書かずにクラスで付け、画面ごとのCSSで大きさを決め直せるようにする（入口のロボットは、絵の箱いっぱいに広げる）
+ */
+.pixelArt {
+	width: var(--art-width);
+	height: var(--art-height);
+}
+
+/*
+ * ボタンの中のピクセル絵のアイコン（27px）。再生・一時停止・山形は、9マスの左右2マスずつ（6px）が空いているので打ち消す
+ * アイコンの大きさは9pxの倍数に丸めるので（LabIcon）、打ち消す幅も丸めた大きさの2マス分にする
+ */
 .pixelInButton {
-	margin-inline: -6px;
+	margin-inline: calc(max(9px, round(var(--u) * 27, 9px)) * -2 / 9);
 }
 
 .layers > .button {
@@ -322,11 +363,11 @@
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
-	width: 64px;
-	height: 64px;
+	width: round(var(--u) * 64, 1px);
+	height: round(var(--u) * 64, 1px);
 	padding: 0;
 	border: none;
-	border-radius: 14px;
+	border-radius: round(var(--u) * 14, 1px);
 	background: transparent;
 	color: var(--ink);
 	cursor: pointer;
@@ -342,12 +383,12 @@
  * BIZ UDPGothicの字の形の中央は、かな・漢字・数字とも、ベースラインから約0.38em上にある
  */
 .sign {
-	--title-size: 30px;
+	--title-size: calc(var(--u) * 30);
 
 	flex: 1;
 	min-width: 0;
 	margin: 0;
-	padding: 0 4px;
+	padding: 0 round(var(--u) * 4, 1px);
 	overflow: hidden;
 	color: var(--ink);
 	font-size: var(--title-size);
@@ -364,32 +405,32 @@
  * 紺の面にしていたが、色が増えて、伝えたいことが分からなくなるのでやめた
  */
 .signNumber {
-	--p: 4px;
+	--p: round(var(--u) * 4, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: var(--wall);
 
 	display: inline-block;
 	box-sizing: border-box;
-	min-width: 44px;
-	height: 44px;
-	margin-right: 14px;
-	padding: 0 10px;
+	min-width: round(var(--u) * 44, 1px);
+	height: round(var(--u) * 44, 1px);
+	margin-right: round(var(--u) * 14, 1px);
+	padding: 0 round(var(--u) * 10, 1px);
 	overflow: hidden;
 	/* 枠の色と面の色はframedが付ける */
-	border-width: 2px;
+	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: 10px;
+	border-radius: round(var(--u) * 10, 1px);
 	color: var(--ink);
-	font-size: 28px;
-	line-height: 40px;
+	font-size: calc(var(--u) * 28);
+	line-height: round(var(--u) * 40, 1px);
 	text-align: center;
-	vertical-align: calc(0.38 * var(--title-size) - 22px);
+	vertical-align: calc(0.38 * var(--title-size) - calc(var(--u) * 22));
 }
 
 /* 札の中の「Lv.」。番号より小さくし、番号と同じ行に置く */
 .signLevelLabel {
-	margin-right: 2px;
-	font-size: 20px;
+	margin-right: round(var(--u) * 2, 1px);
+	font-size: calc(var(--u) * 20);
 }
 
 /*
@@ -400,33 +441,33 @@
 	display: flex;
 	align-items: baseline;
 	justify-content: center;
-	margin-top: calc((40px - 32px * 0.787) / 2);
+	margin-top: calc((round(var(--u) * 40, 1px) - round(var(--u) * 32, 1px) * 0.787) / 2);
 }
 
 /* 数字ごとの右の余白の違い（「1」は広く、「4」は狭い）で形が左右に寄る分を、半分だけずらして札の真ん中に置く */
 [data-signature="true"] .signLevel {
-	translate: -0.5px 0;
+	translate: calc(var(--u) * -0.5) 0;
 }
 
 [data-signature="true"] .signLevel[data-digit="1"] {
-	translate: 1.5px 0;
+	translate: calc(var(--u) * 1.5) 0;
 }
 
 [data-signature="true"] .signLevel[data-digit="4"] {
-	translate: -0.8px 0;
+	translate: calc(var(--u) * -0.8) 0;
 }
 
 [data-signature="true"] .signLevelLabel {
 	display: block;
 	/* 20pxの決まりより大きく、1点が1.5px（タブレットでは3画素）になる24px */
-	font-size: 24px;
+	font-size: calc(var(--u) * 24);
 	line-height: 1;
 	text-box: trim-both cap alphabetic;
 }
 
 /* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
 [data-signature="true"] .sign {
-	--title-size: 32px;
+	--title-size: calc(var(--u) * 32);
 }
 
 /*
@@ -451,7 +492,7 @@
 }
 
 .sheet {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 	--tone-face: var(--steel-3);
@@ -460,20 +501,20 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 20px;
+	gap: round(var(--u) * 20, 1px);
 	width: calc-size(fit-content, round(up, size, 2px));
 	height: calc-size(auto, round(up, size, 2px));
 	/* 文言（24px・25字ほど）が1行に収まる幅 */
-	max-width: round(down, min(720px, 100vw - 48px), 2px);
-	padding: 28px 36px 32px;
-	border-width: 3px;
+	max-width: round(down, min(round(var(--u) * 720, 1px), 100vw - round(var(--u) * 48, 1px)), 2px);
+	padding: round(var(--u) * 28, 1px) round(var(--u) * 36, 1px) round(var(--u) * 32, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
-	border-radius: 20px;
+	border-radius: round(var(--u) * 20, 1px);
 }
 
 /* 選ぶもの（「Lv.6 かぎを取ってゴールしよう」の形）を2列に並べられる幅 */
 .sheet[data-wide] {
-	max-width: round(down, min(880px, 100vw - 48px), 2px);
+	max-width: round(down, min(round(var(--u) * 880, 1px), 100vw - round(var(--u) * 48, 1px)), 2px);
 }
 
 .sheet[data-tone="danger"] {
@@ -496,9 +537,9 @@
 .sheetMessage {
 	margin: 0;
 	color: var(--ink);
-	font-size: 24px;
+	font-size: calc(var(--u) * 24);
 	font-weight: 700;
-	line-height: 40px;
+	line-height: round(var(--u) * 40, 1px);
 	text-align: center;
 }
 
@@ -507,13 +548,13 @@
  * KASANEらしさを入れる画面では、ロボット（31マスに頭の上の印の9マスを足した40マス×3px＝120px）を置く。高さは偶数のpx
  */
 .sheetIcon {
-	--p: 6px;
+	--p: round(var(--u) * 6, 1px);
 
 	display: grid;
 	place-items: center;
-	width: 72px;
-	height: 72px;
-	border-radius: 16px;
+	width: round(var(--u) * 72, 1px);
+	height: round(var(--u) * 72, 1px);
+	border-radius: round(var(--u) * 16, 1px);
 	background: var(--tone-face);
 	color: var(--tone-text);
 }
@@ -523,7 +564,7 @@
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	align-items: center;
-	gap: 16px;
+	gap: round(var(--u) * 16, 1px);
 	width: 100%;
 }
 
@@ -570,17 +611,21 @@
  * KASANEらしさを入れない画面では、縞のかわりに黄色の太い枠にする
  */
 .noticeCard {
-	--p: 6px;
-	--frame-edge: repeating-linear-gradient(-45deg, #f5c400 0 10px, #1d2126 10px 20px);
+	--p: round(var(--u) * 6, 1px);
+	--frame-edge: repeating-linear-gradient(
+		-45deg,
+		#f5c400 0 round(var(--u) * 10, 1px),
+		#1d2126 round(var(--u) * 10, 1px) round(var(--u) * 20, 1px)
+	);
 	--frame-face: #fffbea;
 
 	display: flex;
 	align-items: center;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	max-width: 100%;
-	padding: 12px 18px;
-	border: 6px solid var(--amber);
-	border-radius: 14px;
+	padding: round(var(--u) * 12, 1px) round(var(--u) * 18, 1px);
+	border: max(1px, round(var(--u) * 6, 1px)) solid var(--amber);
+	border-radius: round(var(--u) * 14, 1px);
 	background: #fffbea;
 }
 
@@ -589,14 +634,14 @@
 }
 
 .noticeIcon {
-	--p: 4px;
+	--p: round(var(--u) * 4, 1px);
 
 	display: grid;
 	flex-shrink: 0;
 	place-items: center;
-	width: 44px;
-	height: 44px;
-	border-radius: 10px;
+	width: round(var(--u) * 44, 1px);
+	height: round(var(--u) * 44, 1px);
+	border-radius: round(var(--u) * 10, 1px);
 	background: var(--amber);
 	color: var(--ink);
 }
@@ -604,7 +649,7 @@
 .noticeText {
 	margin: 0;
 	color: var(--ink);
-	font-size: 20px;
+	font-size: calc(var(--u) * 20);
 	font-weight: 700;
 	line-height: 1.6;
 }
@@ -616,9 +661,9 @@
  */
 .noticeDock {
 	position: fixed;
-	right: 24px;
-	bottom: 32px;
-	left: 24px;
+	right: round(var(--u) * 24, 1px);
+	bottom: round(var(--u) * 32, 1px);
+	left: round(var(--u) * 24, 1px);
 	z-index: 20;
 	display: flex;
 	justify-content: center;
@@ -646,7 +691,7 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 20px;
+	gap: round(var(--u) * 20, 1px);
 	width: round(down, 100%, 2px);
 	height: round(down, 100%, 2px);
 }
@@ -660,13 +705,13 @@
 .offlineRobot {
 	display: grid;
 	place-items: end center;
-	height: 176px;
+	height: round(var(--u) * 176, 1px);
 	color: var(--ink-soft);
 }
 
 .offlineAction {
 	display: grid;
-	width: min(360px, 100%);
+	width: min(round(var(--u) * 360, 1px), 100%);
 }
 
 /*
@@ -675,13 +720,13 @@
  * 試作では映像の代わりに、教室を写したような暗くぼやけた色を置く
  */
 .camera {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 
 	position: relative;
 	flex: 1;
-	min-height: 240px;
+	min-height: round(var(--u) * 240, 1px);
 	overflow: hidden;
-	border-radius: 18px;
+	border-radius: round(var(--u) * 18, 1px);
 	background:
 		radial-gradient(ellipse at 30% 70%, rgb(150 132 110 / 0.55), transparent 60%),
 		radial-gradient(ellipse at 75% 30%, rgb(120 130 140 / 0.5), transparent 55%),
@@ -703,37 +748,37 @@
 
 .corner {
 	position: absolute;
-	width: 56px;
-	height: 56px;
+	width: round(var(--u) * 56, 1px);
+	height: round(var(--u) * 56, 1px);
 	border: 0 solid #fff;
 }
 
 .corner[data-at="top-left"] {
 	top: 0;
 	left: 0;
-	border-top-width: 8px;
-	border-left-width: 8px;
+	border-top-width: max(1px, round(var(--u) * 8, 1px));
+	border-left-width: max(1px, round(var(--u) * 8, 1px));
 }
 
 .corner[data-at="top-right"] {
 	top: 0;
 	right: 0;
-	border-top-width: 8px;
-	border-right-width: 8px;
+	border-top-width: max(1px, round(var(--u) * 8, 1px));
+	border-right-width: max(1px, round(var(--u) * 8, 1px));
 }
 
 .corner[data-at="bottom-left"] {
 	bottom: 0;
 	left: 0;
-	border-bottom-width: 8px;
-	border-left-width: 8px;
+	border-bottom-width: max(1px, round(var(--u) * 8, 1px));
+	border-left-width: max(1px, round(var(--u) * 8, 1px));
 }
 
 .corner[data-at="bottom-right"] {
 	right: 0;
 	bottom: 0;
-	border-right-width: 8px;
-	border-bottom-width: 8px;
+	border-right-width: max(1px, round(var(--u) * 8, 1px));
+	border-bottom-width: max(1px, round(var(--u) * 8, 1px));
 }
 
 /*

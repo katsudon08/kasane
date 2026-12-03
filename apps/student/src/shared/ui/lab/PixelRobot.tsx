@@ -58,8 +58,11 @@
  * - アンテナはV字。robot.glbと同じく、正面から見て左の腕が長く、右の腕が短い（モデルでは右が左の約8割。ここでは1マス短くする）
  * - 首は黒、胴は白、両側に黒いキャタピラ（横から見て三角なので、上の外側を欠く）
  * - 白い面は地（壁の色）と見分けがつくよう、字の色で縁取る
- * 1マスの大きさ（cell）は整数のpxにする（階段がにじまないように）
+ * 1マスの大きさ（cell）は、1180×820の画面での整数のpxにする
+ * 映す画面の大きさに合わせて --u で伸び縮みし、整数のpxに丸める（階段がにじまないように）
  */
+import { artStyle } from "./art-size";
+
 import classes from "./lab.module.css";
 
 /*
@@ -390,10 +393,9 @@ export function PixelRobot({
 	const { width, height } = robotSize(pose);
 	return (
 		<svg
-			width={width * cell}
-			height={height * cell}
 			viewBox={`0 0 ${width} ${height}`}
-			className={className}
+			className={[classes.pixelArt, className].filter(Boolean).join(" ")}
+			style={artStyle(cell, width, height)}
 			shapeRendering="crispEdges"
 			aria-hidden
 		>

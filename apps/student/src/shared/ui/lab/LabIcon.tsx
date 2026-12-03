@@ -5,13 +5,19 @@
  */
 import type { ReactNode } from "react";
 
+import { artStyle } from "./art-size";
 import { useSignature } from "./LabLook";
 import { PIXEL_ICON_SIZE, pixelIconCells } from "./pixel-icons";
 import type { PixelIconName } from "./pixel-icons";
 
+import classes from "./lab.module.css";
+
 type Props = {
 	name: PixelIconName;
-	// ピクセル絵の大きさ（px）。9の倍数にすると、1マスがちょうどのpxになって階段がそろう
+	/*
+	 * ピクセル絵の大きさ（1180×820の画面でのpx）。9の倍数にすると、1マスがちょうどのpxになって階段がそろう
+	 * 映す画面の大きさに合わせて --u で伸び縮みし、1マスを整数のpxに丸める
+	 */
 	size: number;
 	fallback: ReactNode;
 	// ピクセル絵のときだけ付けるクラス
@@ -35,10 +41,9 @@ export function PixelIcon({
 }) {
 	return (
 		<svg
-			width={size}
-			height={size}
 			viewBox={`0 0 ${PIXEL_ICON_SIZE} ${PIXEL_ICON_SIZE}`}
-			className={className}
+			className={[classes.pixelArt, className].filter(Boolean).join(" ")}
+			style={artStyle(size / PIXEL_ICON_SIZE, PIXEL_ICON_SIZE, PIXEL_ICON_SIZE)}
 			fill="currentColor"
 			shapeRendering="crispEdges"
 			aria-hidden

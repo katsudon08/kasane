@@ -98,7 +98,12 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip, si
 
 	return (
 		<LabLook signature={signature}>
-			<main className={`${labStyles.root} ${classes.screen}`} data-signature={signature}>
+			<main
+				className={`${labStyles.root} ${classes.screen}`}
+				data-signature={signature}
+				// 問題と自分の迷路の棚は横に送るので、縦の割合で伸び縮みさせ、4:3の画面でも下の端まで使う
+				data-fit="height"
+			>
 				<NameTag name={name} />
 
 				<section className={classes.section}>

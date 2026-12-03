@@ -5,18 +5,19 @@
 .screen {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: round(var(--u) * 14, 1px);
 	height: 100dvh;
-	min-height: 640px;
+	min-height: round(var(--u) * 640, 1px);
 	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
-	padding: 14px calc(18px + var(--odd-right)) calc(18px + var(--odd-bottom)) 18px;
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
 }
 
 /* 題の行。ほかの画面（もどるボタン64px）と同じ高さにして、題の位置をそろえる */
 .header {
 	display: flex;
 	align-items: center;
-	min-height: 64px;
+	min-height: round(var(--u) * 64, 1px);
 }
 
 /* 2. 名前を入れる: 問い・名札・主ボタンを、画面の上下左右の真ん中に縦に並べる */
@@ -26,7 +27,7 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 20px;
+	gap: round(var(--u) * 20, 1px);
 	min-height: 0;
 }
 
@@ -34,8 +35,8 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 14px;
-	width: min(640px, 100%);
+	gap: round(var(--u) * 14, 1px);
+	width: min(round(var(--u) * 640, 1px), 100%);
 }
 
 /*
@@ -45,9 +46,9 @@
  */
 .nameQuestion {
 	color: var(--ink);
-	font-size: 28px;
+	font-size: calc(var(--u) * 28);
 	font-weight: 700;
-	line-height: 44px;
+	line-height: round(var(--u) * 44, 1px);
 }
 
 /*
@@ -55,18 +56,18 @@
  * 書いている間は、縁を青にして、今ここに字が入ることを示す
  */
 .nameTag {
-	--p: 8px;
+	--p: round(var(--u) * 8, 1px);
 	--frame-edge: var(--steel-3);
 	--frame-face: #fff;
 
 	display: flex;
 	align-items: center;
 	width: 100%;
-	min-height: 100px;
-	padding: 14px 32px;
-	border-width: 3px;
+	min-height: round(var(--u) * 100, 1px);
+	padding: round(var(--u) * 14, 1px) round(var(--u) * 32, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
-	border-radius: 999px;
+	border-radius: round(var(--u) * 999, 1px);
 }
 
 .nameTag:focus-within {
@@ -81,7 +82,7 @@
 	background: transparent;
 	color: var(--ink);
 	font: inherit;
-	font-size: 34px;
+	font-size: calc(var(--u) * 34);
 	font-weight: 700;
 	outline: none;
 }
@@ -89,5 +90,5 @@
 /* 主ボタン。名札と同じ幅にする */
 .start {
 	display: grid;
-	width: min(640px, 100%);
+	width: min(round(var(--u) * 640, 1px), 100%);
 }

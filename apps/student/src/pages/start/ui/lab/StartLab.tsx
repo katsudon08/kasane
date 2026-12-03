@@ -17,6 +17,7 @@ import { ChevronRight, Download } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
+	artStyle,
 	LabButton,
 	LabIcon,
 	LabLook,
@@ -145,7 +146,7 @@ function Choice({ tone, children }: { tone: ChoiceTone; children: ReactNode }) {
 }
 
 /*
- * ダウンロードの印。KASANEらしさを入れる画面ではピクセル絵（9×9マスを27px）、入れない画面ではlucideの線のアイコン
+ * ダウンロードの印。KASANEらしさを入れる画面ではピクセル絵（9×9マスを27px。--u で伸び縮みする）、入れない画面ではlucideの線のアイコン
  * shared/ui/labのLabIconと同じ描き分け。この絵は入口だけで使うので、ここに置く
  */
 function DownloadIcon() {
@@ -153,9 +154,9 @@ function DownloadIcon() {
 	if (!signature) return <Download aria-hidden size={26} />;
 	return (
 		<svg
-			width={27}
-			height={27}
 			viewBox={`0 0 ${DOWNLOAD_ICON_SIZE} ${DOWNLOAD_ICON_SIZE}`}
+			className={labStyles.pixelArt}
+			style={artStyle(27 / DOWNLOAD_ICON_SIZE, DOWNLOAD_ICON_SIZE, DOWNLOAD_ICON_SIZE)}
 			fill="currentColor"
 			shapeRendering="crispEdges"
 			aria-hidden

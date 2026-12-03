@@ -3,8 +3,9 @@
  * 画面の横いっぱいの帯を、画面の上下の真ん中に出す（モーダル）。後ろは暗くして、結果に目を向けさせる
  * - 失敗: 黄色と黒の規制線のテープで帯の上下を挟む。テープには「ストップ」をくり返し書く
  * - ゴール: ゴールのチェッカーフラッグ（白と黒のマス）で帯の上下を挟む
- * 帯の中は、左から「何が起きたかの印」「文」「次に押すボタン」の順（目が左から右へ動く順）
+ * 帯の中は、上から「ロボット」「文」「次に押すボタン」を真ん中に縦に並べる（横に並べるより帯を高くし、ロボットを大きく見せる）
  * 帯の中の主ボタンが整数のpxの位置に来るように、置く場所と帯の高さを偶数のpxにし、帯の中の大きさも整数のpxにそろえる
+ * 左右は、並べる場所の幅を偶数のpxに切り捨て、ロボットの板とボタンの幅も偶数のpxにする（真ん中に置いても整数のpxの位置に来る）
  * （小数のpxの位置に来ると、ボタンの面と重ねの層の境目に、混ざった色の1行が出る）
  */
 .backdrop {
@@ -119,15 +120,26 @@
 		#fff;
 }
 
-/* 帯の中。暗い地に白い字 */
+/* 帯の中。暗い地に白い字。ロボット・文・ボタンを真ん中に縦に並べる */
 .body {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 28px;
+	gap: 24px;
 	/* 上下は、テープが一番深くかぶる端（重ねた分＋浮く分）よりも、中身を内側に置く。どちらも整数のpxに丸める */
 	padding: round(16px + 2.8vw, 1px) round(max(40px, 6vw), 1px);
 	color: #fff;
+	text-align: center;
 	animation: body-open 200ms ease-out both;
+}
+
+/*
+ * 並べる場所。幅を偶数のpxに切り捨てて左に寄せ、その中で真ん中に置く
+ * 帯の幅は画面の幅で決まり、奇数のpxのときにそのまま真ん中に置くと、ロボットとボタンが0.5pxずれる
+ */
+.body > * {
+	align-self: flex-start;
+	width: round(down, 100%, 2px);
 }
 
 .band[data-kind="failure"] .body {
@@ -138,35 +150,36 @@
 	background: var(--navy);
 }
 
-/* 何が起きたかの印（ピクセル絵 72px） */
-.icon {
-	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 104px;
-	height: 104px;
-	background: rgb(255 255 255 / 0.08);
-	clip-path: var(--pixel-clip);
+/*
+ * ロボットを置く場所と、その下に敷く板
+ * 帯の地は暗く、ロボットの縁（字の色）が地に溶けるので、ほかの画面と同じ壁の色の板にのせる
+ * 板はロボット（30×31マス×4px＝120×124px）の周りに16pxずつの余白を取り、偶数のpx（152×156px）にする
+ */
+.robot {
+	display: flex;
+	justify-content: center;
+}
+
+.robot > svg {
 	--p: 8px;
-}
 
-.band[data-kind="failure"] .icon {
-	color: #f5c400;
-}
-
-.band[data-kind="goal"] .icon {
-	color: #2fd36b;
+	box-sizing: content-box;
+	flex-shrink: 0;
+	padding: 16px;
+	background: var(--wall);
+	clip-path: var(--pixel-clip);
 }
 
 /*
- * 文。ルビ込みの行で、左寄せ
+ * 文。ルビ込みの行で、真ん中にそろえる
  * 行の高さはpxで決める（倍率の1.6だと、ルビがはみ出して文の高さが95.594pxのような小数のpxになる）
  * 44pxなら、ルビのある行は50px・ない行は44pxで、授業に参加するの問い（28px）と同じ
+ * 横に長くなりすぎないよう、帯の中の字の数を40字ほどまでにする
  */
 .message {
-	flex: 1;
-	min-width: 0;
+	box-sizing: border-box;
 	margin: 0;
+	padding-inline: max(0px, (100% - 40em) / 2);
 	font-size: 28px;
 	font-weight: 700;
 	line-height: 44px;
@@ -197,7 +210,12 @@
 	text-shadow: none;
 }
 
+/* 次に押すボタン。授業に参加するの主ボタンと同じ幅（偶数のpx）で、真ん中に置く */
 .action {
-	flex-shrink: 0;
-	min-width: 320px;
+	display: flex;
+	justify-content: center;
+}
+
+.action > * {
+	width: min(360px, 100%);
 }

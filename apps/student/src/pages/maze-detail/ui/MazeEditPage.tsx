@@ -7,7 +7,7 @@ import { Navigate } from "@tanstack/react-router";
 import { usePaths } from "../../../shared/lib/student-mode";
 import { MazeEditor } from "../../../widgets/maze-editor";
 import { useMyMaze } from "../model/use-my-maze";
-import { Offline } from "./MazeDetailPage";
+import { Offline } from "./Offline";
 
 type Props = {
 	// URLの$mazeIdの値

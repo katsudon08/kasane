@@ -128,7 +128,11 @@ async function playFreeMode(page: Page, network: Network, testInfo: TestInfo): P
 		await settle(
 			page,
 			network,
-			named(page, "heading", "1. <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう"),
+			named(
+				page,
+				"heading",
+				"Lv. 1 <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
+			),
 		);
 
 		await press(

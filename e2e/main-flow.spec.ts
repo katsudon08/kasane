@@ -167,7 +167,7 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 			named(
 				student,
 				"heading",
-				"1. <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
+				"Lv. 1 <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
 			),
 		).toBeVisible();
 		// 迷路の3D。<Canvas>は一画面に一つ

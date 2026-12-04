@@ -1,7 +1,8 @@
 /*
  * 「ロボットの試験場」のしょうさい画面の試作（UI設計の先行作業。仕様書の見た目とは別）
  * もんだいのしょうさいと、じぶんのめいろのしょうさいを一つで描く（違いは見出しとボタンだけ）
- * サーバーには、つながない。QRコードで見せる・消す確認は、外から渡した状態で開く
+ * サーバーには、つながない。QRコードで見せる・消す確認の開け閉めと、ボタンを押したときの動きは外から渡す
+ * （TutorialDetailPage・MazeDetailPageがつなぐ）。もどる・遊ぶ・作り変えるは画面を移るリンクで、行き先はモードで変わる
  * - 上部はプレイ画面と同じ（もどる・番号の札・画面の名前）。しょうさいからプレイへ進んでも、上部が変わらない
  * - 画面の大部分は試験場の3D。迷路の形を確かめる画面なので、3Dを一番大きく置く
  * - 下にボタンを1行に並べ、主ボタン「この迷路で遊ぶ」を右の端に置く（目が左から右へ動く順の最後）
@@ -9,13 +10,16 @@
  */
 import type { Maze, Tutorial } from "@kasane/core";
 import { QRCodeSVG } from "qrcode.react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { FacilityScene } from "../../../../entities/maze";
 import { encodeMazeQr } from "../../../../features/share-maze";
+import { pathsOf } from "../../../../shared/lib/student-mode";
+import type { StudentMode } from "../../../../shared/lib/student-mode";
 import {
-	LabBackButton,
+	LabBackLink,
 	LabButton,
+	LabButtonLink,
 	LabConfirm,
 	LabIcon,
 	LabNotice,
@@ -31,34 +35,39 @@ import classes from "./DetailLab.module.css";
 
 export type DetailTarget =
 	| { kind: "tutorial"; no: number; name: Tutorial["name"]; maze: Maze }
-	| { kind: "maze"; name: string; maze: Maze };
+	| { kind: "maze"; mazeId: string; name: string; maze: Maze };
 
-// deleteOffline: 消す確認で「迷路を消す」を押したが、送れなかった
-export type DetailOverlay = "none" | "qr" | "delete" | "deleteOffline";
+// 開いているもの（じぶんのめいろだけ）。QRコードで見せる・消す確認
+export type DetailOverlay = "none" | "qr" | "delete";
 
 type Props = {
+	mode: StudentMode;
 	target: DetailTarget;
-	// 最初に開いておくもの（QRコード・消す確認）
-	initialOverlay: DetailOverlay;
-	// 開いたときに読み込めなかった（迷路を出せないので、もどるだけを残して「つながらない」に差し替える）
-	loadFailed: boolean;
+	overlay: DetailOverlay;
+	// 消す確認で「迷路を消す」を押したが、送れなかった
+	deleteFailed: boolean;
+	// 消すのを送っている
+	deleting: boolean;
+	onShowQr?: () => void;
+	onAskDelete?: () => void;
+	// 消す確認の「迷路を消す」
+	onDelete?: () => void;
+	// QRコードの「閉じる」・消す確認の「迷路を残す」
+	onClose?: () => void;
 };
 
-export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
-	const [overlay, setOverlay] = useState<DetailOverlay>(initialOverlay);
-	const close = () => setOverlay("none");
-
-	if (loadFailed) {
-		return (
-			<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
-				{/* 迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく */}
-				<header className={classes.header}>
-					<LabBackButton label="ホームにもどる" />
-				</header>
-				<LabOffline />
-			</div>
-		);
-	}
+export function DetailLab({
+	mode,
+	target,
+	overlay,
+	deleteFailed,
+	deleting,
+	onShowQr,
+	onAskDelete,
+	onDelete,
+	onClose,
+}: Props) {
+	const paths = pathsOf(mode);
 
 	return (
 		<div
@@ -67,7 +76,7 @@ export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 			lang="ja"
 		>
 			<header className={classes.header}>
-				<LabBackButton label="ホームにもどる" />
+				<LabBackLink {...paths.home()} label="ホームにもどる" />
 				{target.kind === "tutorial" ? (
 					<LabTitle no={target.no}>
 						<RubyText value={target.name} />
@@ -90,7 +99,7 @@ export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 					<>
 						<LabButton
 							className={classes.delete}
-							onClick={() => setOverlay("delete")}
+							onClick={onAskDelete}
 							start={<LabIcon name="trash" size={27} className={classes.deleteIcon} />}
 						>
 							この
@@ -103,7 +112,10 @@ export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 							</ruby>
 							す
 						</LabButton>
-						<LabButton start={<LabIcon name="pencil" size={27} />}>
+						<LabButtonLink
+							{...paths.mazeEdit(target.mazeId)}
+							start={<LabIcon name="pencil" size={27} />}
+						>
 							この
 							<ruby>
 								迷路<rt>めいろ</rt>
@@ -117,8 +129,8 @@ export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 								変<rt>か</rt>
 							</ruby>
 							える
-						</LabButton>
-						<LabButton onClick={() => setOverlay("qr")} start={<LabIcon name="qr" size={27} />}>
+						</LabButtonLink>
+						<LabButton onClick={onShowQr} start={<LabIcon name="qr" size={27} />}>
 							この
 							<ruby>
 								迷路<rt>めいろ</rt>
@@ -131,7 +143,10 @@ export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 						</LabButton>
 					</>
 				)}
-				<LabButton
+				<LabButtonLink
+					{...(target.kind === "tutorial"
+						? paths.tutorialPlay(target.no)
+						: paths.mazePlay(target.mazeId))}
 					tone="go"
 					primary
 					// ほかに開いているものがなければ、次に押すボタン
@@ -148,18 +163,18 @@ export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 						遊<rt>あそ</rt>
 					</ruby>
 					ぶ
-				</LabButton>
+				</LabButtonLink>
 			</div>
 
 			{target.kind === "maze" && overlay === "qr" && (
-				<QrSheet name={target.name} maze={target.maze} onClose={close} />
+				<QrSheet name={target.name} maze={target.maze} onClose={onClose} />
 			)}
-			{target.kind === "maze" && (overlay === "delete" || overlay === "deleteOffline") && (
-				<DeleteSheet onCancel={close} />
+			{target.kind === "maze" && overlay === "delete" && (
+				<DeleteSheet deleting={deleting} onDelete={onDelete} onCancel={onClose} />
 			)}
 			{/* 送れなかったときは、板の中ではなく、ほかの画面と同じく画面の下の真ん中に札を出す（板より上に重ねる） */}
 			<LabNoticeDock>
-				{overlay === "deleteOffline" && (
+				{overlay === "delete" && deleteFailed && (
 					<LabNotice>
 						インターネットにつながっていません。「
 						<ruby>
@@ -189,7 +204,7 @@ const QUIET_ZONE = 4;
  * QRの下に迷路の名前は出さない（見せる側は名前の出るしょうさい画面から開き、もらう側も読み取るとすぐ名前の出る画面へ移る）
  * 名前を出さない分、QRを大きくして、教室でも読み取りやすくする（仕様書ではQRの下に名前を出すので、試作だけの変更）
  */
-function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: () => void }) {
+function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose?: () => void }) {
 	const value = useMemo(() => encodeMazeQr(name, maze), [name, maze]);
 	return (
 		<LabSheet label="迷路のQRコード">
@@ -225,7 +240,15 @@ function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: (
 }
 
 // 「この迷路を消す」の確認。もどせない操作なので、赤い縁と、頭の上に「！」を出したロボットで注意を示す
-function DeleteSheet({ onCancel }: { onCancel: () => void }) {
+function DeleteSheet({
+	deleting,
+	onDelete,
+	onCancel,
+}: {
+	deleting: boolean;
+	onDelete?: () => void;
+	onCancel?: () => void;
+}) {
 	return (
 		<LabConfirm
 			label="迷路を消す確認"
@@ -272,7 +295,21 @@ function DeleteSheet({ onCancel }: { onCancel: () => void }) {
 					す
 				</>
 			}
+			// 消している間に押しても、もう一度は送らない
+			onAction={deleting ? undefined : onDelete}
 			onSafe={onCancel}
 		/>
+	);
+}
+
+// 開いたときに読み込めなかった。迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく
+export function DetailOfflineLab({ mode, onRetry }: { mode: StudentMode; onRetry?: () => void }) {
+	return (
+		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
+			<header className={classes.header}>
+				<LabBackLink {...pathsOf(mode).home()} label="ホームにもどる" />
+			</header>
+			<LabOffline onRetry={onRetry} />
+		</div>
 	);
 }

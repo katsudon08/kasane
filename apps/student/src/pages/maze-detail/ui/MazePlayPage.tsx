@@ -10,7 +10,7 @@ import { ChevronLeft } from "lucide-react";
 import { usePaths } from "../../../shared/lib/student-mode";
 import { PlayScreen } from "../../../widgets/play-screen";
 import { useMyMaze } from "../model/use-my-maze";
-import { Offline } from "./MazeDetailPage";
+import { Offline } from "./Offline";
 
 type Props = {
 	// URLの$mazeIdの値

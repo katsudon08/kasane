@@ -86,9 +86,12 @@ async function manageMazes(page: Page, network: Network): Promise<void> {
 		await expect(page.getByRole("heading", { name: FRIEND_MAZE_NAME })).toBeVisible();
 	});
 
-	await test.step("「この迷路を変える」で名前を変えて保存すると、しょうさいに新しい名前が出る", async () => {
+	await test.step("「この迷路を作り変える」で名前を変えて保存すると、しょうさいに新しい名前が出る", async () => {
 		await press(
-			action(page, "この<ruby>迷路<rt>めいろ</rt></ruby>を<ruby>変<rt>か</rt></ruby>える"),
+			action(
+				page,
+				"この<ruby>迷路<rt>めいろ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>り<ruby>変<rt>か</rt></ruby>える",
+			),
 		);
 		await expect(page).toHaveURL(/\/free\/mazes\/[0-9a-f-]{36}\/edit$/);
 		const nameInput = page.getByRole("textbox", {

@@ -93,7 +93,11 @@ test("起動すると/freeが開き、ネットを切ってもカードを読ん
 			await press(home);
 			await expect(page).toHaveURL(`${APP_URL}/free/tutorials/1`);
 			await expect(
-				named(page, "heading", "1. <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう"),
+				named(
+					page,
+					"heading",
+					"Lv. 1 <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
+				),
 			).toBeVisible();
 
 			await press(

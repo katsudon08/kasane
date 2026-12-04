@@ -28,14 +28,17 @@ export function LabBackButton({ label, onClick }: { label: string; onClick?: () 
 
 function LabBackAnchor({
 	label,
+	className,
 	ref,
 	...rest
-}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "children"> & {
+}: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children"> & {
 	label: string;
 	ref?: Ref<HTMLAnchorElement>;
 }) {
+	// Linkも、今の画面へのリンクのときなどにclassNameを渡すので、上書きされないよう部品のクラスに足す
+	const names = [classes.back, classes.pixel, className].filter(Boolean).join(" ");
 	return (
-		<a ref={ref} className={`${classes.back} ${classes.pixel}`} aria-label={label} {...rest}>
+		<a ref={ref} {...rest} className={names} aria-label={label}>
 			<LabIcon name="chevronLeft" size={36} />
 		</a>
 	);

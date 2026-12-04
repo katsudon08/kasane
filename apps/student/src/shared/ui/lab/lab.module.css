@@ -632,7 +632,7 @@
 /*
  * QRを読み取るカメラ（LabCamera。授業に参加する・めいろをもらうで同じ）
  * 残りの高さいっぱいに広げ、角はプレイ画面のモニターと同じ大きさ
- * 試作では映像の代わりに、教室を写したような暗くぼやけた色を置く
+ * 映像を渡さないとき（Storybook）は、映像の代わりに、教室を写したような暗くぼやけた色を置く
  */
 .camera {
 	--p: round(var(--u) * 8, 1px);
@@ -645,6 +645,12 @@
 		radial-gradient(ellipse at 30% 70%, rgb(150 132 110 / 0.55), transparent 60%),
 		radial-gradient(ellipse at 75% 30%, rgb(120 130 140 / 0.5), transparent 55%),
 		linear-gradient(160deg, #5d5a55, #3c3a37);
+}
+
+/* 映像。枠いっぱいに敷き、かぎはその上に重ねる */
+.video {
+	position: absolute;
+	inset: 0;
 }
 
 /*

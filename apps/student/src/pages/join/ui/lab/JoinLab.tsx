@@ -1,6 +1,6 @@
 /*
  * 「ロボットの試験場」の授業に参加する画面の試作（UI設計の先行作業。仕様書の見た目とは別）
- * カメラとサーバーにはつながない。段階（QRを読み取る・名前を入れる）と失敗は外から渡す
+ * カメラとサーバーにはつながない。段階（QRを読み取る・名前を入れる）・失敗・カメラの映像・入れている名前と、ボタンを押したときの動きは外から渡す（JoinPageがつなぐ）
  * 1. QRを読み取る: 画面の大部分をカメラにし、読み取る場所を四隅のかぎ（ピクセルの角）で示す
  * 失敗は、どちらの段階でも、規制線の札を画面の下の真ん中に重ねて出す（LabNoticeDock。中身を押し下げず、ボタンを動かさない）
  * 2. 名前を入れる: 入れた名前が、ホームの左上に出る名札と同じ形で見えるようにする
@@ -10,7 +10,7 @@
  *    名前が空のあいだは「この名前で始める」を押せない
  * 押し直してほしいときの文は「「ボタン名」をもう一度おしてね」にそろえ、ボタンの名前は変えない
  */
-import { useState } from "react";
+import type { ReactNode, SubmitEvent } from "react";
 
 import {
 	LabButton,
@@ -34,10 +34,26 @@ type Props = {
 	step: JoinStep;
 	scanFailure: ScanFailure;
 	nameFailure: NameFailure;
-	initialName: string;
+	// 1. カメラの映像（QRを読み取る部品）。渡さないとき（Storybook）は、映像の代わりに暗い色のまま
+	camera?: ReactNode;
+	// 2. 入れている名前
+	name: string;
+	onNameChange?: (name: string) => void;
+	// 「この名前で始める」。名前が空のあいだと、送っている間は押せない
+	onStart?: () => void;
+	starting?: boolean;
 };
 
-export function JoinLab({ step, scanFailure, nameFailure, initialName }: Props) {
+export function JoinLab({
+	step,
+	scanFailure,
+	nameFailure,
+	camera,
+	name,
+	onNameChange,
+	onStart,
+	starting = false,
+}: Props) {
 	return (
 		<div
 			className={`${labStyles.root} ${classes.screen}`}
@@ -45,9 +61,15 @@ export function JoinLab({ step, scanFailure, nameFailure, initialName }: Props) 
 			lang="ja"
 		>
 			{step === "scan" ? (
-				<ScanStep failure={scanFailure} />
+				<ScanStep failure={scanFailure} camera={camera} />
 			) : (
-				<NameStep failure={nameFailure} initialName={initialName} />
+				<NameStep
+					failure={nameFailure}
+					name={name}
+					onNameChange={onNameChange}
+					onStart={onStart}
+					starting={starting}
+				/>
 			)}
 		</div>
 	);
@@ -57,7 +79,7 @@ export function JoinLab({ step, scanFailure, nameFailure, initialName }: Props) 
  * 1. QRを読み取る。見出しは何をすればよいかの文にし、その下のカメラを残りの高さいっぱいに映す
  * 読み取る場所の目安として、真ん中の正方形の四隅にかぎを置く（読み取りは映像全体で行うので、目安だけ）
  */
-function ScanStep({ failure }: { failure: ScanFailure }) {
+function ScanStep({ failure, camera }: { failure: ScanFailure; camera: ReactNode }) {
 	return (
 		<>
 			<header className={classes.header}>
@@ -80,7 +102,7 @@ function ScanStep({ failure }: { failure: ScanFailure }) {
 					ってね
 				</LabTitle>
 			</header>
-			<LabCamera />
+			<LabCamera>{camera}</LabCamera>
 			{/* 失敗は、どの画面でも同じ、画面の下の真ん中に重ねて出す */}
 			<LabNoticeDock>
 				{failure === "invalidLesson" && (
@@ -137,12 +159,29 @@ function ScanStep({ failure }: { failure: ScanFailure }) {
  * 2. 名前を入れる。問い・名札・主ボタンを、画面の上下左右の真ん中に縦に並べる
  * 名札は、ホームの左上の名札と同じ形（白い面に名前）にして、入れた名前がどう出るかを見せる
  */
-function NameStep({ failure, initialName }: { failure: NameFailure; initialName: string }) {
-	const [input, setInput] = useState(initialName);
-	const nickname = nicknameOf(input);
+function NameStep({
+	failure,
+	name,
+	onNameChange,
+	onStart,
+	starting,
+}: {
+	failure: NameFailure;
+	name: string;
+	onNameChange?: (name: string) => void;
+	onStart?: () => void;
+	starting: boolean;
+}) {
+	const nickname = nicknameOf(name);
+	const ready = nickname !== null && !starting;
+	// 名前の欄でEnterを押しても始められるよう、フォームにする
+	const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (ready) onStart?.();
+	};
 
 	return (
-		<section className={classes.nameStep} aria-label="名前">
+		<form className={classes.nameStep} aria-label="名前" onSubmit={handleSubmit}>
 			<label className={classes.nameField}>
 				<span className={classes.nameQuestion}>
 					<ruby>
@@ -157,15 +196,15 @@ function NameStep({ failure, initialName }: { failure: NameFailure; initialName:
 				<span className={`${classes.nameTag} ${labStyles.framed}`}>
 					<input
 						className={classes.nameInput}
-						value={input}
+						value={name}
 						maxLength={NICKNAME_MAX_LENGTH}
-						onChange={(event) => setInput(event.currentTarget.value)}
+						onChange={(event) => onNameChange?.(event.currentTarget.value)}
 					/>
 				</span>
 			</label>
 
 			<div className={classes.start}>
-				<LabButton tone="go" primary next={nickname !== null} disabled={nickname === null}>
+				<LabButton type="submit" tone="go" primary next={ready} disabled={!ready}>
 					この
 					<ruby>
 						名前<rt>なまえ</rt>
@@ -242,6 +281,6 @@ function NameStep({ failure, initialName }: { failure: NameFailure; initialName:
 					</LabNotice>
 				)}
 			</LabNoticeDock>
-		</section>
+		</form>
 	);
 }

@@ -1,8 +1,10 @@
 /*
  * 「ロボットの試験場」の授業に参加する画面の試作（UI設計の先行作業。仕様書の見た目とは別）
  * カメラとサーバーにはつながない。「段階」で、QRを読み取る・名前を入れるを切り替え、「失敗」で失敗の文言を出す
+ * 名前は入れられるが、「この名前で始める」を押しても何もしない
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 
 import type { JoinStep, NameFailure, ScanFailure } from "./lab/JoinLab";
 import { JoinLab } from "./lab/JoinLab";
@@ -31,13 +33,36 @@ function Join({ step, failure, name }: Args) {
 			? failure
 			: "none";
 	return (
-		<JoinLab
+		<JoinScreen
 			// 状態を変えたら、入れた名前を最初に戻す
 			key={`${step}-${failure}-${name}`}
 			step={SCAN_FAILURES.includes(failure) ? "scan" : step}
 			scanFailure={scanFailure}
 			nameFailure={nameFailure}
 			initialName={name}
+		/>
+	);
+}
+
+function JoinScreen({
+	step,
+	scanFailure,
+	nameFailure,
+	initialName,
+}: {
+	step: JoinStep;
+	scanFailure: ScanFailure;
+	nameFailure: NameFailure;
+	initialName: string;
+}) {
+	const [name, setName] = useState(initialName);
+	return (
+		<JoinLab
+			step={step}
+			scanFailure={scanFailure}
+			nameFailure={nameFailure}
+			name={name}
+			onNameChange={setName}
 		/>
 	);
 }

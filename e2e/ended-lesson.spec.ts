@@ -4,7 +4,7 @@
  * - 授業が終わったと分かったら端末のトークンを捨てるので、次に開くと入口（/start）へ移る
  *   知らせ（SSEのended）で分かったときと、開いたときの応答（410）で分かったときの両方を確かめる
  * 授業は教師のAPI（POST /teachers・POST /lessons・POST /lessons/:lessonId/close）で始めて終える（backend.md）
- * 参加は、授業QRの中身のURLを直接開き、ニックネームを入れて行う（main-flow.spec.tsと同じ入り方）
+ * 参加は、授業QRの中身のURLを直接開き、名前を入れて行う（main-flow.spec.tsと同じ入り方）
  */
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
@@ -68,7 +68,9 @@ async function closeLesson(request: APIRequestContext, { teacherToken, lessonId 
 async function join(page: Page, { lessonId }: Lesson): Promise<void> {
 	await page.goto(`${STUDENT_URL}/join?lesson=${lessonId}`);
 	await page
-		.getByRole("textbox", { name: rubyName("ニックネームを<ruby>入<rt>い</rt></ruby>れてね") })
+		.getByRole("textbox", {
+			name: rubyName("<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてね"),
+		})
 		.fill(NICKNAME);
 	await press(
 		named(page, "button", "この<ruby>名前<rt>なまえ</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>める"),

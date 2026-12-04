@@ -111,10 +111,12 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		return lessonIdOf(teacher.url());
 	});
 
-	const token = await test.step("児童: ニックネームを入れて参加すると、ホームへ移る", async () => {
+	const token = await test.step("児童: 名前を入れて参加すると、ホームへ移る", async () => {
 		await student.goto(`${STUDENT_URL}/join?lesson=${lessonId}`);
 		await expect(
-			student.getByText(rubyText("ニックネームを<ruby>入<rt>い</rt></ruby>れてね")),
+			student.getByText(
+				rubyText("<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてね"),
+			),
 		).toBeVisible();
 
 		const start = named(
@@ -124,7 +126,9 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		);
 		await expect(start).toBeDisabled();
 		await student
-			.getByRole("textbox", { name: rubyName("ニックネームを<ruby>入<rt>い</rt></ruby>れてね") })
+			.getByRole("textbox", {
+				name: rubyName("<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてね"),
+			})
 			.fill(NICKNAME);
 		await capture(student, testInfo, "03-児童-授業に参加する");
 

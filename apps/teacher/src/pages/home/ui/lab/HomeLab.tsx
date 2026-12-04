@@ -1,18 +1,19 @@
 /*
  * 「管制室」の教師のホームの試作（UI設計の先行作業。仕様書の見た目とは別）
  * 仕様書README.mdの「ホーム」と同じ中身（授業を始める・開いている授業の一覧）のまま、見た目を管制室に変える
- * サーバーにはつながない。開いている授業・読み込めなかったか・授業を始められなかったかは外から渡す
+ * サーバーにはつながない。開いている授業・読み込めなかったか・授業を始められなかったかと、ボタンを押したときの動きは外から渡す（HomePageがつなぐ）
  * 部屋の地・ボタン・注意の札・モニターは、教師画面の共通の部品（shared/ui/lab）を使う
  * - 形はほかの画面と同じにする。上に見出しの行を置き、左に画面の名前、右の端にボタンを置く
  *   - 主ボタン「授業を始める」は、見出しの行の右の端に置く。授業が何件あっても、いつも同じ場所にある
  *   - 画面の名前は「開いている授業」。一覧の見出しを画面の名前にして、見出しを2段に重ねない
  * - 開いている授業は、一件ずつモニター（白い板）にし、進み具合の児童のモニターと同じく左上から並べる
  *   - 板の中は、上に授業の名前（始めた時刻）、下に参加している児童の数。数は表示器と同じ大きな太字の数字にする
- *   - 板全体を押せる。右の端に「＞」を置き、押すと進み具合へ進むことを示す
+ *   - 板全体が進み具合へのリンク。右の端に「＞」を置き、押すと進み具合へ進むことを示す
  * - 年齢層が高めの教師が使うので、字は児童画面より小さくしない（内容は24px・太字、補足でも20px）
  * - 授業を始められなかったときは、ほかの画面と同じく、画面の下の真ん中の注意の札で知らせる
  * - 一覧を読み込めなかったときは、一覧の場所に板を出す（一覧のほかは使えるので、画面ごとは差し替えない）
  */
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { lessonTitle } from "../../../../entities/lesson";
@@ -41,9 +42,12 @@ type Props = {
 	loadFailed: boolean;
 	// 「授業を始める」を押して、授業を作れなかった
 	startFailed: boolean;
+	onStart?: () => void;
+	// 読み込めなかった一覧を、読み込み直す
+	onRetry?: () => void;
 };
 
-export function HomeLab({ lessons, loadFailed, startFailed }: Props) {
+export function HomeLab({ lessons, loadFailed, startFailed, onStart, onRetry }: Props) {
 	return (
 		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 			<header className={classes.header}>
@@ -52,12 +56,13 @@ export function HomeLab({ lessons, loadFailed, startFailed }: Props) {
 					tone="go"
 					primary
 					end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+					onClick={onStart}
 				>
 					授業を始める
 				</LabButton>
 			</header>
 
-			<Lessons lessons={lessons} loadFailed={loadFailed} />
+			<Lessons lessons={lessons} loadFailed={loadFailed} onRetry={onRetry} />
 
 			<LabNoticeDock>
 				{startFailed && (
@@ -70,13 +75,21 @@ export function HomeLab({ lessons, loadFailed, startFailed }: Props) {
 	);
 }
 
-function Lessons({ lessons, loadFailed }: Pick<Props, "lessons" | "loadFailed">) {
+function Lessons({
+	lessons,
+	loadFailed,
+	onRetry,
+}: Pick<Props, "lessons" | "loadFailed" | "onRetry">) {
 	if (loadFailed) {
 		return (
 			<Board
 				alert
 				title="開いている授業を読み込めませんでした"
-				action={<LabButton className={classes.boardAction}>読み込み直す</LabButton>}
+				action={
+					<LabButton className={classes.boardAction} onClick={onRetry}>
+						読み込み直す
+					</LabButton>
+				}
 			>
 				インターネットにつながっているか確かめて、「読み込み直す」を押してください
 			</Board>
@@ -116,18 +129,16 @@ function Lessons({ lessons, loadFailed }: Pick<Props, "lessons" | "loadFailed">)
 	);
 }
 
-/*
- * 開いている授業1件分のモニター。押すと進み具合へ移る
- * 試作では移らないので、本物のアプリのLinkの代わりにbuttonで描く
- */
+// 開いている授業1件分のモニター。進み具合へのリンク
 function LessonMonitor({ lesson }: { lesson: LabLesson }) {
 	const title = lessonTitle(lesson.createdAt);
 	return (
-		<button
+		<Link
+			to="/lessons/$lessonId"
+			params={{ lessonId: lesson.lessonId }}
 			// 中の字をつなげただけだと「授業参加している」と続いて読まれるので、名前と数の間に読点を入れる
 			aria-label={`${title}、参加している児童${lesson.studentCount}人`}
-			type="button"
-			className={`${classes.lesson} ${labStyles.monitor} ${labStyles.framed}`}
+			className={`${classes.lesson} ${classes.lessonLink} ${labStyles.monitor} ${labStyles.framed}`}
 		>
 			<span className={classes.lessonBody}>
 				<span className={classes.lessonTitle}>{title}</span>
@@ -143,7 +154,7 @@ function LessonMonitor({ lesson }: { lesson: LabLesson }) {
 				size={27}
 				className={`${labStyles.pixelInButton} ${classes.lessonArrow}`}
 			/>
-		</button>
+		</Link>
 	);
 }
 

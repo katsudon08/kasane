@@ -59,22 +59,23 @@
 	text-align: left;
 }
 
-/* 押せる板。カーソルを当てると枠を濃くし、キーボードで選んだときは字の色の枠にする（枠の外の線は、ピクセルの角で切れるので使わない） */
-button.lesson {
+/* 押せる板（リンク）。カーソルを当てると枠を濃くし、キーボードで選んだときは字の色の枠にする（枠の外の線は、ピクセルの角で切れるので使わない） */
+.lessonLink {
+	text-decoration: none;
 	cursor: pointer;
 }
 
-button.lesson:hover {
+.lessonLink:hover {
 	--frame-edge: var(--ink-soft);
 }
 
-button.lesson:focus-visible {
+.lessonLink:focus-visible {
 	--frame-edge: var(--ink);
 
 	outline: none;
 }
 
-button.lesson:active {
+.lessonLink:active {
 	filter: brightness(0.97);
 }
 

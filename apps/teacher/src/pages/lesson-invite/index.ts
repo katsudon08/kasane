@@ -1,1 +1,1 @@
-export { LessonInvitePage } from "./ui/LessonInvitePage";
+export { LessonInviteEnded, LessonInvitePage } from "./ui/LessonInvitePage";

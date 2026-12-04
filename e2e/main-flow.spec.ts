@@ -99,8 +99,13 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		await teacher.getByRole("button", { name: "授業を始める" }).click();
 
 		await expect(teacher).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/invite$/);
+		// 映した画面を児童が読むので、説明にはルビがある
 		await expect(
-			teacher.getByText("児童のタブレットのカメラで、このQRコードを読み取ってください"),
+			teacher.getByText(
+				rubyText(
+					"タブレットで、このQRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってください",
+				),
+			),
 		).toBeVisible();
 		await capture(teacher, testInfo, "02-教師-QRコードを見せる");
 		return lessonIdOf(teacher.url());

@@ -1,6 +1,6 @@
 /*
  * 「管制室」のQRコードを見せる画面の試作（UI設計の先行作業。仕様書の見た目とは別）
- * サーバーにはつながない。参加している児童の数・つながっているか・授業が終わっているかは外から渡す
+ * サーバーにはつながない。参加している児童の数・つながっているか・授業が終わっているかと、ボタンを押したときの動きは外から渡す（LessonInvitePageがつなぐ）
  * - プロジェクターや大型テレビに映す前提で、1280×720の画面を、どの大きさの画面にも同じ割合で映す（--u）
  * - 形はほかの画面と同じにする。上に見出しの行を置き、その下の中身を画面の下の端まで広げる
  * - 中身は、左にQRコードのモニター、右に説明・参加している児童の表示器・主ボタンを並べる
@@ -34,23 +34,43 @@ type Props = {
 	studentCount: number | null;
 	disconnected: boolean;
 	ended: boolean;
+	onProgress?: () => void;
+	onHome?: () => void;
 };
 
 // QRの周りの白い余白（マスの数）。カメラがQRの端を見分けられるようにする（児童画面のQRと同じ）
 const QUIET_ZONE = 4;
 
-export function InviteLab({ joinUrl, studentCount, disconnected, ended }: Props) {
+export function InviteLab({
+	joinUrl,
+	studentCount,
+	disconnected,
+	ended,
+	onProgress,
+	onHome,
+}: Props) {
+	if (ended) return <InviteEndedLab onHome={onHome} />;
 	return (
 		<div
 			className={`${labStyles.root} ${classes.screen}`}
 			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
 			lang="ja"
 		>
-			{ended ? (
-				<Ended />
-			) : (
-				<Invite joinUrl={joinUrl} studentCount={studentCount} disconnected={disconnected} />
-			)}
+			<Invite
+				joinUrl={joinUrl}
+				studentCount={studentCount}
+				disconnected={disconnected}
+				onProgress={onProgress}
+			/>
+		</div>
+	);
+}
+
+// 授業が終わっているときの画面。授業のIDの形が正しくないとき（ルートで判定する）にも、これだけを出す
+export function InviteEndedLab({ onHome }: { onHome?: () => void }) {
+	return (
+		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
+			<Ended onHome={onHome} />
 		</div>
 	);
 }
@@ -59,7 +79,8 @@ function Invite({
 	joinUrl,
 	studentCount,
 	disconnected,
-}: Pick<Props, "joinUrl" | "studentCount" | "disconnected">) {
+	onProgress,
+}: Pick<Props, "joinUrl" | "studentCount" | "disconnected" | "onProgress">) {
 	return (
 		<>
 			<header className={classes.header}>
@@ -125,6 +146,7 @@ function Invite({
 							primary
 							className={classes.teacherPart}
 							end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+							onClick={onProgress}
 						>
 							進み具合を見る
 						</LabButton>
@@ -145,7 +167,7 @@ function Invite({
  * 授業が終わっている（他人の授業・存在しない授業も含む）。ロボット・題・ホームへ戻るボタンを真ん中に出す
  * ロボットは、進み具合の「この授業は終わっています」と同じく、目を閉じて明かりを消し、休んでいる形
  */
-function Ended() {
+function Ended({ onHome }: { onHome?: () => void }) {
 	return (
 		<section className={classes.ended}>
 			<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
@@ -155,6 +177,7 @@ function Ended() {
 				primary
 				className={classes.endedAction}
 				start={<LabIcon name="chevronLeft" size={27} className={labStyles.pixelInButton} />}
+				onClick={onHome}
 			>
 				ホームへ戻る
 			</LabButton>

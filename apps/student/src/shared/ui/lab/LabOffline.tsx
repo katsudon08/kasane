@@ -8,7 +8,10 @@
  * 押してほしいボタンは文の中で「」に入れて名指しする（ほかの画面の「「ボタン名」をもう一度おしてね」と同じ形）
  * ここではまだ何も押していないので「もう一度」は付けず、ボタンの名前の「もう一度」だけを名指しする
  */
+import { pathsOf } from "../../lib/student-mode";
+import type { StudentMode } from "../../lib/student-mode";
 import { LabButton } from "./LabButton";
+import { LabBackLink } from "./LabHeader";
 import { PixelRobot } from "./PixelRobot";
 
 import classes from "./lab.module.css";
@@ -37,5 +40,20 @@ export function LabOffline({ onRetry }: { onRetry?: () => void }) {
 				</div>
 			</div>
 		</section>
+	);
+}
+
+/*
+ * 開いたときに読み込めなかった画面（しょうさい・めいろをつくる／作り変える・プレイで同じ）
+ * 迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく
+ */
+export function LabOfflineScreen({ mode, onRetry }: { mode: StudentMode; onRetry?: () => void }) {
+	return (
+		<div className={`${classes.root} ${classes.offlineScreen}`} lang="ja">
+			<header className={classes.offlineHeader}>
+				<LabBackLink {...pathsOf(mode).home()} label="ホームにもどる" />
+			</header>
+			<LabOffline onRetry={onRetry} />
+		</div>
 	);
 }

@@ -1,6 +1,8 @@
 /*
  * 「ロボットの試験場」のめいろをつくる / 変える画面の試作（UI設計の先行作業。仕様書の見た目とは別）
  * 編集は本物の処理（editorReducer・features/edit-maze）を使うので、Storybookの中で実際にマスを塗れる。サーバーには送らない
+ * 段階・やめる確認の状態・保存の状態と、ボタンを押したときの動きは外から渡す（MazeNewPage・MazeEditPageが、MazeEditorでつなぐ）
+ * - もどるは、新しく作るときはホーム、作り変えるときはしょうさいへのリンク。作っている間に押すと、外（ルーターのuseBlocker）がやめる確認を出す
  * 一度しか使わないものを、作っている間の画面から外し、作る流れを3つに分ける（仕様書では同じ画面に置くので、試作だけの変更）
  * 1. 作り始め（新しく作るときだけ）: 「どの大きさの迷路を作る？」と聞き、大きさの見本を押すと作り始める
  * 2. 作っている間: 階の切り替え・マス目・3Dの見本・道具・「できあがり」だけを置く
@@ -20,8 +22,10 @@ import { CellIcon, FacilityScene, MazeMap } from "../../../../entities/maze";
 import { EditErrorText, MAX_LAYERS, createMaze } from "../../../../features/edit-maze";
 import type { EditError, MazeSize } from "../../../../features/edit-maze";
 import { NAME_MAX_LENGTH, nameOf } from "../../../../shared/lib/name";
+import { pathsOf } from "../../../../shared/lib/student-mode";
+import type { StudentMode } from "../../../../shared/lib/student-mode";
 import {
-	LabBackButton,
+	LabBackLink,
 	LabButton,
 	LabConfirm,
 	LabIcon,
@@ -32,6 +36,7 @@ import {
 	LabTitle,
 	labStyles,
 } from "../../../../shared/ui/lab";
+import type { SaveTarget } from "../../api/save-maze";
 import { editorReducer, initialEditorState } from "../../model/editor-reducer";
 
 import classes from "./EditorLab.module.css";
@@ -93,35 +98,50 @@ export type EditorPhase = "size" | "edit" | "name";
 const SIZE_PREVIEWS = SIZES.map((size) => ({ size, maze: createMaze(size) }));
 
 type Props = {
-	kind: "new" | "edit";
-	// 最初の段階（変えるときは、大きさを選ばないので edit か name）
-	initialPhase: EditorPhase;
+	mode: StudentMode;
+	// 新しく作るか、作り変えるか（作り変えるときは、もどるの行き先にする迷路）
+	target: SaveTarget;
+	// 段階（作り変えるときは、大きさを選ばないので edit か name）
+	phase: EditorPhase;
+	onPhaseChange?: (phase: EditorPhase) => void;
 	initialName: string;
 	initialMaze: Maze;
-	// 最初からやめる確認を開いておくか
+	// 作るのをやめる確認を開いている（作っている途中で画面を離れようとした）
 	leaving: boolean;
+	// やめる確認の「作るのをやめる」「作り続ける」
+	onLeave?: () => void;
+	onStay?: () => void;
 	// 見比べるため、置けない理由を出したままにする（渡さなければ、ふつうに3秒で消える）
-	pinnedError: EditError | null;
+	pinnedError?: EditError | null;
+	// 名前を決める板の「できあがり」
+	onSave?: (content: { name: string; data: Maze }) => void;
+	// 保存を送っている
+	saving: boolean;
 	// 名前を決める板で「できあがり」を押したが、送れなかった
 	saveFailed: boolean;
 };
 
 export function EditorLab({
-	kind,
-	initialPhase,
+	mode,
+	target,
+	phase,
+	onPhaseChange,
 	initialName,
 	initialMaze,
-	leaving: initialLeaving,
-	pinnedError,
+	leaving,
+	onLeave,
+	onStay,
+	pinnedError = null,
+	onSave,
+	saving,
 	saveFailed,
 }: Props) {
 	const [state, dispatch] = useReducer(editorReducer, initialMaze, initialEditorState);
 	const { maze, layer, error } = state;
 	const [tool, setTool] = useState<Cell>(WALL);
 	const [input, setInput] = useState(initialName);
-	const [leaving, setLeaving] = useState(initialLeaving);
-	const [phase, setPhase] = useState<EditorPhase>(initialPhase);
 	const reason = pinnedError ?? error?.reason ?? null;
+	const paths = pathsOf(mode);
 
 	useEffect(() => {
 		if (error === null) return;
@@ -142,17 +162,17 @@ export function EditorLab({
 			lang="ja"
 		>
 			<header className={classes.header}>
-				<LabBackButton
-					label={kind === "new" ? "ホームにもどる" : "迷路のしょうさいにもどる"}
-					// 大きさを選ぶ間は、まだ何も作っていないので確かめない（試作では何もしない）
-					onClick={() => phase !== "size" && setLeaving(true)}
-				/>
+				{target.kind === "new" ? (
+					<LabBackLink {...paths.home()} label="ホームにもどる" />
+				) : (
+					<LabBackLink {...paths.maze(target.mazeId)} label="迷路のしょうさいにもどる" />
+				)}
 				<LabTitle>
 					<ruby>
 						迷路<rt>めいろ</rt>
 					</ruby>
 					を
-					{kind === "new" ? (
+					{target.kind === "new" ? (
 						<>
 							<ruby>
 								作<rt>つく</rt>
@@ -178,7 +198,7 @@ export function EditorLab({
 				<SizeStep
 					onChoose={(size) => {
 						dispatch({ type: "sizeChosen", size });
-						setPhase("edit");
+						onPhaseChange?.("edit");
 					}}
 				/>
 			) : (
@@ -244,7 +264,7 @@ export function EditorLab({
 							))}
 						</div>
 						<div className={classes.save}>
-							<LabButton tone="go" primary onClick={() => setPhase("name")}>
+							<LabButton tone="go" primary onClick={() => onPhaseChange?.("name")}>
 								できあがり
 							</LabButton>
 						</div>
@@ -271,9 +291,15 @@ export function EditorLab({
 			</LabNoticeDock>
 
 			{phase === "name" && (
-				<NameSheet value={input} onChange={setInput} onBack={() => setPhase("edit")} />
+				<NameSheet
+					value={input}
+					onChange={setInput}
+					onBack={() => onPhaseChange?.("edit")}
+					saving={saving}
+					onSave={(name) => onSave?.({ name, data: maze })}
+				/>
 			)}
-			{leaving && <LeaveConfirm onStay={() => setLeaving(false)} />}
+			{leaving && <LeaveConfirm onLeave={onLeave} onStay={onStay} />}
 		</div>
 	);
 }
@@ -334,11 +360,16 @@ function NameSheet({
 	value,
 	onChange,
 	onBack,
+	saving,
+	onSave,
 }: {
 	value: string;
 	onChange: (value: string) => void;
 	onBack: () => void;
+	saving: boolean;
+	onSave: (name: string) => void;
 }) {
+	const name = nameOf(value);
 	return (
 		<LabSheet label="迷路の名前を決める">
 			<label className={classes.nameField}>
@@ -368,7 +399,14 @@ function NameSheet({
 					</ruby>
 					るのにもどる
 				</LabButton>
-				<LabButton tone="go" primary disabled={nameOf(value) === null}>
+				<LabButton
+					tone="go"
+					primary
+					disabled={name === null || saving}
+					onClick={() => {
+						if (name !== null) onSave(name);
+					}}
+				>
 					できあがり
 				</LabButton>
 			</div>
@@ -447,7 +485,7 @@ function EditNotice({ reason }: { reason: EditError }) {
 }
 
 // 作っている途中で画面を離れようとしたときの確認。注意なので黄色の縁と、頭の上に「！」を出したロボット
-function LeaveConfirm({ onStay }: { onStay: () => void }) {
+function LeaveConfirm({ onLeave, onStay }: { onLeave?: () => void; onStay?: () => void }) {
 	return (
 		<LabConfirm
 			label="迷路を作るのをやめる確認"
@@ -494,6 +532,7 @@ function LeaveConfirm({ onStay }: { onStay: () => void }) {
 					ける
 				</>
 			}
+			onAction={onLeave}
 			onSafe={onStay}
 		/>
 	);

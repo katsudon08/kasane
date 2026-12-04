@@ -94,12 +94,19 @@ async function manageMazes(page: Page, network: Network): Promise<void> {
 			),
 		);
 		await expect(page).toHaveURL(/\/free\/mazes\/[0-9a-f-]{36}\/edit$/);
-		const nameInput = page.getByRole("textbox", {
-			name: rubyName("<ruby>迷路<rt>めいろ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>"),
-		});
-		await settle(page, network, nameInput);
-		await nameInput.fill(RENAMED);
-		await press(named(page, "button", "できあがり"));
+		// 名前は、できあがりのときに板で決める（作り変えるときは、今の名前が入っている）
+		const done = named(page, "button", "できあがり");
+		await settle(page, network, done);
+		await press(done);
+		const nameSheet = page.getByRole("dialog");
+		await nameSheet
+			.getByRole("textbox", {
+				name: rubyName(
+					"<ruby>迷路<rt>めいろ</rt></ruby>に<ruby>名前<rt>なまえ</rt></ruby>をつけてね",
+				),
+			})
+			.fill(RENAMED);
+		await press(nameSheet.getByRole("button", { name: "できあがり" }));
 
 		await expect(page).toHaveURL(/\/free\/mazes\/[0-9a-f-]{36}$/);
 		await expect(page.getByRole("heading", { name: RENAMED })).toBeVisible();

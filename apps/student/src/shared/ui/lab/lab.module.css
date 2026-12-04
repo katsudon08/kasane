@@ -592,6 +592,27 @@
  * 残りの場所の大きさは置く画面ごとに違うので、残りの場所を基準にした絶対配置の%で測る
  * （container queryの単位は、高さを決めずにmin-heightだけを決めた画面（ホーム）で0になった）
  */
+/*
+ * 開いたときに読み込めなかった画面（LabOfflineScreen）。上部（もどるだけ）と、残りの高さいっぱいの「つながらない」
+ * 外側の余白と上部は、しょうさい・プレイ画面と同じ
+ */
+.offlineScreen {
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 14, 1px);
+	height: 100dvh;
+	min-height: round(var(--u) * 640, 1px);
+	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（--odd-right・--odd-bottom） */
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
+}
+
+.offlineHeader {
+	display: flex;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+}
+
 .offline {
 	position: relative;
 	flex: 1;

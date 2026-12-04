@@ -6,7 +6,8 @@
 import { Navigate } from "@tanstack/react-router";
 
 import { pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { DetailLab, DetailOfflineLab } from "../../../widgets/detail-screen";
+import { LabOfflineScreen } from "../../../shared/ui/lab";
+import { DetailLab } from "../../../widgets/detail-screen";
 import { useTutorial } from "../model/use-tutorial";
 
 type Props = {
@@ -20,7 +21,7 @@ export function TutorialDetailPage({ noParam }: Props) {
 
 	if (access.kind === "home") return <Navigate {...pathsOf(mode).home()} replace />;
 	if (access.kind === "hidden") return null;
-	if (access.kind === "offline") return <DetailOfflineLab mode={mode} onRetry={access.retry} />;
+	if (access.kind === "offline") return <LabOfflineScreen mode={mode} onRetry={access.retry} />;
 
 	const { tutorial } = access;
 	return (

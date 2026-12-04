@@ -230,13 +230,20 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		);
 
 		await expect(student).toHaveURL(`${STUDENT_URL}/mazes/new`);
-		await student
-			.getByRole("textbox", {
-				name: rubyName("<ruby>迷路<rt>めいろ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>"),
-			})
-			.fill(MAZE_NAME);
+		// 作り始めに大きさを選ぶ
+		await press(student.getByRole("button", { name: /5×5/ }));
 		await capture(student, testInfo, "11-児童-めいろをつくる");
 		await press(named(student, "button", "できあがり"));
+		// 名前は、できあがりのときに板で決める
+		const nameSheet = student.getByRole("dialog");
+		await nameSheet
+			.getByRole("textbox", {
+				name: rubyName(
+					"<ruby>迷路<rt>めいろ</rt></ruby>に<ruby>名前<rt>なまえ</rt></ruby>をつけてね",
+				),
+			})
+			.fill(MAZE_NAME);
+		await press(nameSheet.getByRole("button", { name: "できあがり" }));
 
 		await expect(student).toHaveURL(/\/mazes\/[0-9a-f-]{36}$/);
 		await expect(student.getByRole("heading", { name: MAZE_NAME })).toBeVisible();

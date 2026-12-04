@@ -8,7 +8,7 @@ export { LabBackButton, LabBackLink, LabTitle } from "./LabHeader";
 export { LabIcon } from "./LabIcon";
 export { LabNotice, LabNoticeDock } from "./LabNotice";
 export { LabNumber } from "./LabNumber";
-export { LabOffline } from "./LabOffline";
+export { LabOffline, LabOfflineScreen } from "./LabOffline";
 export { LabConfirm, LabSheet } from "./LabSheet";
 export { PixelDigits } from "./PixelDigits";
 export { PixelRobot, robotSize } from "./PixelRobot";

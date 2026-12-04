@@ -8,8 +8,9 @@ import { TUTORIALS } from "@kasane/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
+import { LabOfflineScreen } from "../../../shared/ui/lab";
 import type { DetailOverlay, DetailTarget } from "./lab/DetailLab";
-import { DetailLab, DetailOfflineLab } from "./lab/DetailLab";
+import { DetailLab } from "./lab/DetailLab";
 
 // 最初に開いておくもの。deleteOfflineは、消す確認で「迷路を消す」を押したが、送れなかった後
 const OVERLAYS = ["none", "qr", "delete", "deleteOffline"] as const;
@@ -23,7 +24,7 @@ type Args = {
 };
 
 function Detail(args: Args) {
-	if (args.loadFailed) return <DetailOfflineLab mode="lesson" />;
+	if (args.loadFailed) return <LabOfflineScreen mode="lesson" />;
 	// 開いておくものを変えたら、最初の状態に戻す
 	return <DetailScreen key={`${args.kind}-${args.overlay}`} {...args} />;
 }

@@ -6,6 +6,7 @@
  */
 import { TUTORIALS } from "@kasane/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 
 import { createMaze } from "../../../features/edit-maze";
 import type { EditError } from "../../../features/edit-maze";
@@ -30,21 +31,39 @@ type Args = {
 	saveFailed: boolean;
 };
 
-function Editor({ kind, phase, leaving, error, saveFailed }: Args) {
+function Editor(args: Args) {
+	const { kind, phase, leaving, error } = args;
+	// 状態を変えたら、最初の形に戻す
+	return <EditorScreen key={`${kind}-${phase}-${String(leaving)}-${error}`} {...args} />;
+}
+
+// 段階とやめる確認は押して切り替えられる。サーバーにはつながないので、「できあがり」を押しても何もしない
+function EditorScreen({
+	kind,
+	phase: initialPhase,
+	leaving: initialLeaving,
+	error,
+	saveFailed,
+}: Args) {
 	const maze = kind === "new" ? createMaze(5) : (TUTORIALS[4]?.maze ?? createMaze(5));
 	const pinnedError: EditError | null = error === "none" ? null : error;
 	// 変えるときは大きさを選ばないので、大きさの段階からは始めない
-	const initialPhase = kind === "edit" && phase === "size" ? "edit" : phase;
+	const [phase, setPhase] = useState<EditorPhase>(
+		kind === "edit" && initialPhase === "size" ? "edit" : initialPhase,
+	);
+	const [leaving, setLeaving] = useState(initialLeaving);
 	return (
 		<EditorLab
-			// 状態を変えたら、最初の形に戻す
-			key={`${kind}-${initialPhase}-${String(leaving)}-${error}`}
-			kind={kind}
-			initialPhase={initialPhase}
+			mode="lesson"
+			target={kind === "new" ? { kind: "new" } : { kind: "edit", mazeId: "maze-1" }}
+			phase={phase}
+			onPhaseChange={setPhase}
 			initialName={kind === "new" ? "めいろ1" : "ぐるぐるめいろ"}
 			initialMaze={maze}
 			leaving={leaving}
+			onStay={() => setLeaving(false)}
 			pinnedError={pinnedError}
+			saving={false}
 			saveFailed={saveFailed}
 		/>
 	);

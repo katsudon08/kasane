@@ -12,7 +12,8 @@ import { useState } from "react";
 import { mazeQueries } from "../../../entities/maze";
 import { StudentAccessLost } from "../../../shared/api";
 import { networkModeOf, pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { DetailLab, DetailOfflineLab } from "../../../widgets/detail-screen";
+import { LabOfflineScreen } from "../../../shared/ui/lab";
+import { DetailLab } from "../../../widgets/detail-screen";
 import type { DetailOverlay } from "../../../widgets/detail-screen";
 import { deleteMaze } from "../api/delete-maze";
 import { useMyMaze } from "../model/use-my-maze";
@@ -45,7 +46,7 @@ export function MazeDetailPage({ mazeId }: Props) {
 
 	if (access.kind === "home") return <Navigate {...paths.home()} replace />;
 	if (access.kind === "hidden") return null;
-	if (access.kind === "offline") return <DetailOfflineLab mode={mode} onRetry={access.retry} />;
+	if (access.kind === "offline") return <LabOfflineScreen mode={mode} onRetry={access.retry} />;
 
 	const { maze } = access;
 	return (

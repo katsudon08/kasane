@@ -24,7 +24,6 @@ import {
 	LabIcon,
 	LabNotice,
 	LabNoticeDock,
-	LabOffline,
 	LabSheet,
 	LabTitle,
 	labStyles,
@@ -299,17 +298,5 @@ function DeleteSheet({
 			onAction={deleting ? undefined : onDelete}
 			onSafe={onCancel}
 		/>
-	);
-}
-
-// 開いたときに読み込めなかった。迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく
-export function DetailOfflineLab({ mode, onRetry }: { mode: StudentMode; onRetry?: () => void }) {
-	return (
-		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
-			<header className={classes.header}>
-				<LabBackLink {...pathsOf(mode).home()} label="ホームにもどる" />
-			</header>
-			<LabOffline onRetry={onRetry} />
-		</div>
 	);
 }

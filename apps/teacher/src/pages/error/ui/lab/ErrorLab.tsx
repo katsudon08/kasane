@@ -12,7 +12,7 @@
  * - 授業の画面で起きたときは、副ボタン「ホームへ戻る」も出す。読み込み直しても同じ画面で起き続けるときの逃げ道
  *   ホームで起きたときは、ホームへ戻るは読み込み直すと同じなので出さない
  * - プロジェクターに映した画面で起きることもあるので、QRコードを見せる画面と同じく、画面の大きさに合わせて伸び縮みさせる
- * サーバーにはつながない。どこで起きたかは外から渡す（本物の画面では、ルーターの今のパスがホームかどうかで分ける）
+ * サーバーにはつながない。どこで起きたかと、ボタンを押したときの動きは外から渡す（ErrorPageが、ルーターの今のパスがホームかどうかで分ける）
  */
 import { LabButton, PixelRobot, labStyles } from "../../../../shared/ui/lab";
 
@@ -21,9 +21,11 @@ import classes from "./ErrorLab.module.css";
 type Props = {
 	// 例外が起きた画面。ホームか、授業の画面（QRコードを見せる・進み具合）か
 	where: "home" | "lesson";
+	onRetry?: () => void;
+	onHome?: () => void;
 };
 
-export function ErrorLab({ where }: Props) {
+export function ErrorLab({ where, onRetry, onHome }: Props) {
 	return (
 		<div className={`${labStyles.root} ${classes.screen}`} data-where={where} lang="ja">
 			<section className={classes.error} aria-labelledby="error-title">
@@ -33,10 +35,10 @@ export function ErrorLab({ where }: Props) {
 				</h1>
 				<p className={classes.text}>「読み込み直す」を押してください</p>
 				<div className={classes.actions}>
-					<LabButton tone="instruct" primary onClick={() => window.location.reload()}>
+					<LabButton tone="instruct" primary onClick={onRetry}>
 						読み込み直す
 					</LabButton>
-					{where === "lesson" && <LabButton>ホームへ戻る</LabButton>}
+					{where === "lesson" && <LabButton onClick={onHome}>ホームへ戻る</LabButton>}
 				</div>
 			</section>
 		</div>

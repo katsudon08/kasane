@@ -11,12 +11,15 @@
  * - 角をピクセルの角にし、主ボタンには重ね（後ろにずらした色の層）を付ける
  *   重ねは包む要素に付けるので、主ボタンではclassNameを包む要素に付ける（並べ方の指定が包む要素に効くように）
  *   押せない間は、包む要素は残したまま重ねだけを消す（lab.module.cssの.layers）
+ * - LabButtonLink: 見た目はLabButtonと同じで、中身は画面を移るリンク（TanStack RouterのcreateLinkで作り、移り先の型を調べる）
  */
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { createLink } from "@tanstack/react-router";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
 import classes from "./lab.module.css";
 
-type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> & {
+// ボタンとリンクで同じ見た目の指定
+type Look = {
 	tone?: "go" | "hold" | "instruct";
 	primary?: boolean;
 	next?: boolean;
@@ -24,13 +27,35 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "childr
 	start?: ReactNode;
 	end?: ReactNode;
 	className?: string;
-	children: ReactNode;
+	children?: ReactNode;
 };
+
+type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> &
+	Look & { children: ReactNode };
+
+// 部品そのものに付けるクラス。主ボタンは重ねを包む要素に付けるので、classNameはそちらに回す
+function partNames({ primary = false, next = false, className }: Look): string {
+	return [
+		classes.button,
+		classes.framed,
+		primary && classes.primary,
+		next && classes.next,
+		!primary && className,
+	]
+		.filter(Boolean)
+		.join(" ");
+}
+
+// 主ボタンは、重ね（色の層）を付ける要素で包む
+function withLayers(part: ReactNode, { primary = false, className }: Look): ReactNode {
+	if (!primary) return part;
+	return <span className={[classes.layers, className].filter(Boolean).join(" ")}>{part}</span>;
+}
 
 export function LabButton({
 	tone,
-	primary = false,
-	next = false,
+	primary,
+	next,
 	start,
 	end,
 	className,
@@ -38,23 +63,30 @@ export function LabButton({
 	type = "button",
 	...rest
 }: Props) {
-	const layered = primary;
-	const names = [
-		classes.button,
-		classes.framed,
-		primary && classes.primary,
-		next && classes.next,
-		!layered && className,
-	]
-		.filter(Boolean)
-		.join(" ");
-	const button = (
-		<button type={type} className={names} data-tone={tone} {...rest}>
+	const look = { primary, next, className };
+	return withLayers(
+		<button type={type} className={partNames(look)} data-tone={tone} {...rest}>
 			{start}
 			<span className={classes.label}>{children}</span>
 			{end}
-		</button>
+		</button>,
+		look,
 	);
-	if (!layered) return button;
-	return <span className={[classes.layers, className].filter(Boolean).join(" ")}>{button}</span>;
 }
+
+type AnchorProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "children"> &
+	Look & { ref?: Ref<HTMLAnchorElement> };
+
+function LabAnchor({ tone, primary, next, start, end, className, children, ...rest }: AnchorProps) {
+	const look = { primary, next, className };
+	return withLayers(
+		<a className={partNames(look)} data-tone={tone} {...rest}>
+			{start}
+			<span className={classes.label}>{children}</span>
+			{end}
+		</a>,
+		look,
+	);
+}
+
+export const LabButtonLink = createLink(LabAnchor);

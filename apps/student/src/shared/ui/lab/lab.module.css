@@ -204,6 +204,8 @@
 	font: inherit;
 	font-size: calc(var(--u) * 20);
 	line-height: 1.2;
+	/* リンク（LabButtonLink）でも、文言に下線を付けない */
+	text-decoration: none;
 	cursor: pointer;
 }
 

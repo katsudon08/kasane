@@ -8,8 +8,9 @@
  *   入口と同じく、参加が先（上）・自由に遊ぶが後（下）の順にする
  *   次に押すものとしての拡大縮小は付けない（授業の終わりで、すぐ次へ進ませる場面ではない）
  * サーバーにはつながない（トークンは移ってくる前に捨ててあり、この画面から送るものはない）
+ * どちらのボタンも画面を移るリンク。新しい授業に参加するは/join、自由に遊ぶは自由モードのホーム（/free）へ
  */
-import { LabButton, PixelRobot, labStyles } from "../../../../shared/ui/lab";
+import { LabButtonLink, PixelRobot, labStyles } from "../../../../shared/ui/lab";
 
 import classes from "./EndedLab.module.css";
 
@@ -36,7 +37,7 @@ export function EndedLab() {
 					わりました
 				</h1>
 				<div className={classes.actions}>
-					<LabButton tone="go" primary>
+					<LabButtonLink to="/join" tone="go" primary>
 						<ruby>
 							新<rt>あたら</rt>
 						</ruby>
@@ -49,8 +50,8 @@ export function EndedLab() {
 							参加<rt>さんか</rt>
 						</ruby>
 						する
-					</LabButton>
-					<LabButton>
+					</LabButtonLink>
+					<LabButtonLink to="/free">
 						<ruby>
 							自由<rt>じゆう</rt>
 						</ruby>
@@ -59,7 +60,7 @@ export function EndedLab() {
 							遊<rt>あそ</rt>
 						</ruby>
 						ぶ
-					</LabButton>
+					</LabButtonLink>
 				</div>
 			</section>
 		</div>

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { isLessonId } from "../../../../entities/lesson";
-import { LessonInviteEnded, LessonInvitePage } from "../../../../pages/lesson-invite";
+import { LessonEnded, isLessonId } from "../../../../entities/lesson";
+import { LessonInvitePage } from "../../../../pages/lesson-invite";
 
 export const Route = createFileRoute("/lessons/$lessonId/invite")({
 	component: RouteComponent,
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/lessons/$lessonId/invite")({
 function RouteComponent() {
 	const { lessonId } = Route.useParams();
 	// 授業のIDの形でない値はAPIのパスに入れない（他人の授業・存在しない授業と同じく、終わった授業として扱う）
-	if (!isLessonId(lessonId)) return <LessonInviteEnded />;
+	if (!isLessonId(lessonId)) return <LessonEnded />;
 
 	// 別の授業へ移ったときに、前の授業の人数や終わった状態を持ち越さないよう作り直す
 	return <LessonInvitePage key={lessonId} lessonId={lessonId} />;

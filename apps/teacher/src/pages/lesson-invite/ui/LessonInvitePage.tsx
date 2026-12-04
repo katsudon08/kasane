@@ -8,7 +8,7 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { useLessonEvents } from "../../../entities/lesson";
 import { env } from "../../../shared/config";
-import { InviteEndedLab, InviteLab } from "./lab/InviteLab";
+import { InviteLab } from "./lab/InviteLab";
 
 type Props = { lessonId: string };
 
@@ -30,10 +30,4 @@ export function LessonInvitePage({ lessonId }: Props) {
 			onHome={() => void navigate({ to: "/" })}
 		/>
 	);
-}
-
-// 授業のIDの形が正しくないとき（他人の授業・存在しない授業と同じく、終わった授業として扱う）
-export function LessonInviteEnded() {
-	const navigate = useNavigate();
-	return <InviteEndedLab onHome={() => void navigate({ to: "/" })} />;
 }

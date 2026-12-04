@@ -11,6 +11,7 @@
 import { TUTORIALS } from "@kasane/core";
 import { memo } from "react";
 
+import { LessonEndedLab } from "../../../../entities/lesson";
 import type { StudentStatus } from "../../../../entities/lesson";
 import {
 	LabButton,
@@ -61,7 +62,7 @@ export function ProgressLab({
 	onContinue,
 	onHome,
 }: Props) {
-	if (ended) return <ProgressEndedLab onHome={onHome} />;
+	if (ended) return <LessonEndedLab onHome={onHome} />;
 
 	return (
 		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
@@ -123,22 +124,6 @@ export function ProgressLab({
 					</LabNotice>
 				)}
 			</LabNoticeDock>
-		</div>
-	);
-}
-
-// 授業が終わっているときの画面。授業のIDの形が正しくないとき（ルートで判定する）にも、これだけを出す
-export function ProgressEndedLab({ onHome }: { onHome?: () => void }) {
-	return (
-		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
-			<div className={classes.ended}>
-				{/* 児童画面の授業がおわりましたと同じく、目を閉じて明かりを消し、休んでいるロボット（今日の試験はここまで） */}
-				<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
-				<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
-				<LabButton tone="instruct" primary className={classes.endedAction} onClick={onHome}>
-					ホームへ戻る
-				</LabButton>
-			</div>
 		</div>
 	);
 }

@@ -15,13 +15,13 @@
  */
 import { QRCodeSVG } from "qrcode.react";
 
+import { LessonEndedLab } from "../../../../entities/lesson";
 import {
 	LabButton,
 	LabIcon,
 	LabMeter,
 	LabNotice,
 	LabNoticeDock,
-	PixelRobot,
 	labStyles,
 } from "../../../../shared/ui/lab";
 
@@ -49,7 +49,7 @@ export function InviteLab({
 	onProgress,
 	onHome,
 }: Props) {
-	if (ended) return <InviteEndedLab onHome={onHome} />;
+	if (ended) return <LessonEndedLab onHome={onHome} />;
 	return (
 		<div
 			className={`${labStyles.root} ${classes.screen}`}
@@ -62,15 +62,6 @@ export function InviteLab({
 				disconnected={disconnected}
 				onProgress={onProgress}
 			/>
-		</div>
-	);
-}
-
-// 授業が終わっているときの画面。授業のIDの形が正しくないとき（ルートで判定する）にも、これだけを出す
-export function InviteEndedLab({ onHome }: { onHome?: () => void }) {
-	return (
-		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
-			<Ended onHome={onHome} />
 		</div>
 	);
 }
@@ -160,27 +151,5 @@ function Invite({
 				)}
 			</LabNoticeDock>
 		</>
-	);
-}
-
-/*
- * 授業が終わっている（他人の授業・存在しない授業も含む）。ロボット・題・ホームへ戻るボタンを真ん中に出す
- * ロボットは、進み具合の「この授業は終わっています」と同じく、目を閉じて明かりを消し、休んでいる形
- */
-function Ended({ onHome }: { onHome?: () => void }) {
-	return (
-		<section className={classes.ended}>
-			<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
-			<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
-			<LabButton
-				tone="instruct"
-				primary
-				className={classes.endedAction}
-				start={<LabIcon name="chevronLeft" size={27} className={labStyles.pixelInButton} />}
-				onClick={onHome}
-			>
-				ホームへ戻る
-			</LabButton>
-		</section>
 	);
 }

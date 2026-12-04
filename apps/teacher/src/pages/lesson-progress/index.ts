@@ -1,1 +1,1 @@
-export { LessonProgressEnded, LessonProgressPage } from "./ui/LessonProgressPage";
+export { LessonProgressPage } from "./ui/LessonProgressPage";

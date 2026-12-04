@@ -8,7 +8,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { closeLesson, lessonQueries, useLessonEvents } from "../../../entities/lesson";
-import { ProgressEndedLab, ProgressLab } from "./lab/ProgressLab";
+import { ProgressLab } from "./lab/ProgressLab";
 
 type Props = { lessonId: string };
 
@@ -56,10 +56,4 @@ export function LessonProgressPage({ lessonId }: Props) {
 			onHome={() => void navigate({ to: "/" })}
 		/>
 	);
-}
-
-// 授業のIDの形が正しくないとき（他人の授業・存在しない授業と同じく、終わった授業として扱う）
-export function LessonProgressEnded() {
-	const navigate = useNavigate();
-	return <ProgressEndedLab onHome={() => void navigate({ to: "/" })} />;
 }

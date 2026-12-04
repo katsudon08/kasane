@@ -149,8 +149,8 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 
 		await expect(teacher).toHaveURL(`${TEACHER_URL}/lessons/${lessonId}`);
 		await expect(teacher.getByText(NICKNAME)).toBeVisible();
-		await expect(teacher.getByText(`チュートリアル1/${TUTORIAL_COUNT}`)).toBeVisible();
-		await expect(teacher.getByText("まだ送っていない")).toBeVisible();
+		await expect(teacher.getByText(`Lv.1/${TUTORIAL_COUNT}`)).toBeVisible();
+		await expect(teacher.getByText("まだ動かしていない")).toBeVisible();
 		await capture(teacher, testInfo, "05-教師-進み具合");
 	});
 
@@ -198,7 +198,7 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 	});
 
 	await test.step("教師: 児童が送ると、進み具合がすぐ変わる", async () => {
-		await expect(teacher.getByText(`チュートリアル2/${TUTORIAL_COUNT}`)).toBeVisible();
+		await expect(teacher.getByText(`Lv.2/${TUTORIAL_COUNT}`)).toBeVisible();
 	});
 
 	await test.step("チュートリアル2〜7を、APIから解答の例でクリアする", async () => {
@@ -211,7 +211,7 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 			expect(await response.json(), `チュートリアル${no}`).toMatchObject({ outcome: "goal" });
 		}
 
-		await expect(teacher.getByText("チュートリアルをすべてクリア")).toBeVisible();
+		await expect(teacher.getByText("全問クリア")).toBeVisible();
 		await capture(teacher, testInfo, "09-教師-進み具合-すべてクリア");
 	});
 

@@ -4,16 +4,19 @@
  */
 import { TUTORIALS } from "@kasane/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 
 import type { StudentStatus } from "../../../entities/lesson";
-import type { ProgressOverlay } from "./lab/ProgressLab";
 import { ProgressLab } from "./lab/ProgressLab";
+
+// 重ねて出すもの（授業を終える確認・終えられなかった）
+type Overlay = "none" | "confirmClose" | "closeFailed";
 
 type Roster = "class" | "few" | "longNames" | "empty" | "loading";
 
 type Args = {
 	roster: Roster;
-	overlay: ProgressOverlay;
+	overlay: Overlay;
 	disconnected: boolean;
 	ended: boolean;
 };
@@ -81,14 +84,34 @@ const ROSTERS: Record<Roster, readonly StudentStatus[] | null> = {
 };
 
 function Progress({ roster, overlay, disconnected, ended }: Args) {
+	// 場面を変えたら、開いておくものを最初に戻す
+	return (
+		<ProgressScreen
+			key={`${overlay}-${roster}`}
+			roster={roster}
+			overlay={overlay}
+			disconnected={disconnected}
+			ended={ended}
+		/>
+	);
+}
+
+/*
+ * 確認の板は押して開け閉めできるようにする。サーバーにはつながないので、確認の板の「授業を終える」を押すと、
+ * いつも終えられなかったことにする
+ */
+function ProgressScreen({ roster, overlay: initialOverlay, disconnected, ended }: Args) {
+	const [overlay, setOverlay] = useState(initialOverlay);
 	return (
 		<ProgressLab
-			// 場面を変えたら、開いておくものを最初に戻す
-			key={`${overlay}-${roster}`}
 			students={ROSTERS[roster]}
 			disconnected={disconnected}
 			ended={ended}
-			initialOverlay={overlay}
+			confirmingClose={overlay !== "none"}
+			closeFailed={overlay === "closeFailed"}
+			onAskClose={() => setOverlay("confirmClose")}
+			onClose={() => setOverlay("closeFailed")}
+			onContinue={() => setOverlay("none")}
 		/>
 	);
 }

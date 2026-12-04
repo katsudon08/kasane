@@ -1,7 +1,7 @@
 /*
  * 「管制室」の進み具合の試作（UI設計の先行作業。仕様書の見た目とは別）
  * 試験場（児童画面）を見守る部屋として描く。部屋の地・ボタン・注意の札・モニターは、教師画面の共通の部品を使う
- * サーバーにはつながない。児童の状態・確認の板・注意の札は、外から渡した状態で出す
+ * サーバーにはつながない。児童の状態・確認の板・注意の札は、外から渡した状態で出し、ボタンを押したときの動きも外から受け取る（LessonProgressPageがつなぐ）
  * - この画面の目的は、支援が必要な児童を見つけること（仕様書の「進み具合」）
  *   - 児童ごとのモニターは参加した順に並べ、並びを変えない（同じ児童はいつも同じ場所にいる）
  *   - 今の問題で失敗している児童は、結果の字を赤くし、×の印を付けて目立たせる（面は塗らない）
@@ -9,7 +9,7 @@
  *   教師が自分で見るときも、大きいモニターに映すときも、ぱっと見で今どこにいるかが分かるようにする
  */
 import { TUTORIALS } from "@kasane/core";
-import { useState } from "react";
+import { memo } from "react";
 
 import type { StudentStatus } from "../../../../entities/lesson";
 import {
@@ -23,8 +23,6 @@ import { ProgressIcon } from "./ProgressIcon";
 
 import classes from "./ProgressLab.module.css";
 
-export type ProgressOverlay = "none" | "confirmClose" | "closeFailed";
-
 type Props = {
 	// 参加した順の児童。nullは、開いた直後でまだ受け取っていないとき
 	students: readonly StudentStatus[] | null;
@@ -32,8 +30,18 @@ type Props = {
 	disconnected: boolean;
 	// 授業が終わっている（ほかの画面で終えた・作成から5時間たった）
 	ended: boolean;
-	// 最初に開いておくもの（授業を終える確認・終えられなかった）
-	initialOverlay: ProgressOverlay;
+	// 授業を終える前の確認の板を開いている
+	confirmingClose: boolean;
+	// 確認の板で「授業を終える」を押したが、終えられなかった
+	closeFailed: boolean;
+	onShowQr?: () => void;
+	// 見出しの行の「授業を終える」（確認の板を開く）
+	onAskClose?: () => void;
+	// 確認の板の「授業を終える」
+	onClose?: () => void;
+	// 確認の板の「授業を続ける」
+	onContinue?: () => void;
+	onHome?: () => void;
 };
 
 const TUTORIAL_COUNT = TUTORIALS.length;
@@ -41,36 +49,32 @@ const TUTORIAL_COUNT = TUTORIALS.length;
 // 読み込み中に並べるスケルトンの数。見せるのは1行分だけなので、広い画面の1行（7枚）より多く作っておく
 const SKELETON_COUNT = 12;
 
-export function ProgressLab({ students, disconnected, ended, initialOverlay }: Props) {
-	const [overlay, setOverlay] = useState<ProgressOverlay>(initialOverlay);
-
-	if (ended) {
-		return (
-			<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
-				<div className={classes.ended}>
-					{/* 児童画面の授業がおわりましたと同じく、目を閉じて明かりを消し、休んでいるロボット（今日の試験はここまで） */}
-					<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
-					<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
-					<LabButton tone="instruct" primary className={classes.endedAction}>
-						ホームへ戻る
-					</LabButton>
-				</div>
-			</div>
-		);
-	}
+export function ProgressLab({
+	students,
+	disconnected,
+	ended,
+	confirmingClose,
+	closeFailed,
+	onShowQr,
+	onAskClose,
+	onClose,
+	onContinue,
+	onHome,
+}: Props) {
+	if (ended) return <ProgressEndedLab onHome={onHome} />;
 
 	return (
 		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
 			<header className={classes.header}>
 				<h1 className={labStyles.title}>進み具合</h1>
 				<div className={classes.headerActions}>
-					<LabButton start={<ProgressIcon name="qr" size={27} />}>
+					<LabButton start={<ProgressIcon name="qr" size={27} />} onClick={onShowQr}>
 						QRコードをもう一度表示する
 					</LabButton>
 					<LabButton
 						className={classes.endButton}
 						start={<ProgressIcon name="stop" size={27} />}
-						onClick={() => setOverlay("confirmClose")}
+						onClick={onAskClose}
 					>
 						授業を終える
 					</LabButton>
@@ -105,12 +109,7 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 				</ol>
 			)}
 
-			{overlay !== "none" && (
-				<CloseConfirm
-					onClose={() => setOverlay("closeFailed")}
-					onContinue={() => setOverlay("none")}
-				/>
-			)}
+			{confirmingClose && <CloseConfirm onClose={onClose} onContinue={onContinue} />}
 
 			<LabNoticeDock>
 				{disconnected && (
@@ -118,12 +117,28 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 						インターネットにつながっていません。つなぎ直しています。つながるまで、進み具合は古いままです
 					</LabNotice>
 				)}
-				{overlay === "closeFailed" && (
+				{closeFailed && (
 					<LabNotice>
 						授業を終えられませんでした。インターネットにつながっているか確かめて、もう一度「授業を終える」を押してください
 					</LabNotice>
 				)}
 			</LabNoticeDock>
+		</div>
+	);
+}
+
+// 授業が終わっているときの画面。授業のIDの形が正しくないとき（ルートで判定する）にも、これだけを出す
+export function ProgressEndedLab({ onHome }: { onHome?: () => void }) {
+	return (
+		<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
+			<div className={classes.ended}>
+				{/* 児童画面の授業がおわりましたと同じく、目を閉じて明かりを消し、休んでいるロボット（今日の試験はここまで） */}
+				<PixelRobot cell={4} pose="rest" className={classes.endedRobot} />
+				<h1 className={`${labStyles.title} ${classes.endedTitle}`}>この授業は終わっています</h1>
+				<LabButton tone="instruct" primary className={classes.endedAction} onClick={onHome}>
+					ホームへ戻る
+				</LabButton>
+			</div>
 		</div>
 	);
 }
@@ -135,8 +150,11 @@ const RESULTS = {
 	failed: { label: "失敗", icon: "cross" },
 } as const;
 
-// 児童1人分のモニター。名前・レベル・今の問題の結果
-function StudentMonitor({ student }: { student: StudentStatus }) {
+/*
+ * 児童1人分のモニター。名前・レベル・今の問題の結果
+ * 状態が変わっていない児童は描き直さない（変わった児童だけ、新しい状態の値に置き換わって届く）
+ */
+const StudentMonitor = memo(function StudentMonitor({ student }: { student: StudentStatus }) {
 	const { name, clearedCount, lastResult } = student;
 	const allCleared = clearedCount >= TUTORIAL_COUNT;
 	const result = RESULTS[lastResult];
@@ -166,7 +184,7 @@ function StudentMonitor({ student }: { student: StudentStatus }) {
 			</p>
 		</article>
 	);
-}
+});
 
 // 読み込み中のスケルトン。本物のカードと同じ枠に、名前・レベル・結果の場所を灰色の形で示す
 function SkeletonMonitor() {
@@ -199,7 +217,7 @@ function Waiting({ title, children }: { title: string; children: string }) {
  * 授業を終える前の確認。もどせない側（授業を終える）は左の副ボタン、安全な側（授業を続ける）は右の主ボタンにする
  * どちらのボタンも、押した結果が分かる言葉にする（「はい」「いいえ」は使わない）
  */
-function CloseConfirm({ onClose, onContinue }: { onClose: () => void; onContinue: () => void }) {
+function CloseConfirm({ onClose, onContinue }: { onClose?: () => void; onContinue?: () => void }) {
 	return (
 		<div
 			className={classes.sheetBackdrop}

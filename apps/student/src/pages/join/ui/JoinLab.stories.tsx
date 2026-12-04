@@ -1,6 +1,6 @@
 /*
  * 「ロボットの試験場」の授業に参加する画面の試作（UI設計の先行作業。仕様書の見た目とは別）
- * カメラとサーバーにはつながない。「段階」で、QRを写す・名前を入れるを切り替え、「失敗」で失敗の文言を出す
+ * カメラとサーバーにはつながない。「段階」で、QRを読み取る・名前を入れるを切り替え、「失敗」で失敗の文言を出す
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -54,7 +54,7 @@ const meta = {
 			options: ["scan", "name"],
 			control: {
 				type: "inline-radio",
-				labels: { scan: "QRを写す", name: "名前を入れる" },
+				labels: { scan: "QRを読み取る", name: "名前を入れる" },
 			},
 		},
 		failure: {
@@ -64,8 +64,8 @@ const meta = {
 				type: "select",
 				labels: {
 					none: "なし",
-					invalidLesson: "このQRコードでは参加できない（QRを写す）",
-					cameraUnavailable: "カメラが使えない（QRを写す）",
+					invalidLesson: "このQRコードでは参加できない（QRを読み取る）",
+					cameraUnavailable: "カメラが使えない（QRを読み取る）",
 					lessonEnded: "授業が終わっている（名前を入れる）",
 					lessonFull: "これ以上参加できない（名前を入れる）",
 					offline: "インターネットにつながっていない（名前を入れる）",

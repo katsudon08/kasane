@@ -128,6 +128,10 @@ export function DetailLab({ target, initialOverlay, loadFailed, signature }: Pro
 								</ruby>
 								を
 								<ruby>
+									作<rt>つく</rt>
+								</ruby>
+								り
+								<ruby>
 									変<rt>か</rt>
 								</ruby>
 								える
@@ -231,9 +235,13 @@ function QrSheet({ name, maze, onClose }: { name: string; maze: Maze; onClose: (
 				</ruby>
 				だちのタブレットで、このQRコードを
 				<ruby>
-					写<rt>うつ</rt>
+					読<rt>よ</rt>
 				</ruby>
-				してもらってね
+				み
+				<ruby>
+					取<rt>と</rt>
+				</ruby>
+				ってもらってね
 			</p>
 			<QRCodeSVG
 				value={value}

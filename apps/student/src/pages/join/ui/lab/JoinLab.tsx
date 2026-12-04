@@ -1,7 +1,7 @@
 /*
  * 「ロボットの試験場」の授業に参加する画面の試作（UI設計の先行作業。仕様書の見た目とは別）
- * カメラとサーバーにはつながない。段階（QRを写す・名前を入れる）と失敗は外から渡す
- * 1. QRを写す: 画面の大部分をカメラにし、写す場所を四隅のかぎ（ピクセルの角）で示す
+ * カメラとサーバーにはつながない。段階（QRを読み取る・名前を入れる）と失敗は外から渡す
+ * 1. QRを読み取る: 画面の大部分をカメラにし、読み取る場所を四隅のかぎ（ピクセルの角）で示す
  * 失敗は、どちらの段階でも、規制線の札を画面の下の真ん中に重ねて出す（LabNoticeDock。中身を押し下げず、ボタンを動かさない）
  * 2. 名前を入れる: 入れた名前が、ホームの左上に出る名札と同じ形で見えるようにする
  *    問いは「名前を入れてね」にし、「自分の本当の名前は入れないでね」は出さない
@@ -59,8 +59,8 @@ export function JoinLab({ step, scanFailure, nameFailure, initialName, signature
 }
 
 /*
- * 1. QRを写す。見出しは何をすればよいかの文にし、その下のカメラを残りの高さいっぱいに映す
- * 写す場所の目安として、真ん中の正方形の四隅にかぎを置く（読み取りは映像全体で行うので、目安だけ）
+ * 1. QRを読み取る。見出しは何をすればよいかの文にし、その下のカメラを残りの高さいっぱいに映す
+ * 読み取る場所の目安として、真ん中の正方形の四隅にかぎを置く（読み取りは映像全体で行うので、目安だけ）
  */
 function ScanStep({ failure }: { failure: ScanFailure }) {
 	return (
@@ -76,9 +76,13 @@ function ScanStep({ failure }: { failure: ScanFailure }) {
 					</ruby>
 					のQRコードを
 					<ruby>
-						写<rt>うつ</rt>
+						読<rt>よ</rt>
 					</ruby>
-					してください
+					み
+					<ruby>
+						取<rt>と</rt>
+					</ruby>
+					ってね
 				</LabTitle>
 			</header>
 			<LabCamera />
@@ -103,9 +107,13 @@ function ScanStep({ failure }: { failure: ScanFailure }) {
 							一度<rt>いちど</rt>
 						</ruby>
 						<ruby>
-							写<rt>うつ</rt>
+							読<rt>よ</rt>
 						</ruby>
-						してね
+						み
+						<ruby>
+							取<rt>と</rt>
+						</ruby>
+						ってね
 					</LabNotice>
 				)}
 				{failure === "cameraUnavailable" && (

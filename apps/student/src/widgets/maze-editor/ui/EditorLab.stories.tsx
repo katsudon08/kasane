@@ -70,7 +70,7 @@ const meta = {
 			options: ["new", "edit"],
 			control: {
 				type: "inline-radio",
-				labels: { new: "めいろをつくる", edit: "めいろを変える" },
+				labels: { new: "めいろをつくる", edit: "めいろをつくりかえる" },
 			},
 		},
 		phase: {

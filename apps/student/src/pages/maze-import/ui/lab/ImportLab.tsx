@@ -62,9 +62,13 @@ export function ImportLab({ failure, loadFailed, signature }: Props) {
 							</ruby>
 							のQRコードを
 							<ruby>
-								写<rt>うつ</rt>
+								読<rt>よ</rt>
 							</ruby>
-							してね
+							み
+							<ruby>
+								取<rt>と</rt>
+							</ruby>
+							ってね
 						</p>
 						<LabCamera />
 					</>

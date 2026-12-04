@@ -115,7 +115,7 @@ export function ProgressLab({ students, disconnected, ended, initialOverlay }: P
 			<LabNoticeDock>
 				{disconnected && (
 					<LabNotice>
-						つながっていません。つなぎ直しています。つながるまで、進み具合は古いままです
+						インターネットにつながっていません。つなぎ直しています。つながるまで、進み具合は古いままです
 					</LabNotice>
 				)}
 				{overlay === "closeFailed" && (

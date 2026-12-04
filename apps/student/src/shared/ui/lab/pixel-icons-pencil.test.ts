@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { PIXEL_ICON_SIZE, pixelIconCells } from "./pixel-icons";
 
-// しょうさい画面の「この迷路を変える」に付けるえんぴつ
+// しょうさい画面の「この迷路を作り変える」に付けるえんぴつ
 describe("pixelIconCells（えんぴつ）", () => {
 	const cells = pixelIconCells("pencil");
 	const xs = cells.map(([x]) => x);

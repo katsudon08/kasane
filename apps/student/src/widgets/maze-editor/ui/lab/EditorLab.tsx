@@ -168,6 +168,10 @@ export function EditorLab({
 						) : (
 							<>
 								<ruby>
+									作<rt>つく</rt>
+								</ruby>
+								り
+								<ruby>
 									変<rt>か</rt>
 								</ruby>
 								える

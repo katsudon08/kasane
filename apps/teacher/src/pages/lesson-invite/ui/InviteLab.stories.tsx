@@ -1,6 +1,6 @@
 /*
  * 「管制室」のQRコードを見せる画面の試作（UI設計の先行作業。仕様書の見た目とは別）
- * サーバーにはつながない。参加した児童の数・つながっているか・授業が終わっているかを、外から切り替える
+ * サーバーにはつながない。参加している児童の数・つながっているか・授業が終わっているかを、外から切り替える
  * 「参加が続く」では、児童が少しずつ参加して、表示器の数字が弾む様子を見る
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -55,8 +55,8 @@ const meta = {
 		joining: false,
 	},
 	argTypes: {
-		studentCount: { name: "参加した児童", control: { type: "number", min: 0, max: 40 } },
-		synced: { name: "参加した児童の数が届いている", control: "boolean" },
+		studentCount: { name: "参加している児童", control: { type: "number", min: 0, max: 40 } },
+		synced: { name: "参加している児童の数が届いている", control: "boolean" },
 		disconnected: { name: "つながっていない", control: "boolean" },
 		ended: { name: "授業が終わっている", control: "boolean" },
 		joining: { name: "参加が続く（数秒ごとに増える）", control: "boolean" },

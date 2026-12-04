@@ -224,10 +224,13 @@ function Controls({ phase, outcome, cardNumber, signature }: ControlsProps) {
 					/>
 				}
 			>
+				{/*
+				 * 漢字がなくルビがないので、ルビのある隣の「1つ進める」より字が上に来る
+				 * 読みが空白だけのルビで、ルビの分の高さを取り、字の下端をそろえる
+				 */}
 				<ruby>
-					前<rt>まえ</rt>
+					1つもどす<rt aria-hidden>{" "}</rt>
 				</ruby>
-				にもどる
 			</LabButton>
 			<LabButton
 				disabled={!paused}
@@ -247,14 +250,11 @@ function Controls({ phase, outcome, cardNumber, signature }: ControlsProps) {
 					/>
 				}
 			>
-				<ruby>
-					次<rt>つぎ</rt>
-				</ruby>
-				に
+				1つ
 				<ruby>
 					進<rt>すす</rt>
 				</ruby>
-				む
+				める
 			</LabButton>
 			{paused ? (
 				<LabButton tone="go" primary className={classes.wide} start={<RunIcon />}>

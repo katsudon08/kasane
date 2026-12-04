@@ -62,11 +62,7 @@ export function NoticeText({ notice }: { notice: Notice }) {
 							<ruby>
 								多<rt>おお</rt>
 							</ruby>
-							すぎるよ。{limit}
-							<ruby>
-								個<rt>こ</rt>
-							</ruby>
-							までにしてね
+							すぎるよ。{limit}まいまでにしてね
 						</>
 					);
 				case "tooDeep":

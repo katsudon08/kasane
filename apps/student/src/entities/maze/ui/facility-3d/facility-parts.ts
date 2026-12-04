@@ -43,8 +43,8 @@ const PAINT_BLUE = "#1c6dd0";
 const SIGNAL_GREEN = "#2fd36b";
 const HAZARD_YELLOW = "#f5c400";
 const HAZARD_BLACK = "#1d2126";
-const LIFT_UP = "#ffb627";
-const LIFT_DOWN = "#4dabf7";
+export const LIFT_UP = "#ffb627";
+export const LIFT_DOWN = "#4dabf7";
 
 // 形
 
@@ -696,3 +696,5 @@ function createMaterials(opacity: number): FacilityMaterials {
 // いちばん下の階と、その上に重ねて少し透かす階（今の見た目と同じ透かし方）
 export const SOLID_FACILITY = createMaterials(1);
 export const SEE_THROUGH_FACILITY = createMaterials(0.6);
+// プレイ画面で、ロボットがいない階（透明に近づける）
+export const FADED_FACILITY = createMaterials(0.15);

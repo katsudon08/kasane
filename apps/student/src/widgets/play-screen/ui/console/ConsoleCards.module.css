@@ -47,6 +47,24 @@
 	background: var(--frame-face);
 }
 
+/* 読み取ったカードが、差し込み位置に飛び込む（児童画面で動かす3か所の一つ、カードを読み取ったとき） */
+.card[data-arrived="true"] {
+	animation: fly-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes fly-in {
+	from {
+		opacity: 0;
+		transform: translateX(round(var(--u) * -48, 1px)) scale(0.6);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card[data-arrived="true"] {
+		animation: none;
+	}
+}
+
 /* カードの本体。押すとその直後が差し込み位置になる */
 .body {
 	display: flex;

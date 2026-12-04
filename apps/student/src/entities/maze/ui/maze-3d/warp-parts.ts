@@ -1,6 +1,6 @@
 /*
  * テレポートの光の柱の形と材質（仕様書README.mdの「1ターンの動き」のteleported、backend.mdの「3D（React Three Fiber）」）
- * 色はテレポートの矢印に合わせ、上へは赤、下へは青にする
+ * 色は試験場のエレベーターのボタンに合わせ、上へは黄色、下へは青にする
  * 光は材質の発光と、色を足し合わせる重ね方（加算合成）だけで描き、後処理（ブルーム）は使わない
  * 柱が出るのはテレポートのターンの間だけで、同時に二つは出ないので、材質の濃さと模様の位置はuseFrameの中で書き換えてよい
  * テレポートのマスは壁にはさまれた通路にあることが多く、上から見ると柱が壁に隠れるので、壁より手前に重ねて描く（深さを比べない）
@@ -17,6 +17,8 @@ import {
 	SphereGeometry,
 	TorusGeometry,
 } from "three";
+
+import { LIFT_DOWN, LIFT_UP } from "../facility-3d/facility-parts";
 
 // 形（高さ1。下の端を原点に置き、上へ伸ばす）
 
@@ -107,6 +109,6 @@ function warpMaterials(main: string, light: string): WarpMaterials {
 	};
 }
 
-// テレポートの矢印（parts.tsのteleportUp・teleportDown）と同じ色の系統
-export const WARP_UP_MATERIALS = warpMaterials("#ff3b3b", "#ffa8a8");
-export const WARP_DOWN_MATERIALS = warpMaterials("#339af0", "#a5d8ff");
+// 試験場のエレベーターのボタン（facility-parts.tsのLIFT_UP・LIFT_DOWN）と同じ色の系統。上へは黄色、下へは青
+export const WARP_UP_MATERIALS = warpMaterials(LIFT_UP, "#ffe08a");
+export const WARP_DOWN_MATERIALS = warpMaterials(LIFT_DOWN, "#a5d8ff");

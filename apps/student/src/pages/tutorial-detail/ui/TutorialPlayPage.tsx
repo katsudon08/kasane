@@ -1,15 +1,12 @@
 /*
  * もんだいのプレイ（仕様書README.mdの「プレイ」の/tutorials/$no/play）
- * 見出しはしょうさい画面と同じ「{番号}. {名前}」。左の「もどる」の矢印で、しょうさいへ戻る
+ * 見出しはしょうさい画面と同じ「Lv.{番号}」と名前。左の「もどる」の矢印で、しょうさいへ戻る
  * 遊んでよい問題かは、しょうさいと同じ決まりで確かめる
  */
-import { ActionIcon, Container, Group, Title } from "@mantine/core";
-import { Link, Navigate } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { Navigate } from "@tanstack/react-router";
 
-import { usePaths } from "../../../shared/lib/student-mode";
-import { OfflineNotice } from "../../../shared/ui/failure-message";
-import { RubyText } from "../../../shared/ui/ruby-text";
+import { pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
+import { LabOfflineScreen } from "../../../shared/ui/lab";
 import { PlayScreen } from "../../../widgets/play-screen";
 import { useTutorial } from "../model/use-tutorial";
 
@@ -20,38 +17,22 @@ type Props = {
 
 export function TutorialPlayPage({ noParam }: Props) {
 	const access = useTutorial(noParam);
-	const paths = usePaths();
+	const mode = useStudentMode();
 
-	if (access.kind === "home") return <Navigate {...paths.home()} replace />;
+	if (access.kind === "home") return <Navigate {...pathsOf(mode).home()} replace />;
 	if (access.kind === "hidden") return null;
-	if (access.kind === "offline") {
-		return (
-			<Container size="lg" py="xl">
-				<OfflineNotice onRetry={access.retry} />
-			</Container>
-		);
-	}
+	if (access.kind === "offline") return <LabOfflineScreen mode={mode} onRetry={access.retry} />;
 
 	const { tutorial } = access;
 	return (
 		<PlayScreen
-			target={{ kind: "tutorial", no: tutorial.no }}
 			maze={tutorial.maze}
-			maxCards={tutorial.maxCards}
-			header={
-				<Group gap="sm" wrap="nowrap">
-					<ActionIcon
-						renderRoot={(props) => <Link {...paths.tutorial(tutorial.no)} {...props} />}
-						variant="subtle"
-						aria-label="問題のしょうさいにもどる"
-					>
-						<ChevronLeft aria-hidden size={40} />
-					</ActionIcon>
-					<Title order={1}>
-						{tutorial.no}. <RubyText value={tutorial.name} />
-					</Title>
-				</Group>
-			}
+			title={{
+				kind: "tutorial",
+				no: tutorial.no,
+				name: tutorial.name,
+				maxCards: tutorial.maxCards,
+			}}
 		/>
 	);
 }

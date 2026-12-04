@@ -1,23 +1,20 @@
 /*
  * プレイ（仕様書README.mdの「プレイ」「プログラムをつくる」「ロボットを動かす」）
  * 一つの画面の中で「プログラムをつくる」と「ロボットを動かす」が切り替わる
- * - 左半分: カメラ映像を背景に、迷路の3Dを重ねる。右上に、ロボットが今いる階の2Dのミニマップとロボットの位置と向き
- * - 右半分: カードの並びと、下にボタン3つ（結果が出たら、結果の文言と主ボタン）
+ * 見た目は「試験場」の操作盤（PlayConsole）。ここでは、カードの並び・送る・動かす・結果をつなぐ
  * カードの並びはこの画面のuseReducerで持ち、カメラは並びの変化で描き直さない
  */
 import type { Card, Maze, Program } from "@kasane/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
-import { MazeMap, PlayScene, boardAt, robotAt } from "../../../entities/maze";
-import type { MapRobot, PlayAnimation } from "../../../entities/maze";
+import { PlayScene, boardAt, robotAt } from "../../../entities/maze";
+import type { PlayAnimation } from "../../../entities/maze";
 import { meQueries } from "../../../entities/student";
-import { CardList, RepeatTimesModal, commandAt } from "../../../features/edit-program";
+import { commandAt } from "../../../features/edit-program";
 import type { Cursor } from "../../../features/edit-program";
 import { StudentAccessLost } from "../../../shared/api";
 import { networkModeOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { FailureMessage } from "../../../shared/ui/failure-message";
 import { sendProgram } from "../api/send-program";
 import { afterGoal, failedCardNumber } from "../lib/outcome";
 import type { PlayTarget } from "../lib/outcome";
@@ -25,21 +22,13 @@ import { playScanSound } from "../lib/scan-sound";
 import { currentCard, initialPlayState, isAnimating, playReducer } from "../model/play-reducer";
 import type { Run } from "../model/play-reducer";
 import { CardCamera } from "./CardCamera";
-import { CardLimit } from "./CardLimit";
-import { ClearConfirm } from "./ClearConfirm";
-import { NoticeText } from "./Messages";
-import { PlayControls } from "./PlayControls";
-import { ResultPanel } from "./ResultPanel";
-
-import classes from "./PlayScreen.module.css";
+import { PlayConsole } from "./console/PlayConsole";
+import type { ConsoleControls, ConsoleResult, PlayTitle } from "./console/PlayConsole";
 
 type Props = {
-	target: PlayTarget;
 	maze: Maze;
-	// 問題の上限枚数。上限のない問題と自分の迷路はnull
-	maxCards: number | null;
-	// 見出し（「もどる」の矢印と、問題の番号と名前・迷路の名前）
-	header: ReactNode;
+	// 見出し（問題の番号と名前・迷路の名前）と、もどるの行き先。問題の上限枚数もここから決める
+	title: PlayTitle;
 };
 
 // 3Dに渡す、今どのターンをどう動かしているか
@@ -50,14 +39,24 @@ function animationOf(run: Run | null): PlayAnimation | null {
 	return { steps, outcome, turn: run.turn, animating: isAnimating(run) };
 }
 
-export function PlayScreen({ target, maze, maxCards, header }: Props) {
+// 送る先（チュートリアルの番号か、自分の迷路のID）
+function targetOf(title: PlayTitle): PlayTarget {
+	return title.kind === "tutorial"
+		? { kind: "tutorial", no: title.no }
+		: { kind: "maze", mazeId: title.mazeId };
+}
+
+export function PlayScreen({ maze, title }: Props) {
+	// 自分の迷路には枚数の上限がない（domain.mdの「プログラムの正しさ」）
+	const maxCards = title.kind === "tutorial" ? title.maxCards : null;
 	const [state, dispatch] = useReducer(playReducer, maxCards, initialPlayState);
 	const { program, cursor, collapsed, arrived, scans, notice, run } = state;
-	// 回数を変えているくりかえし（モーダルを開いている間だけ）
+	// 回数を変えているくりかえし（板を開いている間だけ）
 	const [timesPath, setTimesPath] = useState<number[] | null>(null);
 	const [confirmingClear, setConfirmingClear] = useState(false);
+	const [cameraUnavailable, setCameraUnavailable] = useState(false);
 	/*
-	 * モーダルを開いている間は、読み取ったカードを入れない
+	 * 板を開いている間は、読み取ったカードを入れない
 	 * 回数を変えているくりかえしは位置で覚えているので、前にカードが入ると別のくりかえしを指してしまう
 	 */
 	const modalOpen = useRef(false);
@@ -71,6 +70,7 @@ export function PlayScreen({ target, maze, maxCards, header }: Props) {
 	}, [scans]);
 
 	const mode = useStudentMode();
+	const target = targetOf(title);
 	const queryClient = useQueryClient();
 	const send = useMutation({
 		mutationFn: async (sentProgram: Program) => {
@@ -93,20 +93,14 @@ export function PlayScreen({ target, maze, maxCards, header }: Props) {
 	const onCards = useCallback((cards: Card[]) => {
 		if (!modalOpen.current) dispatch({ type: "scanned", cards });
 	}, []);
+	const onCameraUnavailable = useCallback(() => setCameraUnavailable(true), []);
 	const onCursor = useCallback(
 		(next: Cursor) => dispatch({ type: "cursorMoved", cursor: next }),
 		[],
 	);
 	const onRemove = useCallback((path: number[]) => dispatch({ type: "removed", path }), []);
 	const onToggle = useCallback((path: number[]) => dispatch({ type: "toggled", path }), []);
-	const onTimes = useCallback((path: number[]) => setTimesPath(path), []);
 	const onTurnEnd = useCallback((turn: number) => dispatch({ type: "turnEnded", turn }), []);
-
-	const handleSend = () => {
-		dispatch({ type: "sent" });
-		// 持っている木構造をそのまま送る
-		send.mutate(program);
-	};
 
 	const animation = useMemo(() => animationOf(run), [run]);
 	/*
@@ -123,104 +117,96 @@ export function PlayScreen({ target, maze, maxCards, header }: Props) {
 	// ミニマップは、ロボットが今いる階を、ターンごとに描き直す
 	const robot = useMemo(() => robotAt(maze, steps ?? [], turn), [maze, steps, turn]);
 	const board = useMemo(() => boardAt(maze, steps ?? [], turn), [maze, steps, turn]);
-	const mapRobot = useMemo<MapRobot | undefined>(
-		() => (robot.visible ? { x: robot.x, y: robot.y, direction: robot.direction } : undefined),
-		[robot],
-	);
+
+	const controls: ConsoleControls =
+		run === null
+			? {
+					kind: "build",
+					hasCards: program.length > 0,
+					onRemoveLast: () => dispatch({ type: "lastRemoved" }),
+					onClear: () => setConfirmingClear(true),
+					onSend: () => {
+						dispatch({ type: "sent" });
+						// 持っている木構造をそのまま送る
+						send.mutate(program);
+					},
+				}
+			: {
+					kind: "run",
+					playback: run.phase === "running" ? run.playback : "sending",
+					atStart: run.phase !== "running" || run.turn === 0,
+					onBack: () => dispatch({ type: "steppedBack" }),
+					onForward: () => dispatch({ type: "steppedForward" }),
+					onPause: () => dispatch({ type: "paused" }),
+					onResume: () => dispatch({ type: "resumed" }),
+				};
+	const result: ConsoleResult | null =
+		run?.phase === "done"
+			? {
+					outcome: run.result.outcome,
+					cardNumber: failedCardNumber(program, run.result),
+					afterGoal: afterGoal(target),
+					onFix: () => dispatch({ type: "fixing" }),
+				}
+			: null;
 
 	const repeat = timesPath === null ? null : commandAt(program, timesPath);
 
 	return (
-		<div className={classes.screen}>
-			{/* 見出しの右端に、上限のある問題だけカードの枚数の上限を出す */}
-			<div className={classes.header}>
-				{header}
-				{maxCards !== null && <CardLimit limit={maxCards} />}
-			</div>
-			<div className={classes.main}>
-				<section className={classes.stage} aria-label="カメラと迷路">
-					<CardCamera onCards={onCards} />
-					<PlayScene
-						maze={maze}
-						animation={animation}
-						// 自由モードは端末でコンパイルするので、準備の動きを挟まない（free-mode.mdの「画面ごとの違い」）
-						preparing={mode === "lesson" && run?.phase === "sending"}
-						onTurnEnd={onTurnEnd}
-					/>
-					{/* 丸みと余白は外側の板に付ける（地図の絵に付けると、四隅のマスが丸く切り取られる） */}
-					<div className={classes.minimap}>
-						<MazeMap
-							maze={board}
-							layer={robot.layer}
-							robot={mapRobot}
-							className={classes.minimapMap}
-						/>
-					</div>
-				</section>
-
-				<section className={classes.side} aria-label="カードの並び">
-					<div className={classes.cards}>
-						<CardList
-							program={program}
-							cursor={cursor}
-							collapsed={collapsed}
-							current={current}
-							arrived={arrived}
-							editable={run === null}
-							onCursor={onCursor}
-							onRemove={onRemove}
-							onToggle={onToggle}
-							onTimes={onTimes}
-						/>
-					</div>
-
-					{run === null && notice !== null && (
-						<FailureMessage>
-							<NoticeText notice={notice} />
-						</FailureMessage>
-					)}
-
-					{run?.phase === "done" ? (
-						<ResultPanel
-							result={run.result}
-							cardNumber={failedCardNumber(program, run.result)}
-							afterGoal={afterGoal(target)}
-							onFix={() => dispatch({ type: "fixing" })}
-						/>
-					) : (
-						<PlayControls
-							run={run}
-							hasCards={program.length > 0}
-							onRemoveLast={() => dispatch({ type: "lastRemoved" })}
-							onClear={() => setConfirmingClear(true)}
-							onSend={handleSend}
-							onPause={() => dispatch({ type: "paused" })}
-							onResume={() => dispatch({ type: "resumed" })}
-							onBack={() => dispatch({ type: "steppedBack" })}
-							onForward={() => dispatch({ type: "steppedForward" })}
-						/>
-					)}
-				</section>
-			</div>
-
-			{timesPath !== null && repeat?.type === "repeat" && (
-				<RepeatTimesModal
-					times={repeat.times}
-					onClose={(times) => {
-						dispatch({ type: "timesChanged", path: timesPath, times });
-						setTimesPath(null);
-					}}
+		<PlayConsole
+			mode={mode}
+			title={title}
+			camera={<CardCamera onCards={onCards} onUnavailable={onCameraUnavailable} />}
+			scene={
+				<PlayScene
+					maze={maze}
+					animation={animation}
+					// 自由モードは端末でコンパイルするので、準備の動きを挟まない（free-mode.mdの「画面ごとの違い」）
+					preparing={mode === "lesson" && run?.phase === "sending"}
+					onTurnEnd={onTurnEnd}
 				/>
-			)}
-			{confirmingClear && (
-				<ClearConfirm
-					onClear={() => {
-						dispatch({ type: "cleared" });
-						setConfirmingClear(false);
-					}}
-					onCancel={() => setConfirmingClear(false)}
-				/>
-			)}
-		</div>
+			}
+			map={{
+				maze: board,
+				layer: robot.layer,
+				robot: robot.visible ? { x: robot.x, y: robot.y, direction: robot.direction } : undefined,
+			}}
+			program={program}
+			cursor={cursor}
+			collapsed={collapsed}
+			current={current}
+			arrived={arrived}
+			onCursor={onCursor}
+			onToggle={onToggle}
+			onRemove={onRemove}
+			onTimes={setTimesPath}
+			controls={controls}
+			result={result}
+			// 動かしている間と結果の間は、つくるときの知らせを出さない
+			notice={run === null ? notice : null}
+			cameraUnavailable={cameraUnavailable}
+			times={
+				timesPath !== null && repeat?.type === "repeat"
+					? {
+							value: repeat.times,
+							onClose: (times) => {
+								dispatch({ type: "timesChanged", path: timesPath, times });
+								setTimesPath(null);
+							},
+						}
+					: null
+			}
+			clearConfirm={
+				confirmingClear
+					? {
+							onClear: () => {
+								dispatch({ type: "cleared" });
+								setConfirmingClear(false);
+							},
+							onCancel: () => setConfirmingClear(false),
+						}
+					: null
+			}
+		/>
 	);
 }

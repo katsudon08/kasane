@@ -149,3 +149,38 @@
 .wide {
 	grid-column: 1 / -1;
 }
+
+/*
+ * くりかえす回数を変える板
+ * 「＜」「＞」は、めいろをつくるの階を足す・減らすと同じ正方形のボタン。回数は真ん中に、ドット絵のフォントで大きく置く
+ */
+.timesPicker {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: round(var(--u) * 24, 1px);
+}
+
+.timesStep {
+	--p: round(var(--u) * 5, 1px);
+
+	width: round(var(--u) * 80, 1px);
+	min-height: round(var(--u) * 80, 1px);
+	padding: 0;
+}
+
+/* 数字と「回」は、ベースラインをそろえて一行に並べる。回数が1桁でも2桁でも、「＜」「＞」の位置が動かない幅を取る */
+.timesValue {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	gap: round(var(--u) * 6, 1px);
+	min-width: round(var(--u) * 160, 1px);
+	color: var(--ink);
+	font-size: calc(var(--u) * 28);
+	font-weight: 700;
+}
+
+.timesDone {
+	width: 100%;
+}

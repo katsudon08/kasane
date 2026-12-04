@@ -27,9 +27,15 @@ type Props = {
 	cursor: Cursor;
 	collapsed: ReadonlySet<Command>;
 	current: CurrentCard | null;
+	// 読み取って、いま並びに入ったカード（差し込み位置に飛び込む動きを付ける）
+	arrived: Command | null;
 	editable: boolean;
 	onCursor: (cursor: Cursor) => void;
 	onToggle: (path: number[]) => void;
+	// そのカードを消す（ごみ箱）
+	onRemove?: (path: number[]) => void;
+	// くりかえす回数を変える板を開く
+	onTimes?: (path: number[]) => void;
 };
 
 function samePath(a: readonly number[] | null, b: readonly number[] | null): boolean {
@@ -52,9 +58,12 @@ export function ConsoleCards({
 	cursor,
 	collapsed,
 	current,
+	arrived,
 	editable,
 	onCursor,
 	onToggle,
+	onRemove,
+	onTimes,
 }: Props) {
 	const currentPath = current?.path ?? null;
 	const rows = useMemo(
@@ -90,9 +99,12 @@ export function ConsoleCards({
 											: "current"
 										: "none"
 								}
+								arrived={row.command === arrived}
 								editable={editable}
 								onCursor={onCursor}
 								onToggle={onToggle}
+								onRemove={onRemove}
+								onTimes={onTimes}
 							/>
 						</div>
 					)}
@@ -154,12 +166,25 @@ type CardBodyProps = {
 	// 並べたカードの番号（くりかえし終わりも数える）
 	number: number;
 	highlight: "none" | "current" | "failed";
+	arrived: boolean;
 	editable: boolean;
 	onCursor: (cursor: Cursor) => void;
 	onToggle: (path: number[]) => void;
+	onRemove?: (path: number[]) => void;
+	onTimes?: (path: number[]) => void;
 };
 
-function CardBody({ row, number, highlight, editable, onCursor, onToggle }: CardBodyProps) {
+function CardBody({
+	row,
+	number,
+	highlight,
+	arrived,
+	editable,
+	onCursor,
+	onToggle,
+	onRemove,
+	onTimes,
+}: CardBodyProps) {
 	const { command, open, path } = row;
 
 	return (
@@ -168,6 +193,7 @@ function CardBody({ row, number, highlight, editable, onCursor, onToggle }: Card
 			data-type={command.type}
 			data-highlight={highlight}
 			data-focus={highlight !== "none"}
+			data-arrived={arrived}
 		>
 			<button
 				type="button"
@@ -192,6 +218,7 @@ function CardBody({ row, number, highlight, editable, onCursor, onToggle }: Card
 					<button
 						type="button"
 						className={`${classes.times} ${labStyles.framed}`}
+						onClick={() => onTimes?.(path)}
 						disabled={!editable}
 						aria-label={`くりかえす回数（${command.times}回）を変える`}
 					>
@@ -221,6 +248,7 @@ function CardBody({ row, number, highlight, editable, onCursor, onToggle }: Card
 			<button
 				type="button"
 				className={`${classes.tool} ${labStyles.pixel}`}
+				onClick={() => onRemove?.(path)}
 				disabled={!editable}
 				aria-label={`${number}まい目のカードを消す`}
 			>

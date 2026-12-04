@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import { LAYER_GAP } from "../lib/scene-layout";
 import type { WarpStage } from "../lib/warp";
-import { SOLID_MATERIALS, TILE_GEOMETRY } from "./maze-3d/parts";
+import { DECK_GEOMETRY, SOLID_FACILITY } from "./facility-3d/facility-parts";
 import { WarpEffect } from "./maze-3d/WarpEffect";
 import type { WarpHandle } from "./maze-3d/WarpEffect";
 
@@ -41,8 +41,8 @@ function Scene({ stage, progress, up }: Props) {
 		<>
 			<ambientLight intensity={1.4} />
 			<directionalLight position={[6, 12, 8]} intensity={1.6} />
-			<mesh geometry={TILE_GEOMETRY} material={SOLID_MATERIALS.tile} />
-			<mesh geometry={TILE_GEOMETRY} material={SOLID_MATERIALS.tile} position={[0, LAYER_GAP, 0]} />
+			<mesh geometry={DECK_GEOMETRY} material={SOLID_FACILITY.deck} />
+			<mesh geometry={DECK_GEOMETRY} material={SOLID_FACILITY.deck} position={[0, LAYER_GAP, 0]} />
 			<WarpEffect ref={warp} />
 		</>
 	);

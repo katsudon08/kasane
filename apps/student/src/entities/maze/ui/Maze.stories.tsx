@@ -52,7 +52,7 @@ function AllCells({ startDirection }: Args) {
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 16 }}>
 			{!result.ok && <p style={{ color: "red" }}>validateMazeを通らない: {result.reason}</p>}
-			<LazyFacilityScene maze={maze} holeStyle="pit" />
+			<LazyFacilityScene maze={maze} />
 			<div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
 				{maze.layers.map((_, layer) => (
 					// 階は並びが変わらないので、階の番号をkeyにする

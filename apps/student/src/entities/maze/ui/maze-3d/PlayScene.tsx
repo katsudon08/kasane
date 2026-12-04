@@ -30,7 +30,6 @@ import {
 import { FacilityLayer } from "../facility-3d/FacilityLayer";
 import { OrbEffect } from "./OrbEffect";
 import type { OrbHandle } from "./OrbEffect";
-import { FADED_MATERIALS, SOLID_MATERIALS } from "./parts";
 import { RobotModel } from "./Robot";
 import { WarpEffect } from "./WarpEffect";
 import type { WarpHandle } from "./WarpEffect";
@@ -121,8 +120,6 @@ function PlayModel({ maze, animation, preparing, onTurnEnd }: PlaySceneProps) {
 					positions={positions}
 					startDirection={maze.startDirection}
 					materials={layer === focusLayer ? SOLID_FACILITY : FADED_FACILITY}
-					holeStyle="pit"
-					holeMaterials={layer === focusLayer ? SOLID_MATERIALS : FADED_MATERIALS}
 				/>
 			))}
 

@@ -115,7 +115,7 @@ function ConsoleScreen({ phase, tutorialNo, notice }: Args) {
 				name: tutorial.name,
 				maxCards: tutorial.maxCards,
 			}}
-			scene={<FacilityScene maze={tutorial.maze} holeStyle="pit" className={classes.scene} />}
+			scene={<FacilityScene maze={tutorial.maze} className={classes.scene} />}
 			map={{ maze: tutorial.maze, layer: startLayer(tutorial.maze) }}
 			program={PROGRAM}
 			cursor={cursor}

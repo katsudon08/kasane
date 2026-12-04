@@ -90,7 +90,7 @@ export function DetailLab({
 			</header>
 
 			<section className={`${classes.stage} ${labStyles.pixel}`} aria-label="迷路の3D">
-				<FacilityScene maze={target.maze} holeStyle="pit" className={classes.scene} />
+				<FacilityScene maze={target.maze} className={classes.scene} />
 			</section>
 
 			<div className={classes.actions} data-kind={target.kind}>

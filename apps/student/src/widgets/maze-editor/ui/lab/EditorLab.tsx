@@ -239,7 +239,7 @@ export function EditorLab({
 						 * 仕様書では3Dはしょうさいとプレイだけなので、試せるようにした試作（この画面の<Canvas>はこれ一つ）
 						 */}
 						<div className={`${classes.preview} ${labStyles.pixel}`}>
-							<FacilityScene maze={maze} holeStyle="pit" className={classes.previewScene} />
+							<FacilityScene maze={maze} className={classes.previewScene} />
 						</div>
 						{/* 道具は、ボタンの形と絵で分かるので、見出しを置かない（読み上げには名前を付ける） */}
 						<div className={classes.palette} role="group" aria-label="道具">

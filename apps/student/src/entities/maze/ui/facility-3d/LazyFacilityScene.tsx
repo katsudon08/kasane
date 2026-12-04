@@ -6,8 +6,6 @@
 import type { Maze } from "@kasane/core";
 import { Suspense, lazy, memo } from "react";
 
-import type { HoleStyle } from "./FacilityLayer";
-
 import classes from "./FacilityScene.module.css";
 
 const FacilityScene = lazy(async () => {
@@ -15,7 +13,7 @@ const FacilityScene = lazy(async () => {
 	return { default: module.FacilityScene };
 });
 
-type Props = { maze: Maze; holeStyle: HoleStyle; className?: string };
+type Props = { maze: Maze; className?: string };
 
 export const LazyFacilityScene = memo(function LazyFacilityScene(props: Props) {
 	return (

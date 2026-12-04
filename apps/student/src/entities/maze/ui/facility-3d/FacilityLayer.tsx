@@ -1,7 +1,6 @@
 /*
  * 試験場の一つの階のマス
  * 床・壁・穴は数が多いのでInstancedMeshで描き、スタート・ゴール・エレベーター・カードキーは数が少ないので一つずつ置く
- * 穴は、落とし穴と今のブラックホールを切り替えて比べられるようにする
  */
 import type { Direction, Position } from "@kasane/core";
 import { useFrame } from "@react-three/fiber";
@@ -13,8 +12,6 @@ import type { Group } from "three";
 import { DIRECTION_ANGLES, cellCenter } from "../../lib/scene-layout";
 import type { CellPositions } from "../../lib/scene-layout";
 import { Instances } from "../maze-3d/Instances";
-import { HOLE_GEOMETRY, HOLE_GLOW_GEOMETRY, START_GEOMETRY } from "../maze-3d/parts";
-import type { PartMaterials } from "../maze-3d/parts";
 import {
 	BATTERY_BOTTOM_CAP_GEOMETRY,
 	BATTERY_CELL_GEOMETRY,
@@ -47,12 +44,11 @@ import {
 	PIT_INNER_GEOMETRY,
 	PIT_RIM_GEOMETRY,
 	START_FRAME_GEOMETRY,
+	START_GEOMETRY,
 	WALL_GEOMETRY,
 } from "./facility-parts";
 import type { FacilityMaterials } from "./facility-parts";
 import { FacilityLabel } from "./FacilityLabel";
-
-export type HoleStyle = "pit" | "blackHole";
 
 type Props = {
 	size: number;
@@ -60,9 +56,6 @@ type Props = {
 	positions: CellPositions;
 	startDirection: Direction;
 	materials: FacilityMaterials;
-	holeStyle: HoleStyle;
-	// ブラックホールを選んだときの材質
-	holeMaterials: PartMaterials;
 };
 
 const keyOf = ({ y, x }: Position) => `${y}-${x}`;
@@ -73,17 +66,12 @@ export const FacilityLayer = memo(function FacilityLayer({
 	positions,
 	startDirection,
 	materials,
-	holeStyle,
-	holeMaterials,
 }: Props) {
 	const { tiles, byCell } = positions;
 	// 落とし穴のマスには床のパネルを敷かない（穴の箱が床の代わりになる）
 	const decks = useMemo(
-		() =>
-			holeStyle === "pit"
-				? tiles.filter((tile) => !byCell.hole.some((hole) => keyOf(hole) === keyOf(tile)))
-				: tiles,
-		[holeStyle, tiles, byCell.hole],
+		() => tiles.filter((tile) => !byCell.hole.some((hole) => keyOf(hole) === keyOf(tile))),
+		[tiles, byCell.hole],
 	);
 
 	return (
@@ -96,49 +84,30 @@ export const FacilityLayer = memo(function FacilityLayer({
 				material={materials.wall}
 			/>
 
-			{holeStyle === "pit" ? (
-				<>
-					<Instances
-						size={size}
-						positions={byCell.hole}
-						geometry={DECK_GEOMETRY}
-						material={materials.pitShell}
-					/>
-					<Instances
-						size={size}
-						positions={byCell.hole}
-						geometry={PIT_INNER_GEOMETRY}
-						material={materials.pitInner}
-					/>
-					<Instances
-						size={size}
-						positions={byCell.hole}
-						geometry={PIT_RIM_GEOMETRY}
-						material={materials.pitRim}
-					/>
-					<Instances
-						size={size}
-						positions={byCell.hole}
-						geometry={PIT_HAZARD_GEOMETRY}
-						material={materials.pitHazard}
-					/>
-				</>
-			) : (
-				<>
-					<Instances
-						size={size}
-						positions={byCell.hole}
-						geometry={HOLE_GEOMETRY}
-						material={holeMaterials.hole}
-					/>
-					<Instances
-						size={size}
-						positions={byCell.hole}
-						geometry={HOLE_GLOW_GEOMETRY}
-						material={holeMaterials.holeGlow}
-					/>
-				</>
-			)}
+			<Instances
+				size={size}
+				positions={byCell.hole}
+				geometry={DECK_GEOMETRY}
+				material={materials.pitShell}
+			/>
+			<Instances
+				size={size}
+				positions={byCell.hole}
+				geometry={PIT_INNER_GEOMETRY}
+				material={materials.pitInner}
+			/>
+			<Instances
+				size={size}
+				positions={byCell.hole}
+				geometry={PIT_RIM_GEOMETRY}
+				material={materials.pitRim}
+			/>
+			<Instances
+				size={size}
+				positions={byCell.hole}
+				geometry={PIT_HAZARD_GEOMETRY}
+				material={materials.pitHazard}
+			/>
 
 			{byCell.start.map((position) => (
 				<group key={keyOf(position)} position={cellCenter(size, position)}>

@@ -1,7 +1,6 @@
 /*
  * 「ロボットの試験場」の見た目の試作（UI設計の先行作業。仕様書の「迷路の3D」の表とは別の見た目）
  * 「8種のマス」と同じ迷路を、試験場の見た目で描く。サーバーとDBは要らない
- * 穴は、落とし穴とブラックホールを切り替えて比べる
  */
 import type { Direction, Maze } from "@kasane/core";
 import { FLOOR, GOAL, HOLE, KEY, START, TELEPORT_DOWN, TELEPORT_UP, WALL } from "@kasane/core";
@@ -32,29 +31,18 @@ const LAYERS: Maze["layers"] = [
 	],
 ];
 
-// URLで切り替えられるよう、値は英字にして、画面には日本語の名前を出す
-const HOLES = ["pit", "blackHole"] as const;
+type Args = { startDirection: Direction };
 
-type Args = {
-	hole: (typeof HOLES)[number];
-	startDirection: Direction;
-};
-
-function Facility({ hole, startDirection }: Args) {
+function Facility({ startDirection }: Args) {
 	const maze: Maze = { layers: LAYERS, startDirection };
-	return <FacilityScene maze={maze} holeStyle={hole} />;
+	return <FacilityScene maze={maze} />;
 }
 
 const meta = {
 	title: "lab/ロボットの試験場",
 	component: Facility,
-	args: { hole: "pit", startDirection: "east" },
+	args: { startDirection: "east" },
 	argTypes: {
-		hole: {
-			name: "穴",
-			options: HOLES,
-			control: { type: "inline-radio", labels: { pit: "落とし穴", blackHole: "ブラックホール" } },
-		},
 		startDirection: { control: "inline-radio", options: ["north", "east", "south", "west"] },
 	},
 	parameters: { layout: "padded" },

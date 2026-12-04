@@ -12,23 +12,21 @@ import { Suspense, useMemo } from "react";
 import { CAMERA_FOV } from "../../lib/camera";
 import { cellPositionsByLayer } from "../../lib/layers";
 import { DIRECTION_ANGLES, cellCenter } from "../../lib/scene-layout";
-import { SEE_THROUGH_MATERIALS, SOLID_MATERIALS } from "../maze-3d/parts";
 import { RobotModel } from "../maze-3d/Robot";
 import { CameraRig } from "./CameraRig";
 import { SEE_THROUGH_FACILITY, SOLID_FACILITY } from "./facility-parts";
 import { FacilityLayer } from "./FacilityLayer";
-import type { HoleStyle } from "./FacilityLayer";
 
 import classes from "./FacilityScene.module.css";
 
-type Props = { maze: Maze; holeStyle: HoleStyle };
+type Props = { maze: Maze };
 
 type SceneProps = Props & {
 	// 描く場所の見た目。渡さなければ、明るい灰色の背景の枠（プレイ画面ではカメラ映像に重ねるので、背景なしの場所を渡す）
 	className?: string;
 };
 
-export function FacilityScene({ maze, holeStyle, className }: SceneProps) {
+export function FacilityScene({ maze, className }: SceneProps) {
 	return (
 		<div className={className ?? classes.stage}>
 			<Canvas
@@ -39,13 +37,13 @@ export function FacilityScene({ maze, holeStyle, className }: SceneProps) {
 				camera={{ fov: CAMERA_FOV, near: 0.1, far: 500 }}
 				aria-label="迷路の3D（試験場）"
 			>
-				<FacilityModel maze={maze} holeStyle={holeStyle} />
+				<FacilityModel maze={maze} />
 			</Canvas>
 		</div>
 	);
 }
 
-function FacilityModel({ maze, holeStyle }: Props) {
+function FacilityModel({ maze }: Props) {
 	const size = maze.layers[0]?.length ?? 0;
 	const layerCount = maze.layers.length;
 	const layers = useMemo(() => cellPositionsByLayer(maze), [maze]);
@@ -68,8 +66,6 @@ function FacilityModel({ maze, holeStyle }: Props) {
 					positions={positions}
 					startDirection={maze.startDirection}
 					materials={layer === 0 ? SOLID_FACILITY : SEE_THROUGH_FACILITY}
-					holeStyle={holeStyle}
-					holeMaterials={layer === 0 ? SOLID_MATERIALS : SEE_THROUGH_MATERIALS}
 				/>
 			))}
 

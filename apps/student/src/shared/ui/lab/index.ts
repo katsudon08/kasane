@@ -2,7 +2,7 @@
 import "./lab-fonts.css";
 
 export { artStyle, cellLength } from "./art-size";
-export { LabButton, LabButtonLink } from "./LabButton";
+export { LabButton, LabButtonAnchor, LabButtonLink } from "./LabButton";
 export { LabCamera } from "./LabCamera";
 export { LabBackButton, LabTitle } from "./LabHeader";
 export { LabIcon } from "./LabIcon";

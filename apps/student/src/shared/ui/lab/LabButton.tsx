@@ -12,6 +12,7 @@
  *   重ねは包む要素に付けるので、主ボタンではclassNameを包む要素に付ける（並べ方の指定が包む要素に効くように）
  *   押せない間は、包む要素は残したまま重ねだけを消す（lab.module.cssの.layers）
  * - LabButtonLink: 見た目はLabButtonと同じで、中身は画面を移るリンク（TanStack RouterのcreateLinkで作り、移り先の型を調べる）
+ * - LabButtonAnchor: 見た目はLabButtonと同じで、アプリの外（ダウンロードなど）へのリンク
  */
 import { createLink } from "@tanstack/react-router";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
@@ -77,7 +78,16 @@ export function LabButton({
 type AnchorProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "children"> &
 	Look & { ref?: Ref<HTMLAnchorElement> };
 
-function LabAnchor({ tone, primary, next, start, end, className, children, ...rest }: AnchorProps) {
+export function LabButtonAnchor({
+	tone,
+	primary,
+	next,
+	start,
+	end,
+	className,
+	children,
+	...rest
+}: AnchorProps) {
 	const look = { primary, next, className };
 	return withLayers(
 		<a className={partNames(look)} data-tone={tone} {...rest}>
@@ -89,4 +99,4 @@ function LabAnchor({ tone, primary, next, start, end, className, children, ...re
 	);
 }
 
-export const LabButtonLink = createLink(LabAnchor);
+export const LabButtonLink = createLink(LabButtonAnchor);

@@ -10,8 +10,7 @@
 		"lint:fsd": "steiger ./src",
 		"test": "vitest run --pass-with-no-tests",
 		"storybook": "storybook dev -p 6006 --no-open",
-		"build-storybook": "storybook build",
-		"render:start-background": "node scripts/start-background/render.ts"
+		"build-storybook": "storybook build"
 	},
 	"dependencies": {
 		"@kasane/core": "workspace:*",

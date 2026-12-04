@@ -15,22 +15,26 @@
  */
 import type { ReactNode } from "react";
 
-import { artStyle, LabButton, LabIcon, labStyles, pixelArtCells } from "../../../../shared/ui/lab";
+import {
+	artStyle,
+	LabButtonAnchor,
+	LabButtonLink,
+	LabIcon,
+	labStyles,
+	pixelArtCells,
+} from "../../../../shared/ui/lab";
 import { DashScene } from "./DashScene";
 import { DOWNLOAD_ICON, DOWNLOAD_ICON_SIZE } from "./download-icon";
 import { KasaneLogo } from "./KasaneLogo";
 
 import classes from "./StartLab.module.css";
 
-export type ChoiceTone = "go" | "plain";
-
 type Props = {
-	// パソコン（WindowsかMac）で開いたか。実物の画面は端末の名乗りから決める（lib/desktop-download.ts）
-	desktop: boolean;
-	choiceTone: ChoiceTone;
+	// デスクトップアプリのダウンロードのURL。パソコン（WindowsかMac）で開いたときだけ渡す（StartPageが端末の名乗りから決める）
+	downloadUrl: string | null;
 };
 
-export function StartLab({ desktop, choiceTone }: Props) {
+export function StartLab({ downloadUrl }: Props) {
 	return (
 		<main
 			className={`${labStyles.root} ${classes.screen}`}
@@ -46,17 +50,17 @@ export function StartLab({ desktop, choiceTone }: Props) {
 					<Tagline />
 				</div>
 			</div>
-			{desktop && (
-				<LabButton className={classes.download} start={<DownloadIcon />}>
+			{downloadUrl !== null && (
+				<LabButtonAnchor href={downloadUrl} className={classes.download} start={<DownloadIcon />}>
 					パソコン
 					<ruby>
 						用<rt>よう</rt>
 					</ruby>
 					のKASANEをダウンロードする
-				</LabButton>
+				</LabButtonAnchor>
 			)}
 			<div className={classes.choices}>
-				<Choice tone={choiceTone}>
+				<Choice to="/join">
 					<ruby>
 						授業<rt>じゅぎょう</rt>
 					</ruby>
@@ -66,7 +70,7 @@ export function StartLab({ desktop, choiceTone }: Props) {
 					</ruby>
 					する
 				</Choice>
-				<Choice tone={choiceTone}>
+				<Choice to="/free">
 					<ruby>
 						自由<rt>じゆう</rt>
 					</ruby>
@@ -110,16 +114,20 @@ function Tagline() {
 	);
 }
 
-// 二つの選択肢の一つ。主ボタンの大きさで、重ねは付けない（LabButtonのprimaryは重ねを付けるので使わない）
-function Choice({ tone, children }: { tone: ChoiceTone; children: ReactNode }) {
+/*
+ * 二つの選択肢の一つ。次の画面へのリンク
+ * 主ボタンの大きさと緑（進む）で、重ねは付けない（LabButtonのprimaryは重ねを付けるので使わない）
+ */
+function Choice({ to, children }: { to: "/join" | "/free"; children: ReactNode }) {
 	return (
-		<LabButton
-			tone={tone === "go" ? "go" : undefined}
+		<LabButtonLink
+			to={to}
+			tone="go"
 			className={classes.choice}
 			end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
 		>
 			{children}
-		</LabButton>
+		</LabButtonLink>
 	);
 }
 

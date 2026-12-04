@@ -288,9 +288,11 @@
 	width: 100%;
 }
 
-/* 「全部の問題を飛ばす」は、問題の後の行に2列分の幅で置く */
+/* 「全部の問題を飛ばす」は、問題の後の行に2列分の幅で置き、文を真ん中にそろえる（「Lv.」の列がないので、左に寄せるとそろえる先がない） */
 .skipTarget[data-all] {
 	grid-column: 1 / -1;
+	justify-content: center;
+	text-align: center;
 }
 
 .skipTarget {

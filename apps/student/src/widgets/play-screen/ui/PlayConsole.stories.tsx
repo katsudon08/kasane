@@ -46,10 +46,9 @@ type Args = {
 	phase: ConsolePhase;
 	tutorialNo: number;
 	notice: (typeof NOTICES)[number];
-	kasane: boolean;
 };
 
-function Console({ phase, tutorialNo, notice, kasane }: Args) {
+function Console({ phase, tutorialNo, notice }: Args) {
 	const tutorial = TUTORIALS[tutorialNo - 1] ?? TUTORIALS[0];
 	if (tutorial === undefined) return null;
 	// 動かしている間は4まい目（くりかえしの中の「右に曲がる」）、失敗は7まい目（最後の「前に進む」）でぶつかったことにする
@@ -73,7 +72,6 @@ function Console({ phase, tutorialNo, notice, kasane }: Args) {
 			outcome="bump"
 			cardNumber={7}
 			notice={noticeOf(notice)}
-			signature={kasane}
 		/>
 	);
 }
@@ -81,9 +79,8 @@ function Console({ phase, tutorialNo, notice, kasane }: Args) {
 const meta = {
 	title: "lab/プレイ画面（操作盤）",
 	component: Console,
-	args: { phase: "build", tutorialNo: 5, notice: "none", kasane: true },
+	args: { phase: "build", tutorialNo: 5, notice: "none" },
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの数字）", control: "boolean" },
 		phase: {
 			name: "状態",
 			options: PHASES,

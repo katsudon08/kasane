@@ -17,10 +17,9 @@ type Args = {
 	mazeName: string;
 	overlay: DetailOverlay;
 	loadFailed: boolean;
-	kasane: boolean;
 };
 
-function Detail({ kind, tutorialNo, mazeName, overlay, loadFailed, kasane }: Args) {
+function Detail({ kind, tutorialNo, mazeName, overlay, loadFailed }: Args) {
 	const tutorial = TUTORIALS[tutorialNo - 1] ?? TUTORIALS[0];
 	if (tutorial === undefined) return null;
 	const target: DetailTarget =
@@ -34,7 +33,6 @@ function Detail({ kind, tutorialNo, mazeName, overlay, loadFailed, kasane }: Arg
 			target={target}
 			initialOverlay={kind === "maze" ? overlay : "none"}
 			loadFailed={loadFailed}
-			signature={kasane}
 		/>
 	);
 }
@@ -48,10 +46,8 @@ const meta = {
 		mazeName: "ぐるぐるめいろ",
 		overlay: "none",
 		loadFailed: false,
-		kasane: true,
 	},
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		kind: {
 			name: "画面",
 			options: ["tutorial", "maze"],

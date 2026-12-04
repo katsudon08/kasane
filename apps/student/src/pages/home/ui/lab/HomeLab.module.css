@@ -22,7 +22,6 @@
 	align-self: flex-start;
 	min-height: round(var(--u) * 56, 1px);
 	padding: round(var(--u) * 6, 1px) round(var(--u) * 20, 1px);
-	border-radius: round(var(--u) * 999, 1px);
 	background: #fff;
 	font-size: calc(var(--u) * 24);
 	font-weight: 700;
@@ -46,7 +45,8 @@
 
 .sectionTitle {
 	margin: 0;
-	font-size: calc(var(--u) * 28);
+	/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+	font-size: calc(var(--u) * 32);
 	font-weight: 700;
 	line-height: 1.3;
 }
@@ -82,7 +82,6 @@
 	gap: round(var(--u) * 12, 1px);
 	padding: round(var(--u) * 14, 1px);
 	overflow-x: auto;
-	border-radius: round(var(--u) * 18, 1px);
 	background: #fff;
 }
 
@@ -103,7 +102,6 @@
 	padding: round(var(--u) * 10, 1px);
 	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 16, 1px);
 	color: var(--ink);
 	font: inherit;
 	text-align: left;
@@ -126,7 +124,6 @@
 	place-items: center;
 	height: round(var(--u) * 140, 1px);
 	overflow: hidden;
-	border-radius: round(var(--u) * 10, 1px);
 	background: var(--steel-1);
 	color: var(--ink-soft);
 }
@@ -175,11 +172,25 @@
 }
 
 /* 問題の番号と「Lv.」。番号の前に「Lv.」を小さく置き、ベースラインをそろえる */
+/*
+ * 「Lv.」と番号のまとまりの形を、サムネイルの左右の真ん中に置く
+ * まとまりの箱は真ん中にあるが、数字ごとに右の余白が違う（「1」は広く、「4」は狭い）ので、形は左右に寄る
+ * 余白の差の半分だけずらす（ドット絵のフォントの数字の右の余白は、「1」が0.152em、「4」が0.002em、ほかは0.028em。番号は64px）
+ */
 .level {
 	display: flex;
 	align-items: baseline;
 	gap: round(var(--u) * 6, 1px);
 	color: var(--ink);
+	translate: calc(var(--u) * -0.55) 0;
+}
+
+.level[data-digit="1"] {
+	translate: calc(var(--u) * 3.4) 0;
+}
+
+.level[data-digit="4"] {
+	translate: calc(var(--u) * -1.4) 0;
 }
 
 .tutorialNumber {
@@ -190,32 +201,11 @@
 /* 「Lv.」。字の高さだけを箱にして、番号とベースラインでそろえる */
 .levelLabel {
 	display: block;
-	font-size: calc(var(--u) * 28);
+	/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+	font-size: calc(var(--u) * 32);
 	font-weight: 700;
 	line-height: 1;
 	text-box: trim-both cap alphabetic;
-}
-
-/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
-[data-signature="true"] .levelLabel {
-	font-size: calc(var(--u) * 32);
-}
-
-/*
- * ドット絵のフォントで、「Lv.」と番号のまとまりの形を、サムネイルの左右の真ん中に置く
- * まとまりの箱は真ん中にあるが、数字ごとに右の余白が違う（「1」は広く、「4」は狭い）ので、形は左右に寄る
- * 余白の差の半分だけずらす（このフォントの数字の右の余白は、「1」が0.152em、「4」が0.002em、ほかは0.028em。番号は64px）
- */
-[data-signature="true"] .level {
-	translate: calc(var(--u) * -0.55) 0;
-}
-
-[data-signature="true"] .level[data-digit="1"] {
-	translate: calc(var(--u) * 3.4) 0;
-}
-
-[data-signature="true"] .level[data-digit="4"] {
-	translate: calc(var(--u) * -1.4) 0;
 }
 
 /* クリア済み: 黄色の星 */
@@ -275,11 +265,6 @@
 	min-width: 0;
 }
 
-/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
-[data-signature="true"] .sectionTitle {
-	font-size: calc(var(--u) * 32);
-}
-
 /* 問題を飛ばす: 始める問題の並び。板の幅いっぱいに2列で並べる（左から右、上から下の順） */
 .skipTargets {
 	display: grid;
@@ -307,7 +292,6 @@
 	padding: round(var(--u) * 6, 1px) round(var(--u) * 18, 1px);
 	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 14, 1px);
 	color: var(--ink);
 	font: inherit;
 	font-size: calc(var(--u) * 22);
@@ -326,16 +310,13 @@
 }
 
 /* 「Lv.」と番号。ホームのカードと同じく、ドット絵のフォント（32px） */
-.skipLevel {
-	flex-shrink: 0;
-	min-width: round(var(--u) * 72, 1px);
-}
-
 /*
  * 行の高さはpxで決める（1.6倍の51.2pxだと、選ぶものが67.188pxになり、板の主ボタンが小数のpxの位置に来た）
  * 52pxなら、選ぶものは68px、並び全体は偶数のpx（68＋8＋68＋8＋64）になる
  */
-[data-signature="true"] .skipLevel {
+.skipLevel {
+	flex-shrink: 0;
+	min-width: round(var(--u) * 72, 1px);
 	font-size: calc(var(--u) * 32);
 	line-height: round(var(--u) * 52, 1px);
 }

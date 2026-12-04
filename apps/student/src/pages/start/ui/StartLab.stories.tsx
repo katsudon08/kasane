@@ -9,9 +9,8 @@ import { StartLab } from "./lab/StartLab";
 const meta = {
 	title: "lab/入口",
 	component: StartLab,
-	args: { desktop: true, choiceTone: "go", signature: true },
+	args: { desktop: true, choiceTone: "go" },
 	argTypes: {
-		signature: { name: "KASANEらしさ（ピクセルの角・ピクセルのアイコン）", control: "boolean" },
 		desktop: { name: "パソコン（WindowsかMac）で開いた", control: "boolean" },
 		choiceTone: {
 			name: "二つのボタンの色",

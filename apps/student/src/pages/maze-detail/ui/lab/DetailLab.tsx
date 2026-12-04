@@ -8,7 +8,6 @@
  *   消すは、主ボタンから一番遠い左の端に離して置く（間違えて押さないように）
  */
 import type { Maze, Tutorial } from "@kasane/core";
-import { ChevronRight, Pencil, QrCode, Trash2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
 
@@ -19,7 +18,6 @@ import {
 	LabButton,
 	LabConfirm,
 	LabIcon,
-	LabLook,
 	LabNotice,
 	LabNoticeDock,
 	LabOffline,
@@ -44,159 +42,58 @@ type Props = {
 	initialOverlay: DetailOverlay;
 	// 開いたときに読み込めなかった（迷路を出せないので、もどるだけを残して「つながらない」に差し替える）
 	loadFailed: boolean;
-	signature: boolean;
 };
 
-export function DetailLab({ target, initialOverlay, loadFailed, signature }: Props) {
+export function DetailLab({ target, initialOverlay, loadFailed }: Props) {
 	const [overlay, setOverlay] = useState<DetailOverlay>(initialOverlay);
 	const close = () => setOverlay("none");
 
 	if (loadFailed) {
 		return (
-			<LabLook signature={signature}>
-				<div className={`${labStyles.root} ${classes.screen}`} data-signature={signature} lang="ja">
-					{/* 迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく */}
-					<header className={classes.header}>
-						<LabBackButton label="ホームにもどる" />
-					</header>
-					<LabOffline />
-				</div>
-			</LabLook>
+			<div className={`${labStyles.root} ${classes.screen}`} lang="ja">
+				{/* 迷路の名前も分からないので、題は出さず、ホームへもどれるようにだけしておく */}
+				<header className={classes.header}>
+					<LabBackButton label="ホームにもどる" />
+				</header>
+				<LabOffline />
+			</div>
 		);
 	}
 
 	return (
-		<LabLook signature={signature}>
-			<div
-				className={`${labStyles.root} ${classes.screen}`}
-				data-signature={signature}
-				// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
-				lang="ja"
-			>
-				<header className={classes.header}>
-					<LabBackButton label="ホームにもどる" />
-					{target.kind === "tutorial" ? (
-						<LabTitle no={target.no}>
-							<RubyText value={target.name} />
-						</LabTitle>
-					) : (
-						/*
-						 * 児童が入れた名前は、テキストとして描く
-						 * 画面の名前なので、問題と同じくドット絵のフォントにする。このフォントにない字は、BIZ UDPGothicで描かれる
-						 */
-						<LabTitle>{target.name}</LabTitle>
-					)}
-				</header>
-
-				<section className={`${classes.stage} ${labStyles.pixel}`} aria-label="迷路の3D">
-					<FacilityScene maze={target.maze} holeStyle="pit" className={classes.scene} />
-				</section>
-
-				<div className={classes.actions} data-kind={target.kind}>
-					{target.kind === "maze" && (
-						<>
-							<LabButton
-								className={classes.delete}
-								onClick={() => setOverlay("delete")}
-								start={
-									<LabIcon
-										name="trash"
-										size={27}
-										className={classes.deleteIcon}
-										fallback={<Trash2 aria-hidden size={26} className={classes.deleteIcon} />}
-									/>
-								}
-							>
-								この
-								<ruby>
-									迷路<rt>めいろ</rt>
-								</ruby>
-								を
-								<ruby>
-									消<rt>け</rt>
-								</ruby>
-								す
-							</LabButton>
-							<LabButton
-								start={
-									<LabIcon name="pencil" size={27} fallback={<Pencil aria-hidden size={26} />} />
-								}
-							>
-								この
-								<ruby>
-									迷路<rt>めいろ</rt>
-								</ruby>
-								を
-								<ruby>
-									作<rt>つく</rt>
-								</ruby>
-								り
-								<ruby>
-									変<rt>か</rt>
-								</ruby>
-								える
-							</LabButton>
-							<LabButton
-								onClick={() => setOverlay("qr")}
-								start={<LabIcon name="qr" size={27} fallback={<QrCode aria-hidden size={26} />} />}
-							>
-								この
-								<ruby>
-									迷路<rt>めいろ</rt>
-								</ruby>
-								をQRコードで
-								<ruby>
-									見<rt>み</rt>
-								</ruby>
-								せる
-							</LabButton>
-						</>
-					)}
-					<LabButton
-						tone="go"
-						primary
-						// ほかに開いているものがなければ、次に押すボタン
-						next={overlay === "none"}
-						className={classes.play}
-						end={
-							<LabIcon
-								name="chevronRight"
-								size={27}
-								className={labStyles.pixelInButton}
-								fallback={
-									<ChevronRight
-										aria-hidden
-										size={30}
-										strokeWidth={3}
-										className={labStyles.chevronIcon}
-									/>
-								}
-							/>
-						}
-					>
-						この
-						<ruby>
-							迷路<rt>めいろ</rt>
-						</ruby>
-						で
-						<ruby>
-							遊<rt>あそ</rt>
-						</ruby>
-						ぶ
-					</LabButton>
-				</div>
-
-				{target.kind === "maze" && overlay === "qr" && (
-					<QrSheet name={target.name} maze={target.maze} onClose={close} />
+		<div
+			className={`${labStyles.root} ${classes.screen}`}
+			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
+			lang="ja"
+		>
+			<header className={classes.header}>
+				<LabBackButton label="ホームにもどる" />
+				{target.kind === "tutorial" ? (
+					<LabTitle no={target.no}>
+						<RubyText value={target.name} />
+					</LabTitle>
+				) : (
+					/*
+					 * 児童が入れた名前は、テキストとして描く
+					 * 画面の名前なので、問題と同じくドット絵のフォントにする。このフォントにない字は、BIZ UDPGothicで描かれる
+					 */
+					<LabTitle>{target.name}</LabTitle>
 				)}
-				{target.kind === "maze" && (overlay === "delete" || overlay === "deleteOffline") && (
-					<DeleteSheet onCancel={close} />
-				)}
-				{/* 送れなかったときは、板の中ではなく、ほかの画面と同じく画面の下の真ん中に札を出す（板より上に重ねる） */}
-				<LabNoticeDock>
-					{overlay === "deleteOffline" && (
-						<LabNotice>
-							インターネットにつながっていません。「
+			</header>
+
+			<section className={`${classes.stage} ${labStyles.pixel}`} aria-label="迷路の3D">
+				<FacilityScene maze={target.maze} holeStyle="pit" className={classes.scene} />
+			</section>
+
+			<div className={classes.actions} data-kind={target.kind}>
+				{target.kind === "maze" && (
+					<>
+						<LabButton
+							className={classes.delete}
+							onClick={() => setOverlay("delete")}
+							start={<LabIcon name="trash" size={27} className={classes.deleteIcon} />}
+						>
+							この
 							<ruby>
 								迷路<rt>めいろ</rt>
 							</ruby>
@@ -204,16 +101,83 @@ export function DetailLab({ target, initialOverlay, loadFailed, signature }: Pro
 							<ruby>
 								消<rt>け</rt>
 							</ruby>
-							す」をもう
+							す
+						</LabButton>
+						<LabButton start={<LabIcon name="pencil" size={27} />}>
+							この
 							<ruby>
-								一度<rt>いちど</rt>
+								迷路<rt>めいろ</rt>
 							</ruby>
-							おしてね
-						</LabNotice>
-					)}
-				</LabNoticeDock>
+							を
+							<ruby>
+								作<rt>つく</rt>
+							</ruby>
+							り
+							<ruby>
+								変<rt>か</rt>
+							</ruby>
+							える
+						</LabButton>
+						<LabButton onClick={() => setOverlay("qr")} start={<LabIcon name="qr" size={27} />}>
+							この
+							<ruby>
+								迷路<rt>めいろ</rt>
+							</ruby>
+							をQRコードで
+							<ruby>
+								見<rt>み</rt>
+							</ruby>
+							せる
+						</LabButton>
+					</>
+				)}
+				<LabButton
+					tone="go"
+					primary
+					// ほかに開いているものがなければ、次に押すボタン
+					next={overlay === "none"}
+					className={classes.play}
+					end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+				>
+					この
+					<ruby>
+						迷路<rt>めいろ</rt>
+					</ruby>
+					で
+					<ruby>
+						遊<rt>あそ</rt>
+					</ruby>
+					ぶ
+				</LabButton>
 			</div>
-		</LabLook>
+
+			{target.kind === "maze" && overlay === "qr" && (
+				<QrSheet name={target.name} maze={target.maze} onClose={close} />
+			)}
+			{target.kind === "maze" && (overlay === "delete" || overlay === "deleteOffline") && (
+				<DeleteSheet onCancel={close} />
+			)}
+			{/* 送れなかったときは、板の中ではなく、ほかの画面と同じく画面の下の真ん中に札を出す（板より上に重ねる） */}
+			<LabNoticeDock>
+				{overlay === "deleteOffline" && (
+					<LabNotice>
+						インターネットにつながっていません。「
+						<ruby>
+							迷路<rt>めいろ</rt>
+						</ruby>
+						を
+						<ruby>
+							消<rt>け</rt>
+						</ruby>
+						す」をもう
+						<ruby>
+							一度<rt>いちど</rt>
+						</ruby>
+						おしてね
+					</LabNotice>
+				)}
+			</LabNoticeDock>
+		</div>
 	);
 }
 
@@ -267,7 +231,6 @@ function DeleteSheet({ onCancel }: { onCancel: () => void }) {
 			label="迷路を消す確認"
 			tone="danger"
 			robot="caution"
-			plainIcon={<Trash2 aria-hidden size={40} />}
 			message={
 				<>
 					この

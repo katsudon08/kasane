@@ -5,12 +5,11 @@
  * - LabConfirm: 印・文・2つのボタンの確認。安全な側を右の主ボタン（青）にし、もどせない側は左の副ボタンにする
  *   どちらのボタンも、押した結果が分かる言葉にする（「はい」「いいえ」は使わない）
  *   印は、ほかの画面と同じくロボット（プロパスくん）の表情で、何についての確認かを伝える（頭の上の「！」「？」）
- *   注意の色（赤・黄）は板の縁に残す。KASANEらしさを入れない画面では、今までどおり色の面に線のアイコンを描く
+ *   注意の色（赤・黄）は板の縁に残す
  */
 import type { ReactNode } from "react";
 
 import { LabButton } from "./LabButton";
-import { useSignature } from "./LabLook";
 import { PixelRobot } from "./PixelRobot";
 import type { RobotPose } from "./PixelRobot";
 
@@ -43,8 +42,6 @@ type ConfirmProps = {
 	tone: "danger" | "caution";
 	// 何についての確認かを伝えるロボットの形（消えてもどせない注意はcaution、先生に確認したかを聞くのはask）
 	robot: Extract<RobotPose, "caution" | "ask">;
-	// KASANEらしさを入れない画面で、ロボットの代わりに描く線のアイコン
-	plainIcon: ReactNode;
 	message: ReactNode;
 	// もどせない側（左・副ボタン）
 	actionLabel: ReactNode;
@@ -58,21 +55,15 @@ export function LabConfirm({
 	label,
 	tone,
 	robot,
-	plainIcon,
 	message,
 	actionLabel,
 	onAction,
 	safeLabel,
 	onSafe,
 }: ConfirmProps) {
-	const signature = useSignature();
 	return (
 		<LabSheet label={label} tone={tone}>
-			{signature ? (
-				<PixelRobot cell={3} pose={robot} />
-			) : (
-				<span className={classes.sheetIcon}>{plainIcon}</span>
-			)}
+			<PixelRobot cell={3} pose={robot} />
 			<p className={classes.sheetMessage}>{message}</p>
 			<div className={classes.sheetButtons}>
 				<LabButton onClick={onAction}>{actionLabel}</LabButton>

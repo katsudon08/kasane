@@ -9,18 +9,17 @@ import { ErrorLab } from "./lab/ErrorLab";
 
 type Where = "beyondHome" | "home";
 
-type Args = { where: Where; kasane: boolean };
+type Args = { where: Where };
 
-function ErrorScreen({ where, kasane }: Args) {
-	return <ErrorLab signature={kasane} canGoHome={where === "beyondHome"} />;
+function ErrorScreen({ where }: Args) {
+	return <ErrorLab canGoHome={where === "beyondHome"} />;
 }
 
 const meta = {
 	title: "lab/うまく動かなかった",
 	component: ErrorScreen,
-	args: { where: "beyondHome", kasane: true },
+	args: { where: "beyondHome" },
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		where: {
 			name: "起きた画面",
 			options: ["beyondHome", "home"],

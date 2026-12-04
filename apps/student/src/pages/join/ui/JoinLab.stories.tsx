@@ -18,11 +18,11 @@ const FAILURES = [
 	"offline",
 ] as const satisfies readonly Failure[];
 
-type Args = { step: JoinStep; failure: Failure; name: string; kasane: boolean };
+type Args = { step: JoinStep; failure: Failure; name: string };
 
 const SCAN_FAILURES: readonly Failure[] = ["invalidLesson", "cameraUnavailable"];
 
-function Join({ step, failure, name, kasane }: Args) {
+function Join({ step, failure, name }: Args) {
 	// 失敗は、その段階で起きるものだけを出す
 	const scanFailure: ScanFailure =
 		failure === "invalidLesson" || failure === "cameraUnavailable" ? failure : "none";
@@ -38,7 +38,6 @@ function Join({ step, failure, name, kasane }: Args) {
 			scanFailure={scanFailure}
 			nameFailure={nameFailure}
 			initialName={name}
-			signature={kasane}
 		/>
 	);
 }
@@ -46,9 +45,8 @@ function Join({ step, failure, name, kasane }: Args) {
 const meta = {
 	title: "lab/授業に参加する",
 	component: Join,
-	args: { step: "scan", failure: "none", name: "", kasane: true },
+	args: { step: "scan", failure: "none", name: "" },
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		step: {
 			name: "段階",
 			options: ["scan", "name"],

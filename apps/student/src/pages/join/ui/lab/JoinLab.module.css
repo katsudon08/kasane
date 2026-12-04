@@ -67,7 +67,6 @@
 	padding: round(var(--u) * 14, 1px) round(var(--u) * 32, 1px);
 	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 999, 1px);
 }
 
 .nameTag:focus-within {

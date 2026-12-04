@@ -1,15 +1,15 @@
+// 見出しのドット絵のフォント（DotGothic16）
+import "./lab-fonts.css";
+
 export { artStyle, cellLength } from "./art-size";
-export { Digits } from "./Digits";
 export { LabButton } from "./LabButton";
 export { LabCamera } from "./LabCamera";
 export { LabBackButton, LabTitle } from "./LabHeader";
-export { LabIcon, PixelIcon } from "./LabIcon";
-export { LabLook, useSignature } from "./LabLook";
+export { LabIcon } from "./LabIcon";
 export { LabNotice, LabNoticeDock } from "./LabNotice";
 export { LabNumber } from "./LabNumber";
 export { LabOffline } from "./LabOffline";
 export { LabConfirm, LabSheet } from "./LabSheet";
-export { LockIcon } from "./LockIcon";
 export { PixelDigits } from "./PixelDigits";
 export { PixelRobot, robotSize } from "./PixelRobot";
 export type { RobotPose } from "./PixelRobot";

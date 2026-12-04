@@ -70,7 +70,6 @@
 	padding: round(var(--u) * 24, 1px) round(var(--u) * 20, 1px) round(var(--u) * 28, 1px);
 	border-width: max(1px, round(var(--u) * 3, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 20, 1px);
 	color: var(--ink);
 	font: inherit;
 	cursor: pointer;
@@ -120,7 +119,6 @@
 	min-height: round(var(--u) * 64, 1px);
 	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 12, 1px);
 }
 
 /* 書いている間は、縁を青にして、今ここに字が入ることを示す */
@@ -159,7 +157,6 @@
 	gap: round(var(--u) * 14, 1px);
 	min-height: 0;
 	padding: round(var(--u) * 16, 1px);
-	border-radius: round(var(--u) * 18, 1px);
 	background: #fff;
 }
 
@@ -174,7 +171,6 @@
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
-	border-radius: round(var(--u) * 14, 1px);
 	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
 }
 
@@ -212,7 +208,6 @@
 	padding: round(var(--u) * 4, 1px) round(var(--u) * 12, 1px);
 	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 14, 1px);
 	color: var(--ink);
 	font: inherit;
 	font-size: calc(var(--u) * 20);
@@ -256,18 +251,13 @@
 	color: #fff;
 }
 
-/* まだない階は、点線の枠で薄く（押せない） */
+/* まだない階は、枠と面を薄くする（押せない） */
 .tab:disabled {
-	--frame-edge: var(--steel-3);
+	--frame-edge: var(--steel-2);
 	--frame-face: var(--steel-1);
 
-	border-style: dashed;
 	color: var(--ink-faint);
 	cursor: default;
-}
-
-[data-signature="true"] .tab:disabled {
-	--frame-edge: var(--steel-2);
 }
 
 /* マス目を置く場所。残りの高さと幅のうち、短いほうに合わせた正方形にする */

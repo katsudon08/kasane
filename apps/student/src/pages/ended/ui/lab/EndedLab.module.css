@@ -42,7 +42,8 @@
  * 行の高さは、ルビが収まり、どちらのフォントでも見出しの高さが整数のpx（56px）になる値にする（1.6だと54.19px）
  */
 .title {
-	--title-size: calc(var(--u) * 30);
+	/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+	--title-size: calc(var(--u) * 32);
 
 	margin: 0 0 round(var(--u) * 40, 1px);
 	color: var(--ink);
@@ -52,22 +53,14 @@
 	text-align: center;
 }
 
-[data-signature="true"] .title {
-	--title-size: calc(var(--u) * 32);
-}
-
 .title rt {
 	font-size: 0.4em;
 }
 
 /* 主ボタンと副ボタン。授業に参加するの主ボタンと同じ幅にする */
+/* 主ボタンの重ねは下へ10px（5px×2層）はみ出すので、間を26pxにして、見えるすき間を16pxにそろえる */
 .actions {
 	display: grid;
-	gap: round(var(--u) * 16, 1px);
-	width: min(round(var(--u) * 640, 1px), 100%);
-}
-
-/* 主ボタンの重ねは下へ10px（5px×2層）はみ出すので、その分だけ広げて、見えるすき間を16pxにそろえる */
-[data-signature="true"] .actions {
 	gap: round(var(--u) * 26, 1px);
+	width: min(round(var(--u) * 640, 1px), 100%);
 }

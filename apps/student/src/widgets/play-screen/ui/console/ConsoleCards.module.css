@@ -44,7 +44,6 @@
 	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
 	border-color: var(--frame-edge);
-	border-radius: round(var(--u) * 14, 1px);
 	background: var(--frame-face);
 }
 
@@ -80,18 +79,21 @@
 }
 
 /*
- * 番号（20px）は名前（24px）と同じ行のベースラインに乗るので、そのままだと字の中央が名前より下になる
- * 字の形の中央（ベースラインから0.38em上）の差だけ持ち上げる
+ * カードの番号。見出しと同じドット絵のフォントで描く
+ * 補足なので太字にせず、灰色のまま。名前と同じ24pxにすると、字の形の中央（ベースラインから約0.38em）が名前とそろう
+ * 24pxは1点が1.5pxだが、タブレットの画面（1pxに2画素）では1点が3画素になり、点がにじまない
  */
 .number {
 	display: inline-block;
 	min-width: round(var(--u) * 28, 1px);
 	margin-right: round(var(--u) * 8, 1px);
 	color: #8a949e;
-	font-size: calc(var(--u) * 20);
+	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
+	font-size: calc(var(--u) * 24);
 	font-weight: 400;
+	font-synthesis: none;
 	text-align: center;
-	vertical-align: calc(0.38 * (calc(var(--u) * 24) - calc(var(--u) * 20)));
+	vertical-align: 0;
 }
 
 /*
@@ -105,9 +107,9 @@
 	--p: round(var(--u) * 4, 1px);
 
 	display: inline-block;
-	padding: round(var(--u) * 8, 1px);
+	/* ピクセル絵のアイコン（18px・1マス2px）は9×9マスいっぱいに描くので、札の中の余白を広く取る（札は40px） */
+	padding: round(var(--u) * 11, 1px);
 	margin-right: round(var(--u) * 12, 1px);
-	border-radius: round(var(--u) * 10, 1px);
 	background: #1c6dd0;
 	color: #fff;
 	vertical-align: calc(0.38em - calc(var(--u) * 20));
@@ -117,19 +119,13 @@
 	background: #2b3036;
 }
 
-/* 「くりかえし終わり」は命令ではないので、低く控えめにする */
+/* 「くりかえし終わり」は命令ではないので、低く控えめにする。点線の枠なので、ピクセルの角のかわりに角を立てる */
 .card[data-type="end"] {
 	--frame-edge: #d6dce2;
 	--frame-face: #f6f8fa;
 
 	min-height: round(var(--u) * 64, 1px);
 	border-style: dashed;
-}
-
-/* 「くりかえし終わり」と差し込み口は点線の枠なので、ピクセルの角のかわりに角を立てる */
-[data-signature="true"] .card[data-type="end"],
-[data-signature="true"] .slot {
-	border-radius: 0;
 }
 
 .card[data-type="end"] .line {
@@ -139,11 +135,11 @@
 }
 
 /* 「くりかえし終わり」の札は32px（アイコン20px） */
+/* 「くりかえし終わり」の札は34px（余白8px） */
 .card[data-type="end"] .badge {
-	padding: round(var(--u) * 6, 1px);
-	border-radius: round(var(--u) * 8, 1px);
+	padding: round(var(--u) * 8, 1px);
 	background: #8a949e;
-	vertical-align: calc(0.38em - calc(var(--u) * 16));
+	vertical-align: calc(0.38em - calc(var(--u) * 17));
 }
 
 /* 回数（押すと回数を変える）。白い面に枠、数字だけを太く大きく */
@@ -160,7 +156,6 @@
 	padding: 0 round(var(--u) * 10, 1px);
 	border-width: max(1px, round(var(--u) * 2, 1px));
 	border-style: solid;
-	border-radius: round(var(--u) * 12, 1px);
 	color: #1d2329;
 	font: inherit;
 	font-size: calc(var(--u) * 20);
@@ -199,7 +194,6 @@
 	height: round(var(--u) * 64, 1px);
 	padding: 0;
 	border: none;
-	border-radius: round(var(--u) * 12, 1px);
 	background: transparent;
 	color: #8a949e;
 	cursor: pointer;
@@ -231,10 +225,11 @@
 }
 
 /* 行の中のアイコン（画面全体のsvgはblockにしているので、ここだけ行の中に並べる） */
+/* 行の中の印（▶・×）。27pxのピクセル絵の中央を、字の形の中央にそろえる */
 .line .mark {
 	display: inline-block;
 	margin-left: round(var(--u) * 10, 1px);
-	vertical-align: calc(0.38em - calc(var(--u) * 12));
+	vertical-align: calc(0.38em - calc(var(--u) * 13.5));
 }
 
 .card[data-highlight="current"] .mark {
@@ -254,43 +249,9 @@
 	min-height: round(var(--u) * 60, 1px);
 	padding: 0 round(var(--u) * 16, 1px);
 	border: max(1px, round(var(--u) * 3, 1px)) dashed #1c6dd0;
-	border-radius: round(var(--u) * 14, 1px);
 	background: #e2eefc;
 	color: #124a8f;
 	font-size: calc(var(--u) * 20);
 	font-weight: 700;
 	line-height: 1.3;
-}
-
-/*
- * ピクセル絵のアイコン（18px・1マス2px）を入れる札（KASANEらしさを入れる画面だけ）
- * ピクセル絵は9×9マスいっぱいに描くので、線のアイコンより札の中の余白を広く取る
- * 命令の札は40px（余白11px）、「くりかえし終わり」の札は34px（余白8px）
- */
-[data-signature="true"] .badge {
-	padding: round(var(--u) * 11, 1px);
-	vertical-align: calc(0.38em - calc(var(--u) * 20));
-}
-
-[data-signature="true"] .card[data-type="end"] .badge {
-	padding: round(var(--u) * 8, 1px);
-	vertical-align: calc(0.38em - calc(var(--u) * 17));
-}
-
-/* 行の中の印（▶・×）。27pxのピクセル絵の中央を、字の形の中央にそろえる */
-[data-signature="true"] .line .mark {
-	vertical-align: calc(0.38em - calc(var(--u) * 13.5));
-}
-
-/*
- * カードの番号（KASANEらしさを入れる画面だけ）。見出しと同じドット絵のフォントで描く
- * 補足なので太字にせず、灰色のまま。名前と同じ24pxにすると、字の形の中央（ベースラインから約0.38em）が名前とそろう
- * 24pxは1点が1.5pxだが、タブレットの画面（1pxに2画素）では1点が3画素になり、点がにじまない
- */
-[data-signature="true"] .number {
-	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
-	font-size: calc(var(--u) * 24);
-	font-weight: 400;
-	font-synthesis: none;
-	vertical-align: 0;
 }

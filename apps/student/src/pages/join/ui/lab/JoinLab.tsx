@@ -15,7 +15,6 @@ import { useState } from "react";
 import {
 	LabButton,
 	LabCamera,
-	LabLook,
 	LabNotice,
 	LabNoticeDock,
 	LabTitle,
@@ -36,25 +35,21 @@ type Props = {
 	scanFailure: ScanFailure;
 	nameFailure: NameFailure;
 	initialName: string;
-	signature: boolean;
 };
 
-export function JoinLab({ step, scanFailure, nameFailure, initialName, signature }: Props) {
+export function JoinLab({ step, scanFailure, nameFailure, initialName }: Props) {
 	return (
-		<LabLook signature={signature}>
-			<div
-				className={`${labStyles.root} ${classes.screen}`}
-				data-signature={signature}
-				// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
-				lang="ja"
-			>
-				{step === "scan" ? (
-					<ScanStep failure={scanFailure} />
-				) : (
-					<NameStep failure={nameFailure} initialName={initialName} />
-				)}
-			</div>
-		</LabLook>
+		<div
+			className={`${labStyles.root} ${classes.screen}`}
+			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
+			lang="ja"
+		>
+			{step === "scan" ? (
+				<ScanStep failure={scanFailure} />
+			) : (
+				<NameStep failure={nameFailure} initialName={initialName} />
+			)}
+		</div>
 	);
 }
 

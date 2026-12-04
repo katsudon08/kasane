@@ -9,68 +9,59 @@
  *   次に押すものとしての拡大縮小は付けない（授業の終わりで、すぐ次へ進ませる場面ではない）
  * サーバーにはつながない（トークンは移ってくる前に捨ててあり、この画面から送るものはない）
  */
-import { BotOff } from "lucide-react";
-
-import { LabButton, LabLook, PixelRobot, labStyles } from "../../../../shared/ui/lab";
+import { LabButton, PixelRobot, labStyles } from "../../../../shared/ui/lab";
 
 import classes from "./EndedLab.module.css";
 
-export function EndedLab({ signature }: { signature: boolean }) {
+export function EndedLab() {
 	return (
-		<LabLook signature={signature}>
-			<div
-				className={`${labStyles.root} ${classes.screen}`}
-				data-signature={signature}
-				// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
-				lang="ja"
-			>
-				<section className={classes.ended} aria-labelledby="ended-title">
-					<span className={classes.robot}>
-						{signature ? (
-							<PixelRobot cell={5} />
-						) : (
-							<BotOff aria-hidden size={96} strokeWidth={1.75} />
-						)}
-					</span>
-					<h1 id="ended-title" className={`${classes.title} ${labStyles.display}`}>
-						この
+		<div
+			className={`${labStyles.root} ${classes.screen}`}
+			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
+			lang="ja"
+		>
+			<section className={classes.ended} aria-labelledby="ended-title">
+				<span className={classes.robot}>
+					<PixelRobot cell={5} />
+				</span>
+				<h1 id="ended-title" className={`${classes.title} ${labStyles.display}`}>
+					この
+					<ruby>
+						授業<rt>じゅぎょう</rt>
+					</ruby>
+					は
+					<ruby>
+						終<rt>お</rt>
+					</ruby>
+					わりました
+				</h1>
+				<div className={classes.actions}>
+					<LabButton tone="go" primary>
+						<ruby>
+							新<rt>あたら</rt>
+						</ruby>
+						しい
 						<ruby>
 							授業<rt>じゅぎょう</rt>
 						</ruby>
-						は
+						に
 						<ruby>
-							終<rt>お</rt>
+							参加<rt>さんか</rt>
 						</ruby>
-						わりました
-					</h1>
-					<div className={classes.actions}>
-						<LabButton tone="go" primary>
-							<ruby>
-								新<rt>あたら</rt>
-							</ruby>
-							しい
-							<ruby>
-								授業<rt>じゅぎょう</rt>
-							</ruby>
-							に
-							<ruby>
-								参加<rt>さんか</rt>
-							</ruby>
-							する
-						</LabButton>
-						<LabButton>
-							<ruby>
-								自由<rt>じゆう</rt>
-							</ruby>
-							に
-							<ruby>
-								遊<rt>あそ</rt>
-							</ruby>
-							ぶ
-						</LabButton>
-					</div>
-				</section>
-			</div>
-		</LabLook>
+						する
+					</LabButton>
+					<LabButton>
+						<ruby>
+							自由<rt>じゆう</rt>
+						</ruby>
+						に
+						<ruby>
+							遊<rt>あそ</rt>
+						</ruby>
+						ぶ
+					</LabButton>
+				</div>
+			</section>
+		</div>
 	);
 }

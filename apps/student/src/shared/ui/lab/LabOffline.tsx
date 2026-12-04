@@ -8,25 +8,17 @@
  * 押してほしいボタンは文の中で「」に入れて名指しする（ほかの画面の「「ボタン名」をもう一度おしてね」と同じ形）
  * ここではまだ何も押していないので「もう一度」は付けず、ボタンの名前の「もう一度」だけを名指しする
  */
-import { WifiOff } from "lucide-react";
-
 import { LabButton } from "./LabButton";
-import { useSignature } from "./LabLook";
 import { PixelRobot } from "./PixelRobot";
 
 import classes from "./lab.module.css";
 
 export function LabOffline({ onRetry }: { onRetry?: () => void }) {
-	const signature = useSignature();
 	return (
 		<section className={classes.offline} aria-label="インターネットにつながっていません">
 			<div className={classes.offlineBody}>
 				<span className={classes.offlineRobot}>
-					{signature ? (
-						<PixelRobot cell={5} pose="wait" />
-					) : (
-						<WifiOff aria-hidden size={96} strokeWidth={1.75} />
-					)}
+					<PixelRobot cell={5} pose="wait" />
 				</span>
 				<p className={classes.sheetMessage}>
 					インターネットにつながっていません。「もう

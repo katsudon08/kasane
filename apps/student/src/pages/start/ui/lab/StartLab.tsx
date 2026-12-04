@@ -5,7 +5,7 @@
  * - 並びはスプラトゥーン3のトップを見本にする。絵を画面の端まで埋め、ロゴは左上の台に載せ、ボタンは右下に置く
  *   背景の絵の構図は、星のカービィポータルのトップを見本にする（DashScene.tsx）
  * - 左上の台に、ロゴ「KASANE」と、何ができるかの一文。見出し「KASANE」は読み上げ用にだけ置く（ロゴは絵）
- *   地は壁の色の一色（KASANEらしさを入れる画面ではドットを敷く）。色の面を増やさない
+ *   地は壁の色の一色にドットを敷く。色の面を増やさない
  * - 画面の右下に「授業に参加する」と「自由に遊ぶ」を横に並べる。授業に参加するが先（左）
  *   幅が狭い画面では縦に並べ、授業に参加するが上
  *   仕様書と同じく、同じ大きさ・同じ色にして、どちらも主ボタンにしない（重ねはどちらにも付けない）
@@ -13,18 +13,9 @@
  *   どちらも次の画面へ進むので、文字の右に「＞」を置く
  * - パソコン（WindowsかMac）で開いたときだけ、右上にデスクトップアプリのダウンロードのボタン（副ボタン）を出す
  */
-import { ChevronRight, Download } from "lucide-react";
 import type { ReactNode } from "react";
 
-import {
-	artStyle,
-	LabButton,
-	LabIcon,
-	LabLook,
-	labStyles,
-	pixelArtCells,
-	useSignature,
-} from "../../../../shared/ui/lab";
+import { artStyle, LabButton, LabIcon, labStyles, pixelArtCells } from "../../../../shared/ui/lab";
 import { DashScene } from "./DashScene";
 import { DOWNLOAD_ICON, DOWNLOAD_ICON_SIZE } from "./download-icon";
 import { KasaneLogo } from "./KasaneLogo";
@@ -37,60 +28,56 @@ type Props = {
 	// パソコン（WindowsかMac）で開いたか。実物の画面は端末の名乗りから決める（lib/desktop-download.ts）
 	desktop: boolean;
 	choiceTone: ChoiceTone;
-	signature: boolean;
 };
 
-export function StartLab({ desktop, choiceTone, signature }: Props) {
+export function StartLab({ desktop, choiceTone }: Props) {
 	return (
-		<LabLook signature={signature}>
-			<main
-				className={`${labStyles.root} ${classes.screen}`}
-				data-signature={signature}
-				// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
-				lang="ja"
-			>
-				{/* ロゴは絵なので、見出しは読み上げ用にだけ置く */}
-				<h1 className={classes.visuallyHidden}>KASANE</h1>
-				<DashScene />
-				<div className={classes.plateLayers}>
-					<div className={`${classes.plate} ${labStyles.framed}`}>
-						<KasaneLogo cell={15} className={classes.logo} />
-						<Tagline />
-					</div>
+		<main
+			className={`${labStyles.root} ${classes.screen}`}
+			// 文節で折り返す（word-break: auto-phrase）には、日本語の文だと示す必要がある
+			lang="ja"
+		>
+			{/* ロゴは絵なので、見出しは読み上げ用にだけ置く */}
+			<h1 className={classes.visuallyHidden}>KASANE</h1>
+			<DashScene />
+			<div className={classes.plateLayers}>
+				<div className={`${classes.plate} ${labStyles.framed}`}>
+					<KasaneLogo cell={15} className={classes.logo} />
+					<Tagline />
 				</div>
-				{desktop && (
-					<LabButton className={classes.download} start={<DownloadIcon />}>
-						パソコン
-						<ruby>
-							用<rt>よう</rt>
-						</ruby>
-						のKASANEをダウンロードする
-					</LabButton>
-				)}
-				<div className={classes.choices}>
-					<Choice tone={choiceTone}>
-						<ruby>
-							授業<rt>じゅぎょう</rt>
-						</ruby>
-						に
-						<ruby>
-							参加<rt>さんか</rt>
-						</ruby>
-						する
-					</Choice>
-					<Choice tone={choiceTone}>
-						<ruby>
-							自由<rt>じゆう</rt>
-						</ruby>
-						に
-						<ruby>
-							遊<rt>あそ</rt>
-						</ruby>
-						ぶ
-					</Choice>
-				</div>
-			</main>
-		</LabLook>
+			</div>
+			{desktop && (
+				<LabButton className={classes.download} start={<DownloadIcon />}>
+					パソコン
+					<ruby>
+						用<rt>よう</rt>
+					</ruby>
+					のKASANEをダウンロードする
+				</LabButton>
+			)}
+			<div className={classes.choices}>
+				<Choice tone={choiceTone}>
+					<ruby>
+						授業<rt>じゅぎょう</rt>
+					</ruby>
+					に
+					<ruby>
+						参加<rt>さんか</rt>
+					</ruby>
+					する
+				</Choice>
+				<Choice tone={choiceTone}>
+					<ruby>
+						自由<rt>じゆう</rt>
+					</ruby>
+					に
+					<ruby>
+						遊<rt>あそ</rt>
+					</ruby>
+					ぶ
+				</Choice>
+			</div>
+		</main>
 	);
 }
 
@@ -129,16 +116,7 @@ function Choice({ tone, children }: { tone: ChoiceTone; children: ReactNode }) {
 		<LabButton
 			tone={tone === "go" ? "go" : undefined}
 			className={classes.choice}
-			end={
-				<LabIcon
-					name="chevronRight"
-					size={27}
-					className={labStyles.pixelInButton}
-					fallback={
-						<ChevronRight aria-hidden size={30} strokeWidth={3} className={labStyles.chevronIcon} />
-					}
-				/>
-			}
+			end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
 		>
 			{children}
 		</LabButton>
@@ -146,12 +124,10 @@ function Choice({ tone, children }: { tone: ChoiceTone; children: ReactNode }) {
 }
 
 /*
- * ダウンロードの印。KASANEらしさを入れる画面ではピクセル絵（9×9マスを27px。--u で伸び縮みする）、入れない画面ではlucideの線のアイコン
- * shared/ui/labのLabIconと同じ描き分け。この絵は入口だけで使うので、ここに置く
+ * ダウンロードの印。ピクセル絵（9×9マスを27px。--u で伸び縮みする）
+ * shared/ui/labのLabIconと同じ描き方。この絵は入口だけで使うので、ここに置く
  */
 function DownloadIcon() {
-	const signature = useSignature();
-	if (!signature) return <Download aria-hidden size={26} />;
 	return (
 		<svg
 			viewBox={`0 0 ${DOWNLOAD_ICON_SIZE} ${DOWNLOAD_ICON_SIZE}`}

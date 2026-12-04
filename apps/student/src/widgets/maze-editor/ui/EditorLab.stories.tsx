@@ -28,10 +28,9 @@ type Args = {
 	leaving: boolean;
 	error: (typeof ERRORS)[number];
 	saveFailed: boolean;
-	kasane: boolean;
 };
 
-function Editor({ kind, phase, leaving, error, saveFailed, kasane }: Args) {
+function Editor({ kind, phase, leaving, error, saveFailed }: Args) {
 	const maze = kind === "new" ? createMaze(5) : (TUTORIALS[4]?.maze ?? createMaze(5));
 	const pinnedError: EditError | null = error === "none" ? null : error;
 	// 変えるときは大きさを選ばないので、大きさの段階からは始めない
@@ -47,7 +46,6 @@ function Editor({ kind, phase, leaving, error, saveFailed, kasane }: Args) {
 			leaving={leaving}
 			pinnedError={pinnedError}
 			saveFailed={saveFailed}
-			signature={kasane}
 		/>
 	);
 }
@@ -61,10 +59,8 @@ const meta = {
 		leaving: false,
 		error: "none",
 		saveFailed: false,
-		kasane: true,
 	},
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		kind: {
 			name: "画面",
 			options: ["new", "edit"],

@@ -43,7 +43,8 @@
  * まとまりの高さが奇数になって、ロボットが0.5pxずれる（行の高さを上げても、はみ出しは半分ずつしか減らない）
  */
 .title {
-	--title-size: calc(var(--u) * 30);
+	/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+	--title-size: calc(var(--u) * 32);
 
 	margin: 0;
 	color: var(--ink);
@@ -51,10 +52,6 @@
 	font-weight: 700;
 	line-height: round(var(--u) * 56, 1px);
 	text-align: center;
-}
-
-[data-signature="true"] .title {
-	--title-size: calc(var(--u) * 32);
 }
 
 .title rt {
@@ -79,13 +76,9 @@
  * 主ボタンと副ボタン（ホームにもどる）。読み込めないときの「もう一度」と同じ幅にする
  * 副ボタンは、ホームより先の画面で起きたときだけ出る
  */
+/* 主ボタンの重ねは下へ10px（5px×2層）はみ出すので、間を26pxにして、見えるすき間を16pxにそろえる（授業がおわりましたと同じ） */
 .actions {
 	display: grid;
-	gap: round(var(--u) * 16, 1px);
-	width: min(round(var(--u) * 360, 1px), 100%);
-}
-
-/* 主ボタンの重ねは下へ10px（5px×2層）はみ出すので、その分だけ広げて、見えるすき間を16pxにそろえる（授業がおわりましたと同じ） */
-[data-signature="true"] .actions {
 	gap: round(var(--u) * 26, 1px);
+	width: min(round(var(--u) * 360, 1px), 100%);
 }

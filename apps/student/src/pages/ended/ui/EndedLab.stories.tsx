@@ -6,21 +6,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { EndedLab } from "./lab/EndedLab";
 
-type Args = { kasane: boolean };
-
-function EndedScreen({ kasane }: Args) {
-	return <EndedLab signature={kasane} />;
-}
-
 const meta = {
 	title: "lab/授業がおわりました",
-	component: EndedScreen,
-	args: { kasane: true },
-	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
-	},
+	component: EndedLab,
 	parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof EndedScreen>;
+} satisfies Meta<typeof EndedLab>;
 
 export default meta;
 

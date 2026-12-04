@@ -15,18 +15,17 @@ const FAILURES = [
 	"cameraUnavailable",
 ] as const satisfies readonly ImportLabFailure[];
 
-type Args = { failure: (typeof FAILURES)[number]; loadFailed: boolean; kasane: boolean };
+type Args = { failure: (typeof FAILURES)[number]; loadFailed: boolean };
 
-function Import({ failure, loadFailed, kasane }: Args) {
-	return <ImportLab failure={failure} loadFailed={loadFailed} signature={kasane} />;
+function Import({ failure, loadFailed }: Args) {
+	return <ImportLab failure={failure} loadFailed={loadFailed} />;
 }
 
 const meta = {
 	title: "lab/めいろをもらう",
 	component: Import,
-	args: { failure: "none", loadFailed: false, kasane: true },
+	args: { failure: "none", loadFailed: false },
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの字）", control: "boolean" },
 		failure: {
 			name: "失敗（画面の下の札）",
 			options: FAILURES,

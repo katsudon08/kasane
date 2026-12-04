@@ -8,13 +8,11 @@
  *   - 向きを表す山形（＜・＞）は、その向きの側に置く。もどるは左（start）、進むは右（end）
  *     例: 「1つもどす」の＜は左、「1つ進める」「次の問題に進む」「この迷路で遊ぶ」の＞は右
  *   - それ以外のアイコン（▶・ごみ箱など）は、文字の左（start）に置く
- * - KASANEらしさを入れる画面では、角をピクセルの角にし、主ボタンには重ね（後ろにずらした色の層）を付ける
- *   重ねは包む要素に付けるので、そのときはclassNameを包む要素に付ける（並べ方の指定が包む要素に効くように）
+ * - 角をピクセルの角にし、主ボタンには重ね（後ろにずらした色の層）を付ける
+ *   重ねは包む要素に付けるので、主ボタンではclassNameを包む要素に付ける（並べ方の指定が包む要素に効くように）
  *   押せない間は、包む要素は残したまま重ねだけを消す（lab.module.cssの.layers）
  */
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-
-import { useSignature } from "./LabLook";
 
 import classes from "./lab.module.css";
 
@@ -40,8 +38,7 @@ export function LabButton({
 	type = "button",
 	...rest
 }: Props) {
-	const signature = useSignature();
-	const layered = signature && primary;
+	const layered = primary;
 	const names = [
 		classes.button,
 		classes.framed,

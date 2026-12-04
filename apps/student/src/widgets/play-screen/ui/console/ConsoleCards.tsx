@@ -3,20 +3,6 @@
  * 並べ方・番号・字下げ・差し込み位置は、今のカードの並び（programRows）のまま使い、見た目だけを操作盤に変える
  */
 import type { CardType, Command, Program } from "@kasane/core";
-import {
-	ArrowRight,
-	ArrowUp,
-	ChevronDown,
-	ChevronRight,
-	CircleX,
-	CornerUpLeft,
-	CornerUpRight,
-	Play,
-	Repeat,
-	SquareArrowDown,
-	Trash2,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 
 import { CardName, cardNumbers, pathKey, programRows } from "../../../../features/edit-program";
@@ -26,8 +12,7 @@ import type { PixelIconName } from "../../../../shared/ui/lab";
 
 import classes from "./ConsoleCards.module.css";
 
-// 命令のアイコン。手に持つカードにも同じ印を刷る想定
-// KASANEらしさを入れる画面で使う、ピクセル絵の命令のアイコン
+// 命令のアイコン（ピクセル絵）。手に持つカードにも同じ印を刷る想定
 const CARD_PIXEL_ICONS: Readonly<Record<CardType, PixelIconName>> = {
 	forward: "arrowUp",
 	right: "turnRight",
@@ -35,15 +20,6 @@ const CARD_PIXEL_ICONS: Readonly<Record<CardType, PixelIconName>> = {
 	fill: "fill",
 	repeat: "repeat",
 	end: "repeat",
-};
-
-const CARD_ICONS: Readonly<Record<CardType, LucideIcon>> = {
-	forward: ArrowUp,
-	right: CornerUpRight,
-	left: CornerUpLeft,
-	fill: SquareArrowDown,
-	repeat: Repeat,
-	end: Repeat,
 };
 
 type Props = {
@@ -133,11 +109,7 @@ export function ConsoleCards({
 									<span className={classes.line}>
 										<span className={classes.number}>{numbers.end.get(pathKey(row.path))}</span>
 										<span className={`${classes.badge} ${labStyles.pixel}`}>
-											<LabIcon
-												name="repeat"
-												size={18}
-												fallback={<Repeat aria-hidden size={20} strokeWidth={2.5} />}
-											/>
+											<LabIcon name="repeat" size={18} />
 										</span>
 										<CardName type="end" />
 									</span>
@@ -153,11 +125,7 @@ export function ConsoleCards({
 						>
 							<Rails depth={slotDepth(row)} />
 							<div className={classes.slot}>
-								<LabIcon
-									name="chevronRight"
-									size={27}
-									fallback={<ArrowRight aria-hidden size={28} strokeWidth={3} />}
-								/>
+								<LabIcon name="chevronRight" size={27} />
 								<span>
 									ここに
 									<ruby>
@@ -193,7 +161,6 @@ type CardBodyProps = {
 
 function CardBody({ row, number, highlight, editable, onCursor, onToggle }: CardBodyProps) {
 	const { command, open, path } = row;
-	const Icon = CARD_ICONS[command.type];
 
 	return (
 		<div
@@ -213,31 +180,11 @@ function CardBody({ row, number, highlight, editable, onCursor, onToggle }: Card
 				<span className={classes.line}>
 					<span className={classes.number}>{number}</span>
 					<span className={`${classes.badge} ${labStyles.pixel}`}>
-						<LabIcon
-							name={CARD_PIXEL_ICONS[command.type]}
-							size={18}
-							fallback={<Icon aria-hidden size={24} strokeWidth={2.75} />}
-						/>
+						<LabIcon name={CARD_PIXEL_ICONS[command.type]} size={18} />
 					</span>
 					<CardName type={command.type} />
-					{highlight === "current" && (
-						<LabIcon
-							name="play"
-							size={27}
-							className={classes.mark}
-							fallback={<Play aria-hidden size={24} className={classes.mark} fill="currentColor" />}
-						/>
-					)}
-					{highlight === "failed" && (
-						<LabIcon
-							name="cross"
-							size={27}
-							className={classes.mark}
-							fallback={
-								<CircleX aria-hidden size={24} strokeWidth={2.5} className={classes.mark} />
-							}
-						/>
-					)}
+					{highlight === "current" && <LabIcon name="play" size={27} className={classes.mark} />}
+					{highlight === "failed" && <LabIcon name="cross" size={27} className={classes.mark} />}
 				</span>
 			</button>
 			{command.type === "repeat" && (
@@ -264,17 +211,9 @@ function CardBody({ row, number, highlight, editable, onCursor, onToggle }: Card
 						aria-label={open ? "くりかえしの中を閉じる" : "くりかえしの中を開く"}
 					>
 						{open ? (
-							<LabIcon
-								name="chevronDown"
-								size={27}
-								fallback={<ChevronDown aria-hidden size={32} strokeWidth={2.5} />}
-							/>
+							<LabIcon name="chevronDown" size={27} />
 						) : (
-							<LabIcon
-								name="chevronRight"
-								size={27}
-								fallback={<ChevronRight aria-hidden size={32} strokeWidth={2.5} />}
-							/>
+							<LabIcon name="chevronRight" size={27} />
 						)}
 					</button>
 				</>
@@ -285,7 +224,7 @@ function CardBody({ row, number, highlight, editable, onCursor, onToggle }: Card
 				disabled={!editable}
 				aria-label={`${number}まい目のカードを消す`}
 			>
-				<LabIcon name="trash" size={27} fallback={<Trash2 aria-hidden size={28} />} />
+				<LabIcon name="trash" size={27} />
 			</button>
 		</div>
 	);

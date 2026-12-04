@@ -37,14 +37,12 @@ const SKIPS = ["closed", "ask", "choose", "chooseOffline"] as const satisfies re
 type Args = {
 	state: (typeof STATES)[number];
 	skip: (typeof SKIPS)[number];
-	kasane: boolean;
 	name: string;
 };
 
-function Home({ state, skip, kasane, name }: Args) {
+function Home({ state, skip, name }: Args) {
 	return (
 		<HomeLab
-			signature={kasane}
 			name={name}
 			clearedCount={clearedCountOf(state)}
 			mazes={state === "withMazes" ? MAZES : []}
@@ -60,9 +58,8 @@ function Home({ state, skip, kasane, name }: Args) {
 const meta = {
 	title: "lab/ホーム画面",
 	component: Home,
-	args: { state: "midway", skip: "closed", kasane: true, name: "たろう" },
+	args: { state: "midway", skip: "closed", name: "たろう" },
 	argTypes: {
-		kasane: { name: "KASANEらしさ（ピクセルの角・重ね・ピクセルの数字）", control: "boolean" },
 		state: {
 			name: "状態",
 			options: STATES,

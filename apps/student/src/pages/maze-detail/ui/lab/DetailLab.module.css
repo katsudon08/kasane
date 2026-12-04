@@ -31,7 +31,6 @@
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
-	border-radius: round(var(--u) * 18, 1px);
 	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
 }
 

@@ -13,7 +13,7 @@ import { meQueries } from "../../../entities/student";
 import { createMaze, defaultMazeName } from "../../../features/edit-maze";
 import { StudentAccessLost } from "../../../shared/api";
 import { pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { LabOfflineScreen } from "../../../shared/ui/lab";
+import { OfflineScreen } from "../../../shared/ui/offline";
 import { MazeEditor } from "../../../widgets/maze-editor";
 
 const INITIAL_SIZE = 5;
@@ -29,12 +29,12 @@ export function MazeNewPage() {
 		return null;
 	}
 	if (me.data === undefined) {
-		return me.isError ? <LabOfflineScreen mode={mode} onRetry={() => void me.refetch()} /> : null;
+		return me.isError ? <OfflineScreen mode={mode} onRetry={() => void me.refetch()} /> : null;
 	}
 	if (!unlocked) return <Navigate {...pathsOf(mode).home()} replace />;
 	if (mazes.data === undefined) {
 		return mazes.isError ? (
-			<LabOfflineScreen mode={mode} onRetry={() => void mazes.refetch()} />
+			<OfflineScreen mode={mode} onRetry={() => void mazes.refetch()} />
 		) : null;
 	}
 

@@ -1,13 +1,13 @@
 /*
  * ホーム（仕様書README.mdの「教師の画面」のホーム）
  * 主ボタン「授業を始める」で授業を作ってQRコードを見せる画面へ移り、開いている授業を選ぶと進み具合へ移る
- * 見た目は「管制室」の画面（HomeLab）。ここでは、サーバーとのやりとりと画面の移り方をつなぐ
+ * 見た目は「管制室」の画面（HomeView）。ここでは、サーバーとのやりとりと画面の移り方をつなぐ
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { createLesson, lessonQueries } from "../../../entities/lesson";
-import { HomeLab } from "./lab/HomeLab";
+import { HomeView } from "./HomeView";
 
 export function HomePage() {
 	const navigate = useNavigate();
@@ -23,7 +23,7 @@ export function HomePage() {
 	});
 
 	return (
-		<HomeLab
+		<HomeView
 			lessons={
 				lessons.data?.map(({ lessonId, createdAt, studentCount }) => ({
 					lessonId,

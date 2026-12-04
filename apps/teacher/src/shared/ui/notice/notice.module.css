@@ -1,0 +1,80 @@
+/* 画面の下の真ん中に出す知らせの札（Notice・NoticeDock） */
+
+/*
+ * 注意の札（児童画面のNoticeと同じ）
+ * 黄と黒の規制線の縞で縁取り、注意の印と文を並べる。モーダルにはしない
+ */
+.noticeCard {
+	--p: round(var(--u) * 6, 1px);
+	--frame-edge: repeating-linear-gradient(
+		-45deg,
+		#f5c400 0 calc(var(--u) * 10),
+		#1d2126 calc(var(--u) * 10) calc(var(--u) * 20)
+	);
+	--frame-face: #fffbea;
+
+	display: flex;
+	align-items: center;
+	gap: calc(var(--u) * 14);
+	box-sizing: border-box;
+	max-width: 100%;
+	/* 余白は整数のpxにして、札の高さと印の面の位置を整数のpxにする */
+	padding: round(var(--u) * 12, 1px) round(var(--u) * 18, 1px);
+	border-width: max(1px, round(var(--u) * 6, 1px));
+	border-style: solid;
+}
+
+/*
+ * 注意の印の面。印（27px）の周りに9pxずつの余白を取る（1280×720で45px）
+ * 余白は左右で同じ整数のpxにして、ピクセル絵のマスが画素の境目にそろうようにする（面と印の差が奇数だと、印が0.5pxずれてぼやける）
+ */
+.noticeIcon {
+	--p: round(var(--u) * 4, 1px);
+
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: calc(round(var(--u) * 27, 9px) + round(var(--u) * 9, 1px) * 2);
+	height: calc(round(var(--u) * 27, 9px) + round(var(--u) * 9, 1px) * 2);
+	background: var(--amber);
+	color: var(--ink);
+}
+
+/*
+ * 注意の札を出す場所（NoticeDock）。どの画面でも、画面の下の真ん中に重ねて出す（児童画面と同じ）
+ * 中身を押し下げないので、札が出てもボタンやモニターが動かない。札が2枚のときは縦に積む
+ * 確認の板を開いているときも、暗くした背景と板より上に出す。札の下のものを押せるように、場所そのものは押されない
+ * QRコードを見せる画面では、QRコードに重なってもよい（つながっていない間に参加されても困るので、読み取りにくくてよい）
+ */
+.noticeDock {
+	position: fixed;
+	right: round(var(--u) * 24, 1px);
+	bottom: round(var(--u) * 28, 1px);
+	left: round(var(--u) * 24, 1px);
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+	pointer-events: none;
+}
+
+.noticeDock > * {
+	pointer-events: auto;
+}
+
+/*
+ * 札の幅は文の長さで決まるので、偶数のpxに切り上げる（場所の幅も偶数のpxなら、真ん中に置いた札の位置が整数のpxになり、縞の枠と印がぼやけない）
+ * calc-size()を使えないブラウザーでは、文の長さの幅のまま
+ */
+.noticeDock > .noticeCard {
+	width: calc-size(fit-content, round(up, size, 2px));
+}
+
+.noticeText {
+	margin: 0;
+	color: var(--ink);
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+	line-height: 1.6;
+}

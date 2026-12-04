@@ -1,0 +1,22 @@
+/* 画面の上部の「もどる」（BackButton・BackLink） */
+
+/*
+ * 画面の上部（プレイ画面としょうさい画面で同じ）
+ * もどる: 面のないボタンに、棒のない「＜」
+ */
+.back {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: round(var(--u) * 64, 1px);
+	height: round(var(--u) * 64, 1px);
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+.back:active {
+	background: var(--steel-2);
+}

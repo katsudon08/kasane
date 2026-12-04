@@ -22,7 +22,7 @@ import {
 import type { Cursor } from "../../../features/edit-program";
 
 // 「つくる」の間に出す文言
-export type Notice =
+export type PlayNotice =
 	| { kind: "programError"; error: ProgramError }
 	| { kind: "endOutsideRepeat" }
 	| { kind: "offline" };
@@ -52,7 +52,7 @@ export type PlayState = {
 	arrived: Command | null;
 	// 読み取れたカードの数（効果音のため）
 	scans: number;
-	notice: Notice | null;
+	notice: PlayNotice | null;
 	run: Run | null;
 };
 

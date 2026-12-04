@@ -1,2 +1,2 @@
-export { DetailLab } from "./ui/lab/DetailLab";
-export type { DetailOverlay, DetailTarget } from "./ui/lab/DetailLab";
+export { DetailView } from "./ui/DetailView";
+export type { DetailOverlay, DetailTarget } from "./ui/DetailView";

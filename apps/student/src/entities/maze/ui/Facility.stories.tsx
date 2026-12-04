@@ -1,5 +1,5 @@
 /*
- * 「ロボットの試験場」の見た目の試作（UI設計の先行作業。仕様書の「迷路の3D」の表とは別の見た目）
+ * 「ロボットの試験場」の見た目の迷路の3D（仕様書の「迷路の3D」の表とは別の見た目）
  * 「8種のマス」と同じ迷路を、試験場の見た目で描く。サーバーとDBは要らない
  */
 import type { Direction, Maze } from "@kasane/core";
@@ -39,7 +39,7 @@ function Facility({ startDirection }: Args) {
 }
 
 const meta = {
-	title: "lab/ロボットの試験場",
+	title: "entities/maze/ロボットの試験場",
 	component: Facility,
 	args: { startDirection: "east" },
 	argTypes: {

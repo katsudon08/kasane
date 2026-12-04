@@ -5,7 +5,7 @@
  * - 保存を送っている間は、次の読み取りを受け付けない（同じQRで2つできないようにする）
  * - 読み取れないときは保存せず、画面の下の札で3秒ほど理由を出す（モーダルにしない）
  * - チュートリアルを全部クリアするまでは、ホームへ移る（サーバーも403 mazeLockedで断る）
- * 見た目は「試験場」の画面（ImportLab）。ここでは、カメラ・保存の送信・画面の移り方をつなぐ
+ * 見た目は「試験場」の画面（ImportView）。ここでは、カメラ・保存の送信・画面の移り方をつなぐ
  */
 import { canCreateMaze } from "@kasane/core";
 import type { Maze } from "@kasane/core";
@@ -21,7 +21,7 @@ import { networkModeOf, pathsOf, useStudentMode } from "../../../shared/lib/stud
 import { QrScanner } from "../../../shared/ui/qr-scanner";
 import { saveMaze } from "../../../widgets/maze-editor";
 import type { ImportFailure } from "./ImportFailureText";
-import { ImportLab } from "./lab/ImportLab";
+import { ImportView } from "./ImportView";
 
 // 読み取れない理由を出しておく時間（モーダルにせず、しばらくしたら消す）
 const FAILURE_DURATION_MS = 3000;
@@ -34,7 +34,7 @@ export function MazeImportPage() {
 	if (me.error instanceof StudentAccessLost) return null;
 	if (me.data === undefined) {
 		return me.isError ? (
-			<ImportLab mode={mode} failure="none" loadFailed onRetry={() => void me.refetch()} />
+			<ImportView mode={mode} failure="none" loadFailed onRetry={() => void me.refetch()} />
 		) : null;
 	}
 	if (!canCreateMaze(me.data.clearedCount)) return <Navigate {...pathsOf(mode).home()} replace />;
@@ -94,7 +94,7 @@ function MazeScanner() {
 	};
 
 	return (
-		<ImportLab
+		<ImportView
 			mode={mode}
 			// カメラが使えないときは読み取れないので、そちらを先に知らせる
 			failure={cameraUnavailable ? "cameraUnavailable" : (failure ?? "none")}

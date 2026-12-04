@@ -1,5 +1,5 @@
 /*
- * 結果の帯（UI設計の先行作業の試作）
+ * 結果の帯
  * 画面の横いっぱいの帯で結果を前に出す。失敗は規制線のテープ、ゴールはチェッカーフラッグで上下を挟む
  * 帯の中は、上から「ロボット」「文」「次に押すボタン」を真ん中に縦に並べる（ユーザーの判断）
  * - ロボットの表情で結果を伝える。ゴールはにっこりした形（happy）、失敗は目が×の止まってしまった形（fault）
@@ -9,7 +9,8 @@
  */
 import type { ReactNode } from "react";
 
-import { PixelRobot, labStyles } from "../../../../shared/ui/lab";
+import { PixelRobot } from "../../../../shared/ui/pixel-robot";
+import { themeStyles } from "../../../../shared/ui/theme";
 
 import classes from "./ResultBanner.module.css";
 
@@ -41,7 +42,7 @@ export function ResultBanner({ kind, message, action }: Props) {
 					</span>
 					{/* ゴールの一言は見出しなので、ドット絵のフォントにする。失敗の説明は読ませる文なので、そのまま */}
 					<p
-						className={[classes.message, kind === "goal" && labStyles.display]
+						className={[classes.message, kind === "goal" && themeStyles.display]
 							.filter(Boolean)
 							.join(" ")}
 					>
@@ -57,7 +58,7 @@ export function ResultBanner({ kind, message, action }: Props) {
 
 function Tape({ kind, at }: { kind: "goal" | "failure"; at: "top" | "bottom" }) {
 	return (
-		<div className={`${classes.tape} ${labStyles.display}`} data-at={at} aria-hidden>
+		<div className={`${classes.tape} ${themeStyles.display}`} data-at={at} aria-hidden>
 			{kind === "failure" &&
 				TAPE_WORDS.map((index) => (
 					// 同じ言葉を並べるだけなので、位置をkeyにする

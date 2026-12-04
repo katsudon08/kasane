@@ -1,14 +1,14 @@
 /*
  * 進み具合（仕様書README.mdの「教師の画面」の進み具合）
  * 児童を参加順に並べる。開いたときに全児童の状態（snapshot）を受け取り、その後はSSEで変化のあった児童だけを受け取る
- * 見た目は「管制室」の画面（ProgressLab）。ここでは、授業の知らせ・授業を終える・画面の移り方をつなぐ
+ * 見た目は「管制室」の画面（ProgressView）。ここでは、授業の知らせ・授業を終える・画面の移り方をつなぐ
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { closeLesson, lessonQueries, useLessonEvents } from "../../../entities/lesson";
-import { ProgressLab } from "./lab/ProgressLab";
+import { ProgressView } from "./ProgressView";
 
 type Props = { lessonId: string };
 
@@ -36,7 +36,7 @@ export function LessonProgressPage({ lessonId }: Props) {
 	const closing = close.isPending || close.isSuccess;
 
 	return (
-		<ProgressLab
+		<ProgressView
 			students={synced ? [...students.values()] : null}
 			disconnected={disconnectedLong}
 			ended={(ended || lesson.data?.ended === true) && !closing}

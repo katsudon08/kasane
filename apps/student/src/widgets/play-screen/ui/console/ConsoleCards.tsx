@@ -1,5 +1,5 @@
 /*
- * 操作盤のカードの並び（UI設計の先行作業の試作）
+ * 操作盤のカードの並び
  * 並べ方・番号・字下げ・差し込み位置は、今のカードの並び（programRows）のまま使い、見た目だけを操作盤に変える
  */
 import type { CardType, Command, Program } from "@kasane/core";
@@ -7,8 +7,10 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { CardName, cardNumbers, pathKey, programRows } from "../../../../features/edit-program";
 import type { Cursor, ProgramRow } from "../../../../features/edit-program";
-import { LabIcon, LabNumber, labStyles } from "../../../../shared/ui/lab";
-import type { PixelIconName } from "../../../../shared/ui/lab";
+import { DisplayNumber } from "../../../../shared/ui/display-number";
+import { Icon } from "../../../../shared/ui/icon";
+import type { PixelIconName } from "../../../../shared/ui/icon";
+import { themeStyles } from "../../../../shared/ui/theme";
 
 import classes from "./ConsoleCards.module.css";
 
@@ -123,8 +125,8 @@ export function ConsoleCards({
 								>
 									<span className={classes.line}>
 										<span className={classes.number}>{numbers.end.get(pathKey(row.path))}</span>
-										<span className={`${classes.badge} ${labStyles.pixel}`}>
-											<LabIcon name="repeat" size={18} />
+										<span className={`${classes.badge} ${themeStyles.pixel}`}>
+											<Icon name="repeat" size={18} />
 										</span>
 										<CardName type="end" />
 									</span>
@@ -140,7 +142,7 @@ export function ConsoleCards({
 						>
 							<Rails depth={slotDepth(row)} />
 							<div className={classes.slot}>
-								<LabIcon name="chevronRight" size={27} />
+								<Icon name="chevronRight" size={27} />
 								<span>
 									ここに
 									<ruby>
@@ -192,7 +194,7 @@ function CardBody({
 
 	return (
 		<div
-			className={`${classes.card} ${labStyles.framed}`}
+			className={`${classes.card} ${themeStyles.framed}`}
 			data-type={command.type}
 			data-highlight={highlight}
 			data-focus={highlight !== "none"}
@@ -208,25 +210,25 @@ function CardBody({
 				{/* 番号・札・名前を一つの行にして、番号と名前のベースラインをそろえる */}
 				<span className={classes.line}>
 					<span className={classes.number}>{number}</span>
-					<span className={`${classes.badge} ${labStyles.pixel}`}>
-						<LabIcon name={CARD_PIXEL_ICONS[command.type]} size={18} />
+					<span className={`${classes.badge} ${themeStyles.pixel}`}>
+						<Icon name={CARD_PIXEL_ICONS[command.type]} size={18} />
 					</span>
 					<CardName type={command.type} />
-					{highlight === "current" && <LabIcon name="play" size={27} className={classes.mark} />}
-					{highlight === "failed" && <LabIcon name="cross" size={27} className={classes.mark} />}
+					{highlight === "current" && <Icon name="play" size={27} className={classes.mark} />}
+					{highlight === "failed" && <Icon name="cross" size={27} className={classes.mark} />}
 				</span>
 			</button>
 			{command.type === "repeat" && (
 				<>
 					<button
 						type="button"
-						className={`${classes.times} ${labStyles.framed}`}
+						className={`${classes.times} ${themeStyles.framed}`}
 						onClick={() => onTimes?.(path)}
 						disabled={!editable}
 						aria-label={`くりかえす回数（${command.times}回）を変える`}
 					>
 						<span className={classes.timesInner}>
-							<LabNumber value={command.times} size={30} className={classes.timesCount} />
+							<DisplayNumber value={command.times} size={30} className={classes.timesCount} />
 							<ruby>
 								回<rt>かい</rt>
 							</ruby>
@@ -234,28 +236,24 @@ function CardBody({
 					</button>
 					<button
 						type="button"
-						className={`${classes.tool} ${labStyles.pixel}`}
+						className={`${classes.tool} ${themeStyles.pixel}`}
 						onClick={() => onToggle(path)}
 						disabled={!editable}
 						aria-expanded={open}
 						aria-label={open ? "くりかえしの中を閉じる" : "くりかえしの中を開く"}
 					>
-						{open ? (
-							<LabIcon name="chevronDown" size={27} />
-						) : (
-							<LabIcon name="chevronRight" size={27} />
-						)}
+						{open ? <Icon name="chevronDown" size={27} /> : <Icon name="chevronRight" size={27} />}
 					</button>
 				</>
 			)}
 			<button
 				type="button"
-				className={`${classes.tool} ${labStyles.pixel}`}
+				className={`${classes.tool} ${themeStyles.pixel}`}
 				onClick={() => onRemove?.(path)}
 				disabled={!editable}
 				aria-label={`${number}まい目のカードを消す`}
 			>
-				<LabIcon name="trash" size={27} />
+				<Icon name="trash" size={27} />
 			</button>
 		</div>
 	);

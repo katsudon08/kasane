@@ -2,7 +2,7 @@
  * めいろをつくる / 作り変える（仕様書README.mdの「めいろをつくる / 変える」）
  * 編集中の迷路は端末のメモリだけに持ち、名前を決めて「できあがり」を押すまでサーバーへ送らない
  * 作っている途中で画面を離れようとしたら、やめる確認を出す（大きさを選ぶ間は、まだ何も作っていないので出さない）
- * 見た目は「試験場」の画面（EditorLab）。ここでは、段階・離れるときの確認・保存の送信をつなぐ
+ * 見た目は「試験場」の画面（EditorView）。ここでは、段階・離れるときの確認・保存の送信をつなぐ
  */
 import type { Maze } from "@kasane/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,8 +14,8 @@ import { StudentAccessLost } from "../../../shared/api";
 import { networkModeOf, pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
 import { saveMaze } from "../api/save-maze";
 import type { SaveTarget } from "../api/save-maze";
-import type { EditorPhase } from "./lab/EditorLab";
-import { EditorLab } from "./lab/EditorLab";
+import type { EditorPhase } from "./EditorView";
+import { EditorView } from "./EditorView";
 
 type Props = {
 	target: SaveTarget;
@@ -58,7 +58,7 @@ export function MazeEditor({ target, initialName, initialMaze }: Props) {
 	});
 
 	return (
-		<EditorLab
+		<EditorView
 			mode={mode}
 			target={target}
 			phase={phase}

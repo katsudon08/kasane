@@ -3,7 +3,7 @@
  * 迷路はGET /me/mazesのキャッシュからmazeIdで探す（use-my-maze）
  * QRコードで見せるは、板にQRを出す（サーバーは呼ばない）
  * 消すは確認を出してからDELETE /me/mazes/:mazeIdを呼び、ホームへ戻る（一覧は無効化して取り直す）
- * 見た目は「試験場」の画面（DetailLab）。ここでは、迷路の読み込み・消す送信・板の開け閉めをつなぐ
+ * 見た目は「試験場」の画面（DetailView）。ここでは、迷路の読み込み・消す送信・板の開け閉めをつなぐ
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "@tanstack/react-router";
@@ -12,8 +12,8 @@ import { useState } from "react";
 import { mazeQueries } from "../../../entities/maze";
 import { StudentAccessLost } from "../../../shared/api";
 import { networkModeOf, pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { LabOfflineScreen } from "../../../shared/ui/lab";
-import { DetailLab } from "../../../widgets/detail-screen";
+import { OfflineScreen } from "../../../shared/ui/offline";
+import { DetailView } from "../../../widgets/detail-screen";
 import type { DetailOverlay } from "../../../widgets/detail-screen";
 import { deleteMaze } from "../api/delete-maze";
 import { useMyMaze } from "../model/use-my-maze";
@@ -46,11 +46,11 @@ export function MazeDetailPage({ mazeId }: Props) {
 
 	if (access.kind === "home") return <Navigate {...paths.home()} replace />;
 	if (access.kind === "hidden") return null;
-	if (access.kind === "offline") return <LabOfflineScreen mode={mode} onRetry={access.retry} />;
+	if (access.kind === "offline") return <OfflineScreen mode={mode} onRetry={access.retry} />;
 
 	const { maze } = access;
 	return (
-		<DetailLab
+		<DetailView
 			mode={mode}
 			target={{ kind: "maze", mazeId: maze.mazeId, name: maze.name, maze: maze.data }}
 			overlay={overlay}

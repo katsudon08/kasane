@@ -5,10 +5,10 @@
  */
 import type { Outcome } from "@kasane/core";
 
-import type { Notice } from "../model/play-reducer";
+import type { PlayNotice } from "../model/play-reducer";
 
 // 「つくる」の間の、カードを入れられなかった・送れなかったときの文言
-export function NoticeText({ notice }: { notice: Notice }) {
+export function NoticeText({ notice }: { notice: PlayNotice }) {
 	switch (notice.kind) {
 		case "offline":
 			return (

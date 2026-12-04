@@ -6,7 +6,7 @@
 import { Navigate } from "@tanstack/react-router";
 
 import { pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { LabOfflineScreen } from "../../../shared/ui/lab";
+import { OfflineScreen } from "../../../shared/ui/offline";
 import { PlayScreen } from "../../../widgets/play-screen";
 import { useTutorial } from "../model/use-tutorial";
 
@@ -21,7 +21,7 @@ export function TutorialPlayPage({ noParam }: Props) {
 
 	if (access.kind === "home") return <Navigate {...pathsOf(mode).home()} replace />;
 	if (access.kind === "hidden") return null;
-	if (access.kind === "offline") return <LabOfflineScreen mode={mode} onRetry={access.retry} />;
+	if (access.kind === "offline") return <OfflineScreen mode={mode} onRetry={access.retry} />;
 
 	const { tutorial } = access;
 	return (

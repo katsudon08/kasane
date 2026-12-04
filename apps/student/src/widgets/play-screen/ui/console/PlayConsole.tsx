@@ -1,8 +1,8 @@
 /*
- * 「ロボットの試験場」の操作盤としてのプレイ画面（UI設計の先行作業の試作）
+ * 「ロボットの試験場」の操作盤としてのプレイ画面
  * 仕様書README.mdの「プレイ」と同じ並び（左にカメラ映像と迷路の3D、右にカードの並びとボタン）のまま、見た目を試験場に変える
  * カメラの映像・3D・カードの並び・ボタンの状態・結果・知らせ・板と、ボタンを押したときの動きは外から渡す（PlayScreenがつなぐ）
- * 色・数字・ボタンは、ホームと共通の部品（shared/ui/lab）を使う
+ * 色・数字・ボタンは、ホームと共通の部品（shared/ui）を使う
  * KASANEらしさとして、ピクセルの角・重ね（主ボタンだけ）・ピクセルの数字を入れる
  * - 結果は、右半分ではなく画面の横いっぱいの帯で出す（ResultBanner）。帯の間、右半分には「つくる」のボタンを押せないまま置く
  * - くりかえす回数を変える板と、カードを全部消す確認は、ほかの画面の板と確認と同じ形
@@ -17,22 +17,17 @@ import { MAX_REPEAT_TIMES, MIN_REPEAT_TIMES } from "../../../../features/edit-pr
 import type { Cursor } from "../../../../features/edit-program";
 import { pathsOf } from "../../../../shared/lib/student-mode";
 import type { StudentMode } from "../../../../shared/lib/student-mode";
-import {
-	LabBackLink,
-	LabButton,
-	LabButtonLink,
-	LabConfirm,
-	LabIcon,
-	LabNotice,
-	LabNoticeDock,
-	LabNumber,
-	LabSheet,
-	LabTitle,
-	labStyles,
-} from "../../../../shared/ui/lab";
+import { BackLink } from "../../../../shared/ui/back-button";
+import { Button, ButtonLink } from "../../../../shared/ui/button";
+import { DisplayNumber } from "../../../../shared/ui/display-number";
+import { Icon } from "../../../../shared/ui/icon";
+import { Notice, NoticeDock } from "../../../../shared/ui/notice";
 import { RubyText } from "../../../../shared/ui/ruby-text";
+import { Confirm, Sheet, sheetStyles } from "../../../../shared/ui/sheet";
+import { themeStyles } from "../../../../shared/ui/theme";
+import { Title } from "../../../../shared/ui/title";
 import type { AfterGoal } from "../../lib/outcome";
-import type { Notice, Playback } from "../../model/play-reducer";
+import type { PlayNotice, Playback } from "../../model/play-reducer";
 import { NoticeText, OutcomeText } from "../Messages";
 import { ConsoleCards } from "./ConsoleCards";
 import type { CurrentCard } from "./ConsoleCards";
@@ -97,7 +92,7 @@ type Props = {
 	// 結果が出たら、画面の横いっぱいの帯で出す
 	result: ConsoleResult | null;
 	// カードを入れられない・送れないときの知らせ。画面の下の札で出す（ボタンを動かさない）
-	notice: Notice | null;
+	notice: PlayNotice | null;
 	cameraUnavailable: boolean;
 	// くりかえす回数を変える板（開いている間だけ）。閉じるときに、そのときの回数を返す
 	times: { value: number; onClose: (times: number) => void } | null;
@@ -131,27 +126,27 @@ export function PlayConsole({
 	const editable = controls.kind === "build" && result === null;
 
 	return (
-		<div className={`${labStyles.root} ${classes.screen}`}>
+		<div className={`${themeStyles.root} ${classes.screen}`}>
 			<header className={classes.header}>
 				{title.kind === "tutorial" ? (
 					<>
-						<LabBackLink {...paths.tutorial(title.no)} label="問題のしょうさいにもどる" />
-						<LabTitle no={title.no}>
+						<BackLink {...paths.tutorial(title.no)} label="問題のしょうさいにもどる" />
+						<Title no={title.no}>
 							<RubyText value={title.name} />
-						</LabTitle>
+						</Title>
 					</>
 				) : (
 					<>
-						<LabBackLink {...paths.maze(title.mazeId)} label="迷路のしょうさいにもどる" />
+						<BackLink {...paths.maze(title.mazeId)} label="迷路のしょうさいにもどる" />
 						{/* 児童が入れた名前は、テキストとして描く */}
-						<LabTitle>{title.name}</LabTitle>
+						<Title>{title.name}</Title>
 					</>
 				)}
 				{title.kind === "tutorial" && title.maxCards !== null && (
-					<div className={`${classes.limit} ${labStyles.framed}`}>
+					<div className={`${classes.limit} ${themeStyles.framed}`}>
 						<span className={classes.limitInner}>
 							<span>カードは</span>
-							<LabNumber value={title.maxCards} size={36} className={classes.limitCount} />
+							<DisplayNumber value={title.maxCards} size={36} className={classes.limitCount} />
 							<span>まいまで</span>
 						</span>
 					</div>
@@ -159,11 +154,11 @@ export function PlayConsole({
 			</header>
 
 			<div className={classes.main}>
-				<section className={`${classes.monitor} ${labStyles.pixel}`} aria-label="カメラと迷路">
+				<section className={`${classes.monitor} ${themeStyles.pixel}`} aria-label="カメラと迷路">
 					{camera}
 					{scene}
 					{/* 丸みと余白は外側の板に付ける（地図の絵に付けると、四隅のマスが丸く切り取られる） */}
-					<div className={`${labStyles.mapFrame} ${classes.minimap}`}>
+					<div className={`${themeStyles.mapFrame} ${classes.minimap}`}>
 						<MazeMap
 							maze={map.maze}
 							layer={map.layer}
@@ -173,8 +168,8 @@ export function PlayConsole({
 					</div>
 				</section>
 
-				<section className={`${classes.console} ${labStyles.pixel}`} aria-label="カードの並び">
-					<div className={`${classes.tray} ${labStyles.pixel}`}>
+				<section className={`${classes.console} ${themeStyles.pixel}`} aria-label="カードの並び">
+					<div className={`${classes.tray} ${themeStyles.pixel}`}>
 						<ConsoleCards
 							program={program}
 							cursor={cursor}
@@ -222,9 +217,9 @@ export function PlayConsole({
 				<ClearConfirm onClear={clearConfirm.onClear} onCancel={clearConfirm.onCancel} />
 			)}
 			{/* カードを入れられない・送れない・カメラが使えないときは、ほかの画面と同じく画面の下の真ん中に札を出す */}
-			<LabNoticeDock>
+			<NoticeDock>
 				{cameraUnavailable && (
-					<LabNotice>
+					<Notice>
 						カメラが
 						<ruby>
 							使<rt>つか</rt>
@@ -238,14 +233,14 @@ export function PlayConsole({
 							聞<rt>き</rt>
 						</ruby>
 						いてね
-					</LabNotice>
+					</Notice>
 				)}
 				{notice !== null && (
-					<LabNotice>
+					<Notice>
 						<NoticeText notice={notice} />
-					</LabNotice>
+					</Notice>
 				)}
-			</LabNoticeDock>
+			</NoticeDock>
 		</div>
 	);
 }
@@ -262,7 +257,7 @@ const RUN_LABEL = (
 
 // 「ロボットを動かす」の再生の印
 function RunIcon() {
-	return <LabIcon name="play" size={27} className={labStyles.pixelInButton} />;
+	return <Icon name="play" size={27} className={themeStyles.pixelInButton} />;
 }
 
 // つくる間のボタン。カードがない間は押せない
@@ -279,7 +274,7 @@ function BuildKeys({
 }) {
 	return (
 		<div className={classes.keys}>
-			<LabButton disabled={!hasCards} onClick={onRemoveLast}>
+			<Button disabled={!hasCards} onClick={onRemoveLast}>
 				<ruby>
 					最後<rt>さいご</rt>
 				</ruby>
@@ -288,8 +283,8 @@ function BuildKeys({
 					消<rt>け</rt>
 				</ruby>
 				す
-			</LabButton>
-			<LabButton disabled={!hasCards} onClick={onClear}>
+			</Button>
+			<Button disabled={!hasCards} onClick={onClear}>
 				カードを
 				<ruby>
 					全部<rt>ぜんぶ</rt>
@@ -298,8 +293,8 @@ function BuildKeys({
 					消<rt>け</rt>
 				</ruby>
 				す
-			</LabButton>
-			<LabButton
+			</Button>
+			<Button
 				tone="go"
 				primary
 				disabled={!hasCards}
@@ -308,7 +303,7 @@ function BuildKeys({
 				onClick={onSend}
 			>
 				{RUN_LABEL}
-			</LabButton>
+			</Button>
 		</div>
 	);
 }
@@ -323,9 +318,9 @@ function RunKeys({ controls }: { controls: Extract<ConsoleControls, { kind: "run
 	const stopping = controls.playback === "pausing" || paused;
 	return (
 		<div className={classes.keys}>
-			<LabButton
+			<Button
 				disabled={!paused || controls.atStart}
-				start={<LabIcon name="chevronLeft" size={27} className={labStyles.pixelInButton} />}
+				start={<Icon name="chevronLeft" size={27} className={themeStyles.pixelInButton} />}
 				onClick={controls.onBack}
 			>
 				{/*
@@ -335,10 +330,10 @@ function RunKeys({ controls }: { controls: Extract<ConsoleControls, { kind: "run
 				<ruby>
 					1つもどす<rt aria-hidden>{" "}</rt>
 				</ruby>
-			</LabButton>
-			<LabButton
+			</Button>
+			<Button
 				disabled={!paused}
-				end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+				end={<Icon name="chevronRight" size={27} className={themeStyles.pixelInButton} />}
 				onClick={controls.onForward}
 			>
 				1つ
@@ -346,9 +341,9 @@ function RunKeys({ controls }: { controls: Extract<ConsoleControls, { kind: "run
 					進<rt>すす</rt>
 				</ruby>
 				める
-			</LabButton>
+			</Button>
 			{stopping ? (
-				<LabButton
+				<Button
 					tone="go"
 					primary
 					className={classes.wide}
@@ -356,14 +351,14 @@ function RunKeys({ controls }: { controls: Extract<ConsoleControls, { kind: "run
 					onClick={controls.onResume}
 				>
 					{RUN_LABEL}
-				</LabButton>
+				</Button>
 			) : (
-				<LabButton
+				<Button
 					tone="hold"
 					primary
 					disabled={controls.playback !== "playing"}
 					className={classes.wide}
-					start={<LabIcon name="pause" size={27} className={labStyles.pixelInButton} />}
+					start={<Icon name="pause" size={27} className={themeStyles.pixelInButton} />}
 					onClick={controls.onPause}
 				>
 					<ruby>
@@ -372,7 +367,7 @@ function RunKeys({ controls }: { controls: Extract<ConsoleControls, { kind: "run
 					<ruby>
 						停止<rt>ていし</rt>
 					</ruby>
-				</LabButton>
+				</Button>
 			)}
 		</div>
 	);
@@ -383,24 +378,24 @@ function GoalButton({ mode, afterGoal }: { mode: StudentMode; afterGoal: AfterGo
 	const paths = pathsOf(mode);
 	if (afterGoal.kind === "home") {
 		return (
-			<LabButtonLink
+			<ButtonLink
 				{...paths.home()}
 				tone="go"
 				primary
 				next
-				start={<LabIcon name="chevronLeft" size={27} className={labStyles.pixelInButton} />}
+				start={<Icon name="chevronLeft" size={27} className={themeStyles.pixelInButton} />}
 			>
 				ホームにもどる
-			</LabButtonLink>
+			</ButtonLink>
 		);
 	}
 	return (
-		<LabButtonLink
+		<ButtonLink
 			{...paths.tutorial(afterGoal.no)}
 			tone="go"
 			primary
 			next
-			end={<LabIcon name="chevronRight" size={27} className={labStyles.pixelInButton} />}
+			end={<Icon name="chevronRight" size={27} className={themeStyles.pixelInButton} />}
 		>
 			<ruby>
 				次<rt>つぎ</rt>
@@ -414,20 +409,20 @@ function GoalButton({ mode, afterGoal }: { mode: StudentMode; afterGoal: AfterGo
 				進<rt>すす</rt>
 			</ruby>
 			む
-		</LabButtonLink>
+		</ButtonLink>
 	);
 }
 
 // 失敗の後に押すボタン。カードの並びを残したまま「つくる」へ戻る
 function FixButton({ onClick }: { onClick?: () => void }) {
 	return (
-		<LabButton tone="instruct" primary next onClick={onClick}>
+		<Button tone="instruct" primary next onClick={onClick}>
 			プログラムを
 			<ruby>
 				直<rt>なお</rt>
 			</ruby>
 			す
-		</LabButton>
+		</Button>
 	);
 }
 
@@ -438,8 +433,8 @@ function FixButton({ onClick }: { onClick?: () => void }) {
 function TimesSheet({ initial, onClose }: { initial: number; onClose: (times: number) => void }) {
 	const [times, setTimes] = useState(initial);
 	return (
-		<LabSheet label="くりかえす回数を変える">
-			<p className={labStyles.sheetMessage}>
+		<Sheet label="くりかえす回数を変える">
+			<p className={sheetStyles.sheetMessage}>
 				<ruby>
 					何<rt>なん</rt>
 				</ruby>
@@ -449,49 +444,44 @@ function TimesSheet({ initial, onClose }: { initial: number; onClose: (times: nu
 				くりかえす？
 			</p>
 			<div className={classes.timesPicker}>
-				<LabButton
+				<Button
 					className={classes.timesStep}
 					onClick={() => setTimes(times - 1)}
 					disabled={times <= MIN_REPEAT_TIMES}
 					aria-label="回数を1へらす"
 				>
-					<LabIcon name="chevronLeft" size={36} />
-				</LabButton>
+					<Icon name="chevronLeft" size={36} />
+				</Button>
 				<span className={classes.timesValue} aria-live="polite">
-					<LabNumber value={times} size={64} />
+					<DisplayNumber value={times} size={64} />
 					<ruby>
 						回<rt>かい</rt>
 					</ruby>
 				</span>
-				<LabButton
+				<Button
 					className={classes.timesStep}
 					onClick={() => setTimes(times + 1)}
 					disabled={times >= MAX_REPEAT_TIMES}
 					aria-label="回数を1ふやす"
 				>
-					<LabIcon name="chevronRight" size={36} />
-				</LabButton>
+					<Icon name="chevronRight" size={36} />
+				</Button>
 			</div>
-			<LabButton
-				tone="instruct"
-				primary
-				className={classes.timesDone}
-				onClick={() => onClose(times)}
-			>
+			<Button tone="instruct" primary className={classes.timesDone} onClick={() => onClose(times)}>
 				この
 				<ruby>
 					回数<rt>かいすう</rt>
 				</ruby>
 				にする
-			</LabButton>
-		</LabSheet>
+			</Button>
+		</Sheet>
 	);
 }
 
 // カードを全部消す確認。もどせない操作なので、迷路を消す確認と同じく、赤い縁と、頭の上に「！」を出したロボット
 function ClearConfirm({ onClear, onCancel }: { onClear?: () => void; onCancel?: () => void }) {
 	return (
-		<LabConfirm
+		<Confirm
 			label="カードを全部消す確認"
 			tone="danger"
 			robot="caution"

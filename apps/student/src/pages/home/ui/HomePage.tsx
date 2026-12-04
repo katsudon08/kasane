@@ -8,7 +8,7 @@
  * - 名前の代わりに入口へもどる「＜」を出す（デスクトップアプリには入口がないので出さない）
  * - 問題を飛ばすは、先生に確認する段を出さず、すぐに始める問題を選ぶ
  * - 「問題を飛ばす」の右に「問題をリセットする」を出す（クリア数が0のときは出さない）。自分の迷路は消さない
- * 見た目は「試験場」の画面（HomeLab）。ここでは、記録の読み書きと板の開け閉めをつなぐ
+ * 見た目は「試験場」の画面（HomeView）。ここでは、記録の読み書きと板の開け閉めをつなぐ
  */
 import { canCreateMaze } from "@kasane/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,8 +21,8 @@ import { StudentAccessLost } from "../../../shared/api";
 import { isDesktop } from "../../../shared/lib/desktop";
 import { networkModeOf, useStudentMode } from "../../../shared/lib/student-mode";
 import { skipTutorials } from "../api/skip-tutorials";
-import type { SkipStep } from "./lab/HomeLab";
-import { HomeLab } from "./lab/HomeLab";
+import type { SkipStep } from "./HomeView";
+import { HomeView } from "./HomeView";
 
 export function HomePage() {
 	const mode = useStudentMode();
@@ -65,7 +65,7 @@ export function HomePage() {
 
 	const clearedCount = me.data?.clearedCount ?? 0;
 	return (
-		<HomeLab
+		<HomeView
 			mode={mode}
 			name={me.data?.name ?? null}
 			backToStart={mode === "free" && !isDesktop()}

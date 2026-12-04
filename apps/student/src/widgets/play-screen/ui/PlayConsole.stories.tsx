@@ -1,5 +1,5 @@
 /*
- * 「ロボットの試験場」の操作盤としてのプレイ画面の試作（UI設計の先行作業。仕様書の見た目とは別）
+ * 「ロボットの試験場」の操作盤としてのプレイ画面
  * チュートリアル5の迷路と、仮のカードの並びで描く。サーバーとカメラは要らない
  * 「状態」で、つくる・動かす・止めた・ゴール・失敗を切り替える。つくるの間は、カードを押すと差し込み位置が動く
  */
@@ -10,7 +10,7 @@ import { useState } from "react";
 
 import { FacilityScene, startLayer } from "../../../entities/maze";
 import type { Cursor } from "../../../features/edit-program";
-import type { Notice } from "../model/play-reducer";
+import type { PlayNotice } from "../model/play-reducer";
 import type { ConsoleControls, ConsoleResult } from "./console/PlayConsole";
 import { PlayConsole } from "./console/PlayConsole";
 
@@ -34,7 +34,7 @@ type Phase = (typeof PHASES)[number];
 // 知らせ（カードを入れられない・送れない）。画面の下の札で出す
 const NOTICES = ["none", "offline", "endOutsideRepeat", "tooManyCards", "tooDeep"] as const;
 
-function noticeOf(kind: (typeof NOTICES)[number]): Notice | null {
+function noticeOf(kind: (typeof NOTICES)[number]): PlayNotice | null {
 	switch (kind) {
 		case "none":
 			return null;
@@ -138,7 +138,7 @@ function ConsoleScreen({ phase, tutorialNo, notice }: Args) {
 }
 
 const meta = {
-	title: "lab/プレイ画面（操作盤）",
+	title: "widgets/プレイ画面（操作盤）",
 	component: Console,
 	args: { phase: "build", tutorialNo: 5, notice: "none" },
 	argTypes: {

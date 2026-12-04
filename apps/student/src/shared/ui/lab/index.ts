@@ -4,7 +4,7 @@ import "./lab-fonts.css";
 export { artStyle, cellLength } from "./art-size";
 export { LabButton, LabButtonAnchor, LabButtonLink } from "./LabButton";
 export { LabCamera } from "./LabCamera";
-export { LabBackButton, LabTitle } from "./LabHeader";
+export { LabBackButton, LabBackLink, LabTitle } from "./LabHeader";
 export { LabIcon } from "./LabIcon";
 export { LabNotice, LabNoticeDock } from "./LabNotice";
 export { LabNumber } from "./LabNumber";

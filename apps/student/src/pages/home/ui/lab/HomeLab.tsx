@@ -1,7 +1,13 @@
 /*
  * 「ロボットの試験場」のホーム（UI設計の先行作業の試作）
  * 仕様書README.mdの「ホーム」と同じ中身（名前・問題の並び・問題を飛ばす・自分の迷路）のまま、見た目を試験場に変える
- * サーバーにはつながず、クリア数と自分の迷路は外から渡す
+ * サーバーにはつながず、名前・クリア数・自分の迷路・板の状態と、ボタンを押したときの動きは外から渡す（HomePageがつなぐ）
+ * 問題・自分の迷路・「作る」「もらう」のカードは、しょうさい・めいろをつくる・めいろをもらうへのリンク。行き先はモードで変わる
+ *
+ * 自由モードの違い（仕様書free-mode.mdの「画面ごとの違い」）
+ * - 名前がないので、名前の札の場所（左上）に、入口へもどる「＜」を置く（ほかの画面のもどると同じ形と場所）
+ *   デスクトップアプリには入口がないので、何も置かない
+ * - 「問題を飛ばす」の右に「問題をリセットする」を置く（1問以上クリアしているときだけ）。押すと、もどせない操作の確認を出す
  * 色・数字・ボタンは、プレイ画面と共通の部品（shared/ui/lab）を使う
  *
  * 「問題」と「自分の迷路」は、どちらも横に送る棚にする（配置の案B）
@@ -22,11 +28,16 @@
  */
 import type { Maze, RubyText as RubyTextValue } from "@kasane/core";
 import { TUTORIALS, canCreateMaze } from "@kasane/core";
+import { Link } from "@tanstack/react-router";
+import type { LinkOptions } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { MazeMap, startLayer } from "../../../../entities/maze";
+import { pathsOf } from "../../../../shared/lib/student-mode";
+import type { StudentMode } from "../../../../shared/lib/student-mode";
 import {
+	LabBackLink,
 	LabButton,
 	LabConfirm,
 	LabIcon,
@@ -45,17 +56,56 @@ import classes from "./HomeLab.module.css";
 
 export type LabMaze = { mazeId: string; name: string; data: Maze };
 
+// 問題を飛ばすの段階（閉じている・先生に確認したかを聞く・始める問題を選ぶ）
+export type SkipStep = "closed" | "ask" | "choose";
+
+// 問題を飛ばすの板の状態と、押したときの動き
+export type SkipControl = {
+	step: SkipStep;
+	// 選んだ問題を送っている
+	pending: boolean;
+	// 選んだ問題を送れなかった
+	failed: boolean;
+	// 板を開いたときに選んでおく問題（Storybookで、送れなかった場面を見せるとき）
+	initialTo?: number | null;
+	// 見出しの行の「問題を飛ばす」
+	onOpen?: () => void;
+	// 「先生に確認した」
+	onConfirmed?: () => void;
+	// 「まだ確認していない」「閉じる」
+	onClose?: () => void;
+	// 始める問題を選び直した
+	onSelect?: () => void;
+	// 板の「問題を飛ばす」
+	onSkip?: (to: number) => void;
+};
+
+// 問題をリセットする（自由モードだけ）の確認の状態と、押したときの動き
+export type ResetControl = {
+	confirming: boolean;
+	// 見出しの行の「問題をリセットする」
+	onOpen?: () => void;
+	// 確認の「問題をリセットする」
+	onConfirm?: () => void;
+	// 確認の「このまま続ける」
+	onClose?: () => void;
+};
+
 type Props = {
-	name: string;
+	mode: StudentMode;
+	// 名前の札に出す名前。自由モードは名前がないのでnull
+	name: string | null;
+	// 名前の札の代わりに、入口へもどる「＜」を出すか（自由モードで、デスクトップアプリでないとき）
+	backToStart: boolean;
 	clearedCount: number;
 	mazes: readonly LabMaze[];
 	// 開いたときに読み込めなかった（名前もクリア数もないので、画面ごと「つながらない」に差し替える）
 	loadFailed: boolean;
-	// 問題を飛ばすの段階（閉じている・先生に確認したかを聞く・始める問題を選ぶ・選んで送れなかった）
-	initialSkip: SkipStep;
+	onRetry?: () => void;
+	skip: SkipControl;
+	// 問題をリセットするを出すとき（自由モードで、1問以上クリアしているとき）だけ渡す
+	reset: ResetControl | null;
 };
-
-export type SkipStep = "closed" | "ask" | "choose" | "chooseOffline";
 
 // 自分の迷路の場所の状態。作れない・まだ一つもない（全部クリアした直後）・ある
 type MazesState = "locked" | "empty" | "filled";
@@ -70,17 +120,27 @@ function plainText(value: RubyTextValue): string {
 	return value.map(({ text }) => text).join("");
 }
 
-export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: Props) {
+export function HomeLab({
+	mode,
+	name,
+	backToStart,
+	clearedCount,
+	mazes,
+	loadFailed,
+	onRetry,
+	skip,
+	reset,
+}: Props) {
 	const allCleared = clearedCount >= TUTORIALS.length;
 	const mazesState = mazesStateOf(clearedCount, mazes);
+	const paths = pathsOf(mode);
 	// 全部クリアしていれば飛ばす先がないので、問題を飛ばすのボタンを出さず、板も札も出さない
-	const [skip, setSkip] = useState<SkipStep>(allCleared ? "closed" : initialSkip);
-	const closeSkip = () => setSkip("closed");
+	const skipStep: SkipStep = allCleared ? "closed" : skip.step;
 
 	if (loadFailed) {
 		return (
 			<main className={`${labStyles.root} ${classes.screen}`} lang="ja">
-				<LabOffline />
+				<LabOffline onRetry={onRetry} />
 			</main>
 		);
 	}
@@ -91,7 +151,11 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 			// 問題と自分の迷路の棚は横に送るので、縦の割合で伸び縮みさせ、4:3の画面でも下の端まで使う
 			data-fit="height"
 		>
-			<NameTag name={name} />
+			{name !== null ? (
+				<NameTag name={name} />
+			) : (
+				backToStart && <LabBackLink to="/start" label="最初の画面にもどる" />
+			)}
 
 			<section className={classes.section}>
 				<div className={classes.sectionHead}>
@@ -100,7 +164,10 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 							問題<rt>もんだい</rt>
 						</ruby>
 					</h2>
-					{!allCleared && <SkipButton onClick={() => setSkip("ask")} />}
+					<div className={classes.headActions}>
+						{!allCleared && <SkipButton onClick={skip.onOpen} />}
+						{reset !== null && <ResetButton onClick={reset.onOpen} />}
+					</div>
 				</div>
 				<div className={`${classes.shelf} ${labStyles.pixel}`}>
 					{TUTORIALS.map((tutorial) => {
@@ -110,6 +177,7 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 								key={tutorial.no}
 								kind="tutorial"
 								state={state}
+								link={paths.tutorial(tutorial.no)}
 								title={`Lv.${tutorial.no} ${plainText(tutorial.name)}`}
 								thumb={
 									/*
@@ -157,6 +225,7 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 					<ShelfCard
 						kind="create"
 						state={mazesState === "locked" ? "locked" : mazesState === "empty" ? "next" : "ready"}
+						link={paths.mazeNew()}
 						title="新しい迷路を作る"
 						// アイコンの形の高さを、問題の番号の字の高さ（約47px）にそろえる
 						thumb={<LabIcon name="plus" size={54} />}
@@ -178,6 +247,7 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 					<ShelfCard
 						kind="import"
 						state={mazesState === "locked" ? "locked" : "ready"}
+						link={paths.mazeImport()}
 						title="QRコードで迷路をもらう"
 						thumb={<LabIcon name="qr" size={54} />}
 						mark={mazesState === "locked" ? <LabIcon name="lock" size={27} /> : null}
@@ -193,6 +263,7 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 							key={maze.mazeId}
 							kind="maze"
 							state="ready"
+							link={paths.maze(maze.mazeId)}
 							// 児童が入れた名前は、テキストとして描く
 							title={maze.name}
 							thumb={
@@ -212,18 +283,23 @@ export function HomeLab({ name, clearedCount, mazes, loadFailed, initialSkip }: 
 				</div>
 			</section>
 
-			{skip === "ask" && <SkipAsk onConfirmed={() => setSkip("choose")} onCancel={closeSkip} />}
-			{(skip === "choose" || skip === "chooseOffline") && (
+			{skipStep === "ask" && <SkipAsk onConfirmed={skip.onConfirmed} onCancel={skip.onClose} />}
+			{skipStep === "choose" && (
 				<SkipChoose
 					clearedCount={clearedCount}
-					// 送れなかった場面を見せるときは、最初の問題を選んで押した後にする
-					initialTo={skip === "chooseOffline" ? (skipTargets(clearedCount)[0] ?? null) : null}
-					onClose={closeSkip}
+					initialTo={skip.initialTo ?? null}
+					pending={skip.pending}
+					onClose={skip.onClose}
+					onSelect={skip.onSelect}
+					onSkip={skip.onSkip}
 				/>
+			)}
+			{reset?.confirming === true && (
+				<ResetConfirm onConfirm={reset.onConfirm} onClose={reset.onClose} />
 			)}
 			{/* 送れなかったときは、ほかの画面と同じく、画面の下の真ん中に札を出す（板より上に重ねる） */}
 			<LabNoticeDock>
-				{skip === "chooseOffline" && (
+				{skipStep === "choose" && skip.failed && (
 					<LabNotice>
 						インターネットにつながっていません。「
 						<ruby>
@@ -250,7 +326,7 @@ function NameTag({ name }: { name: string }) {
 	return <div className={`${classes.nameTag} ${labStyles.pixel}`}>{name}</div>;
 }
 
-function SkipButton({ onClick }: { onClick: () => void }) {
+function SkipButton({ onClick }: { onClick?: () => void }) {
 	return (
 		<LabButton onClick={onClick} start={<LabIcon name="skip" size={27} />}>
 			<ruby>
@@ -265,12 +341,86 @@ function SkipButton({ onClick }: { onClick: () => void }) {
 	);
 }
 
+// 問題をリセットする（自由モードだけ）。問題を飛ばすと同じ副ボタン
+function ResetButton({ onClick }: { onClick?: () => void }) {
+	return (
+		<LabButton onClick={onClick} start={<LabIcon name="reset" size={27} />}>
+			<ResetLabel />
+		</LabButton>
+	);
+}
+
+function ResetLabel() {
+	return (
+		<>
+			<ruby>
+				問題<rt>もんだい</rt>
+			</ruby>
+			をリセットする
+		</>
+	);
+}
+
+/*
+ * 問題をリセットする前の確認。クリアした記録を元にもどせないので、迷路を消す確認と同じく、赤い縁と、頭の上に「！」を出したロボットにする
+ * 安全な側（このまま続ける）を右の主ボタンにする
+ */
+function ResetConfirm({ onConfirm, onClose }: { onConfirm?: () => void; onClose?: () => void }) {
+	return (
+		<LabConfirm
+			label="問題をリセットする確認"
+			tone="danger"
+			robot="caution"
+			message={
+				<>
+					<ruby>
+						問題<rt>もんだい</rt>
+					</ruby>
+					をリセットすると、1
+					<ruby>
+						問目<rt>もんめ</rt>
+					</ruby>
+					からやり
+					<ruby>
+						直<rt>なお</rt>
+					</ruby>
+					しになるよ。
+					<ruby>
+						自分<rt>じぶん</rt>
+					</ruby>
+					の
+					<ruby>
+						迷路<rt>めいろ</rt>
+					</ruby>
+					は
+					<ruby>
+						消<rt>き</rt>
+					</ruby>
+					えないよ
+				</>
+			}
+			actionLabel={<ResetLabel />}
+			onAction={onConfirm}
+			safeLabel={
+				<>
+					このまま
+					<ruby>
+						続<rt>つづ</rt>
+					</ruby>
+					ける
+				</>
+			}
+			onSafe={onClose}
+		/>
+	);
+}
+
 /*
  * 問題を飛ばす 1: 先生に確認したかを聞く。飛ばした問題は元に戻せないので、注意の黄色の縁にする
  * 印は、頭の上に「？」を出したロボット（先生に確認したかをたずねる）
  * 安全な側（まだ確認していない）を右の主ボタンにし、閉じるだけにする
  */
-function SkipAsk({ onConfirmed, onCancel }: { onConfirmed: () => void; onCancel: () => void }) {
+function SkipAsk({ onConfirmed, onCancel }: { onConfirmed?: () => void; onCancel?: () => void }) {
 	return (
 		<LabConfirm
 			label="問題を飛ばす確認"
@@ -332,11 +482,17 @@ function SkipAsk({ onConfirmed, onCancel }: { onConfirmed: () => void; onCancel:
 function SkipChoose({
 	clearedCount,
 	initialTo,
+	pending,
 	onClose,
+	onSelect,
+	onSkip,
 }: {
 	clearedCount: number;
 	initialTo: number | null;
-	onClose: () => void;
+	pending: boolean;
+	onClose?: () => void;
+	onSelect?: () => void;
+	onSkip?: (to: number) => void;
 }) {
 	const [to, setTo] = useState<number | null>(initialTo);
 	return (
@@ -361,7 +517,10 @@ function SkipChoose({
 						data-selected={target === to || undefined}
 						data-all={target === ALL_SKIPPED || undefined}
 						aria-pressed={target === to}
-						onClick={() => setTo(target)}
+						onClick={() => {
+							setTo(target);
+							onSelect?.();
+						}}
 					>
 						<SkipTargetLabel to={target} />
 					</button>
@@ -374,7 +533,14 @@ function SkipChoose({
 					</ruby>
 					じる
 				</LabButton>
-				<LabButton tone="instruct" primary disabled={to === null}>
+				<LabButton
+					tone="instruct"
+					primary
+					disabled={to === null || pending}
+					onClick={() => {
+						if (to !== null) onSkip?.(to);
+					}}
+				>
 					<ruby>
 						問題<rt>もんだい</rt>
 					</ruby>
@@ -466,6 +632,8 @@ function MazesNote({ state }: { state: MazesState }) {
 
 type ShelfCardProps = {
 	kind: "tutorial" | "maze" | "create" | "import";
+	// 押したときに移る先（まだ使えない間は押せない）
+	link: LinkOptions;
 	// ready: ふつう、next: 次に押すもの（緑・ゆっくり拡大縮小）、cleared: クリア済み、locked: まだ使えない
 	state: "ready" | "next" | "cleared" | "locked";
 	// カーソルを当てたときに出す、名前の全部
@@ -479,23 +647,35 @@ type ShelfCardProps = {
  * 棚のカード。どの種類も同じ大きさ・同じ作りにする
  * 上にサムネイル（真ん中に番号・地図・アイコン）、その右上に状態の印、下に名前
  */
-function ShelfCard({ kind, state, title, thumb, mark, children }: ShelfCardProps) {
-	const card = (
-		<button
-			type="button"
-			className={`${classes.card} ${labStyles.framed} ${state === "next" ? labStyles.next : ""}`}
-			data-kind={kind}
-			data-state={state}
-			disabled={state === "locked"}
-			title={title}
-		>
+function ShelfCard({ kind, state, link, title, thumb, mark, children }: ShelfCardProps) {
+	const names = `${classes.card} ${labStyles.framed} ${state === "next" ? labStyles.next : ""}`;
+	const body = (
+		<>
 			<span className={`${classes.thumb} ${labStyles.pixel}`}>
 				{thumb}
 				{mark !== null && <span className={classes.mark}>{mark}</span>}
 			</span>
 			<span className={classes.name}>{children}</span>
-		</button>
+		</>
 	);
+	// まだ使えない間は、押せないボタンにする（リンクにすると押せてしまう）
+	const card =
+		state === "locked" ? (
+			<button
+				type="button"
+				className={names}
+				data-kind={kind}
+				data-state={state}
+				disabled
+				title={title}
+			>
+				{body}
+			</button>
+		) : (
+			<Link {...link} className={names} data-kind={kind} data-state={state} title={title}>
+				{body}
+			</Link>
+		);
 	// 主に押すもの一つにだけ、重ねを付ける
 	if (state !== "next") return card;
 	return <span className={`${classes.cardSlot} ${labStyles.layers}`}>{card}</span>;

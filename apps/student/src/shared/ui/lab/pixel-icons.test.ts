@@ -21,6 +21,7 @@ const NAMES: PixelIconName[] = [
 	"trash",
 	"alert",
 	"skip",
+	"reset",
 	"cross",
 	"qr",
 ];

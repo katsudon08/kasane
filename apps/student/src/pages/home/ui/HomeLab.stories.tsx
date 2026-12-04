@@ -2,10 +2,15 @@
  * 「ロボットの試験場」のホームの試作（UI設計の先行作業。仕様書の見た目とは別）
  * 「状態」で、一つもクリアしていない・問題の途中・全部クリアした直後・自分の迷路があるときを切り替える。サーバーは要らない
  * 自分の迷路は、チュートリアルの迷路に児童が付けたような名前を付けて仮に並べる
+ * 「モード」で自由モードの違い（名前の代わりのもどる・問題をリセットする）を見る
+ * 板（問題を飛ばす・問題をリセットするの確認）は押して開け閉めできる。サーバーにはつながないので、送っても何もしない
  */
 import { TUTORIALS } from "@kasane/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 
+import type { StudentMode } from "../../../shared/lib/student-mode";
+import { skipTargets } from "../lib/skip-targets";
 import type { LabMaze, SkipStep } from "./lab/HomeLab";
 import { HomeLab } from "./lab/HomeLab";
 
@@ -32,25 +37,59 @@ const MAZES: LabMaze[] = MAZE_NAMES.flatMap((name, index) => {
 	return tutorial === undefined ? [] : [{ mazeId: `maze-${index}`, name, data: tutorial.maze }];
 });
 
-const SKIPS = ["closed", "ask", "choose", "chooseOffline"] as const satisfies readonly SkipStep[];
+// 問題を飛ばすの、最初に開いておく段階。chooseOfflineは、最初の問題を選んで送れなかった後
+const SKIPS = ["closed", "ask", "choose", "chooseOffline"] as const;
 
 type Args = {
+	mode: StudentMode;
+	desktop: boolean;
 	state: (typeof STATES)[number];
 	skip: (typeof SKIPS)[number];
+	resetConfirm: boolean;
 	name: string;
 };
 
-function Home({ state, skip, name }: Args) {
+function Home(args: Args) {
+	// 段階を変えたら、開いておく板と選んだ問題を最初に戻す
+	const { mode, state, skip, resetConfirm } = args;
+	return <HomeScreen key={`${mode}-${state}-${skip}-${String(resetConfirm)}`} {...args} />;
+}
+
+function HomeScreen({ mode, desktop, state, skip: initialSkip, resetConfirm, name }: Args) {
+	const clearedCount = clearedCountOf(state);
+	const [skip, setSkip] = useState<SkipStep>(
+		initialSkip === "chooseOffline" ? "choose" : initialSkip,
+	);
+	const [skipFailed, setSkipFailed] = useState(initialSkip === "chooseOffline");
+	const [resetting, setResetting] = useState(resetConfirm);
 	return (
 		<HomeLab
-			name={name}
-			clearedCount={clearedCountOf(state)}
+			mode={mode}
+			name={mode === "free" ? null : name}
+			backToStart={mode === "free" && !desktop}
+			clearedCount={clearedCount}
 			mazes={state === "withMazes" ? MAZES : []}
 			loadFailed={state === "loadFailed"}
-			// 全部クリアした後は、問題を飛ばすを選んでもHomeLabが閉じたままにする
-			initialSkip={skip}
-			// 段階を変えたら、選んだ問題を最初に戻す
-			key={`${state}-${skip}`}
+			skip={{
+				step: skip,
+				pending: false,
+				failed: skipFailed,
+				initialTo: initialSkip === "chooseOffline" ? (skipTargets(clearedCount)[0] ?? null) : null,
+				// 自由モードは先生に確認する段を出さず、すぐに始める問題を選ぶ
+				onOpen: () => setSkip(mode === "free" ? "choose" : "ask"),
+				onConfirmed: () => setSkip("choose"),
+				onClose: () => setSkip("closed"),
+				onSelect: () => setSkipFailed(false),
+			}}
+			reset={
+				mode === "free" && clearedCount > 0
+					? {
+							confirming: resetting,
+							onOpen: () => setResetting(true),
+							onClose: () => setResetting(false),
+						}
+					: null
+			}
 		/>
 	);
 }
@@ -58,8 +97,21 @@ function Home({ state, skip, name }: Args) {
 const meta = {
 	title: "lab/ホーム画面",
 	component: Home,
-	args: { state: "midway", skip: "closed", name: "たろう" },
+	args: {
+		mode: "lesson",
+		desktop: false,
+		state: "midway",
+		skip: "closed",
+		resetConfirm: false,
+		name: "たろう",
+	},
 	argTypes: {
+		mode: {
+			name: "モード",
+			options: ["lesson", "free"],
+			control: { type: "inline-radio", labels: { lesson: "授業で使う", free: "自由モード" } },
+		},
+		desktop: { name: "デスクトップアプリ（自由モードのとき）", control: "boolean" },
 		state: {
 			name: "状態",
 			options: STATES,
@@ -87,7 +139,11 @@ const meta = {
 				},
 			},
 		},
-		name: { name: "名前" },
+		resetConfirm: {
+			name: "問題をリセットするの確認（自由モードで、1問以上クリアしているとき）",
+			control: "boolean",
+		},
+		name: { name: "名前（授業で使うモードのとき）" },
 	},
 	parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof Home>;
@@ -113,4 +169,16 @@ export const SkipOffline: StoryObj<typeof meta> = { args: { skip: "chooseOffline
 // 一つもクリアしていないと、2問目から先と「全部の問題を飛ばす」が並ぶ
 export const SkipOfflineNoneCleared: StoryObj<typeof meta> = {
 	args: { state: "noneCleared", skip: "chooseOffline" },
+};
+
+// 自由モード: 名前の代わりに、入口へもどる「＜」。問題を飛ばすの右に、問題をリセットする
+export const Free: StoryObj<typeof meta> = { args: { mode: "free" } };
+export const FreeResetConfirm: StoryObj<typeof meta> = {
+	args: { mode: "free", resetConfirm: true },
+};
+// デスクトップアプリには入口がないので、もどるを出さない
+export const FreeDesktop: StoryObj<typeof meta> = { args: { mode: "free", desktop: true } };
+// 一つもクリアしていないと、問題をリセットするは出さない
+export const FreeNoneCleared: StoryObj<typeof meta> = {
+	args: { mode: "free", state: "noneCleared" },
 };

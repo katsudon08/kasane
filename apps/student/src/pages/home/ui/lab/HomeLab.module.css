@@ -43,6 +43,12 @@
 	min-height: round(var(--u) * 64, 1px);
 }
 
+/* 見出しの行の右端のボタン（問題を飛ばす・自由モードの問題をリセットする）。横に並べる */
+.headActions {
+	display: flex;
+	gap: round(var(--u) * 12, 1px);
+}
+
 .sectionTitle {
 	margin: 0;
 	/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
@@ -105,6 +111,8 @@
 	color: var(--ink);
 	font: inherit;
 	text-align: left;
+	/* リンク（Link）でも、名前に下線を付けない */
+	text-decoration: none;
 	cursor: pointer;
 }
 

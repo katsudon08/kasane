@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { MazeMap } from "../../../../entities/maze";
 import type { MapRobot } from "../../../../entities/maze";
 import { MAX_REPEAT_TIMES, MIN_REPEAT_TIMES } from "../../../../features/edit-program";
-import type { CurrentCard, Cursor } from "../../../../features/edit-program";
+import type { Cursor } from "../../../../features/edit-program";
 import { pathsOf } from "../../../../shared/lib/student-mode";
 import type { StudentMode } from "../../../../shared/lib/student-mode";
 import {
@@ -35,6 +35,7 @@ import type { AfterGoal } from "../../lib/outcome";
 import type { Notice, Playback } from "../../model/play-reducer";
 import { NoticeText, OutcomeText } from "../Messages";
 import { ConsoleCards } from "./ConsoleCards";
+import type { CurrentCard } from "./ConsoleCards";
 import { ResultBanner } from "./ResultBanner";
 
 import classes from "./PlayConsole.module.css";

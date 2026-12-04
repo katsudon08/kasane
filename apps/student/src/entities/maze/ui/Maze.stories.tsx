@@ -15,10 +15,9 @@ import {
 	WALL,
 	validateMaze,
 } from "@kasane/core";
-import { Group, Stack, Text } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { LazyMazeScene } from "./maze-3d/LazyMazeScene";
+import { LazyFacilityScene } from "./facility-3d/LazyFacilityScene";
 import { MazeMap } from "./maze-map/MazeMap";
 
 const F = FLOOR;
@@ -51,19 +50,19 @@ function AllCells({ startDirection }: Args) {
 	const result = validateMaze(maze);
 
 	return (
-		<Stack gap="md" p="md">
-			{!result.ok && <Text c="red">validateMazeを通らない: {result.reason}</Text>}
-			<LazyMazeScene maze={maze} />
-			<Group gap="md" align="flex-start">
+		<div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 16 }}>
+			{!result.ok && <p style={{ color: "red" }}>validateMazeを通らない: {result.reason}</p>}
+			<LazyFacilityScene maze={maze} holeStyle="pit" />
+			<div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
 				{maze.layers.map((_, layer) => (
 					// 階は並びが変わらないので、階の番号をkeyにする
-					<Stack key={layer} gap={4} w={240}>
-						<Text>{layer + 1}階の2D</Text>
+					<div key={layer} style={{ display: "flex", flexDirection: "column", gap: 4, width: 240 }}>
+						<p style={{ margin: 0 }}>{layer + 1}階の2D</p>
 						<MazeMap maze={maze} layer={layer} />
-					</Stack>
+					</div>
 				))}
-			</Group>
-		</Stack>
+			</div>
+		</div>
 	);
 }
 

@@ -61,7 +61,7 @@ type Props = {
 	startDirection: Direction;
 	materials: FacilityMaterials;
 	holeStyle: HoleStyle;
-	// ブラックホールを選んだときの、今の見た目の材質
+	// ブラックホールを選んだときの材質
 	holeMaterials: PartMaterials;
 };
 

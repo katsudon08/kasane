@@ -1,7 +1,6 @@
-import "@mantine/core/styles.css";
+import "../src/app/styles/base.css";
 // アプリと同じフォント（BIZ UDPGothic）で描く
 import "../src/app/styles/fonts.css";
-import { MantineProvider } from "@mantine/core";
 import type { Preview } from "@storybook/react-vite";
 import {
 	RouterProvider,
@@ -24,11 +23,6 @@ const preview: Preview = {
 			});
 			return <RouterProvider router={router} />;
 		},
-		(Story) => (
-			<MantineProvider>
-				<Story />
-			</MantineProvider>
-		),
 	],
 };
 

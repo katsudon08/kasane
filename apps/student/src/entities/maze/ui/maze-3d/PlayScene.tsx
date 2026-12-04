@@ -35,7 +35,7 @@ import { RobotModel } from "./Robot";
 import { WarpEffect } from "./WarpEffect";
 import type { WarpHandle } from "./WarpEffect";
 
-import classes from "./MazeScene.module.css";
+import classes from "./PlayScene.module.css";
 
 // 動かしているstepと、そこまでの結果
 export type PlayAnimation = {

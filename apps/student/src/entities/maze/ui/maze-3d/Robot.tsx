@@ -1,16 +1,14 @@
 /*
  * ロボット（仕様書README.mdの「迷路の3D」）
- * 前身ProgPathの3Dモデルを、STARTのマスにstartDirectionの向きで立たせる
+ * 前身ProgPathの3Dモデル。置く場所と向きは、使う側（しょうさいとプレイの3D）で決める
  * モデル（robot.glb）は、ProgPathのrobot.gltf（約44MB・約77万頂点）を、gltf-transformで
  * 法線とUVを捨てて溶接→頂点の削減（比0.05・誤差0.002）→法線の付け直し→meshoptの圧縮をして軽くしたもの
  * モデルは回していないとき+x（east）を向き、ProgPathでは1マスが10の大きさだった
  */
-import type { Direction, Position } from "@kasane/core";
 import { useGLTF } from "@react-three/drei";
 import { useMemo } from "react";
 import { Box3, Vector3 } from "three";
 
-import { DIRECTION_ANGLES, cellCenter } from "../../lib/scene-layout";
 import robotUrl from "./robot.glb?url";
 
 // ProgPathの1マス（10）に対して、ロボットが1マスの7割ほどの幅になる大きさ
@@ -30,15 +28,4 @@ export function RobotModel() {
 	}, [scene]);
 
 	return <primitive object={model} />;
-}
-
-type Props = { size: number; position: Position; direction: Direction };
-
-// しょうさい画面の、スタートのマスに立って動かないロボット
-export function Robot({ size, position, direction }: Props) {
-	return (
-		<group position={cellCenter(size, position)} rotation-y={DIRECTION_ANGLES[direction]}>
-			<RobotModel />
-		</group>
-	);
 }

@@ -1,6 +1,7 @@
 /*
  * 「ロボットの試験場」の見た目で描いた迷路の3D（UI設計の先行作業の試作）
- * 置き方・カメラ・ロボットは今の迷路の3D（MazeScene）と同じで、マスの見た目と光と背景だけを変える
+ * - 階は上に重ねて描き、上の階は少し透かして下の階が見えるようにする
+ * - ロボットがスタートのマスに向きつきで立つ
  * - 明るくきれいな試験場にする（白いコンクリートと青。暗い工場にはしない）
  * - <Canvas>は一画面に一つ、frameloop="demand"、影と後処理は使わない
  */
@@ -11,9 +12,9 @@ import { Suspense, useMemo } from "react";
 import { CAMERA_FOV } from "../../lib/camera";
 import { cellPositionsByLayer } from "../../lib/layers";
 import { DIRECTION_ANGLES, cellCenter } from "../../lib/scene-layout";
-import { CameraRig } from "../maze-3d/MazeScene";
 import { SEE_THROUGH_MATERIALS, SOLID_MATERIALS } from "../maze-3d/parts";
 import { RobotModel } from "../maze-3d/Robot";
+import { CameraRig } from "./CameraRig";
 import { SEE_THROUGH_FACILITY, SOLID_FACILITY } from "./facility-parts";
 import { FacilityLayer } from "./FacilityLayer";
 import type { HoleStyle } from "./FacilityLayer";

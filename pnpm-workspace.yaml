@@ -5,8 +5,6 @@ packages:
 catalog:
   "@elysia/eden": ^1.4.10
   "@feature-sliced/steiger-plugin": ^0.8.0
-  "@mantine/core": ^9.7.0
-  "@mantine/hooks": ^9.7.0
   "@neon/config": ^1.9.2
   # 迷路の3Dのカメラ操作（OrbitControls）・カメラを向く文字と図形（Billboard）・ロボットのモデルの読み込み（useGLTF）に使う（児童用）
   "@react-three/drei": ^10.7.9

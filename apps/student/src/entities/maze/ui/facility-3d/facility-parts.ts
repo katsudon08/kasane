@@ -84,7 +84,7 @@ export const PIT_INNER_GEOMETRY = new BoxGeometry(PIT_OPENING, DECK - 0.03, PIT_
 export const PIT_RIM_GEOMETRY = flat(squareRing(1, 0.9), 0.002);
 export const PIT_HAZARD_GEOMETRY = flat(squareRing(0.9, PIT_OPENING), 0.003);
 
-// スタート: 床に塗った四角い枠。向きの矢印は今の見た目の形（START_GEOMETRY）を使う
+// スタート: 床に塗った四角い枠。向きの矢印は、ブラックホールの見た目と同じ形（START_GEOMETRY）を使う
 export const START_FRAME_GEOMETRY = flat(squareRing(0.86, 0.76), 0.004);
 
 // マスの上に浮かせる印（エレベーターの看板・充電の電池）の真ん中の高さ。壁の上にそろえて、印どうしの高さもそろえる
@@ -693,7 +693,7 @@ function createMaterials(opacity: number): FacilityMaterials {
 	};
 }
 
-// いちばん下の階と、その上に重ねて少し透かす階（今の見た目と同じ透かし方）
+// いちばん下の階と、その上に重ねて少し透かす階
 export const SOLID_FACILITY = createMaterials(1);
 export const SEE_THROUGH_FACILITY = createMaterials(0.6);
 // プレイ画面で、ロボットがいない階（透明に近づける）

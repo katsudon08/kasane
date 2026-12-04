@@ -6,7 +6,7 @@ import type { CardType, Command, Program } from "@kasane/core";
 import { useEffect, useMemo, useRef } from "react";
 
 import { CardName, cardNumbers, pathKey, programRows } from "../../../../features/edit-program";
-import type { CurrentCard, Cursor, ProgramRow } from "../../../../features/edit-program";
+import type { Cursor, ProgramRow } from "../../../../features/edit-program";
 import { LabIcon, LabNumber, labStyles } from "../../../../shared/ui/lab";
 import type { PixelIconName } from "../../../../shared/ui/lab";
 
@@ -21,6 +21,9 @@ const CARD_PIXEL_ICONS: Readonly<Record<CardType, PixelIconName>> = {
 	repeat: "repeat",
 	end: "repeat",
 };
+
+// 動かしているカード。failedは、そのカードでぶつかった・落ちたときに真
+export type CurrentCard = { path: number[]; failed: boolean };
 
 type Props = {
 	program: Program;

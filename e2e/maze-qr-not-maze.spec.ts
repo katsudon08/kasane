@@ -34,7 +34,7 @@ test("命令カードのQRを映すと、保存せず、迷路のQRコードで�
 	await expect(
 		student.getByRole("alert").filter({
 			hasText: rubyText(
-				"これは<ruby>迷路<rt>めいろ</rt></ruby>のQRコードではないよ。<ruby>友<rt>とも</rt></ruby>だちの<ruby>迷路<rt>めいろ</rt></ruby>のQRコードを<ruby>写<rt>うつ</rt></ruby>してね",
+				"これは<ruby>迷路<rt>めいろ</rt></ruby>のQRコードではないよ。<ruby>友<rt>とも</rt></ruby>だちの<ruby>迷路<rt>めいろ</rt></ruby>のQRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってね",
 			),
 		}),
 	).toBeVisible({ timeout: 15_000 });

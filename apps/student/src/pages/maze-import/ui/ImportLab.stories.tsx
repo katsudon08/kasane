@@ -18,7 +18,7 @@ const FAILURES = [
 type Args = { failure: (typeof FAILURES)[number]; loadFailed: boolean };
 
 function Import({ failure, loadFailed }: Args) {
-	return <ImportLab failure={failure} loadFailed={loadFailed} />;
+	return <ImportLab mode="lesson" failure={failure} loadFailed={loadFailed} />;
 }
 
 const meta = {

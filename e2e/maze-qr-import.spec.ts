@@ -42,7 +42,7 @@ test("友だちの迷路のQRを映すと自分の迷路として保存され、
 		await expect(
 			student.getByText(
 				rubyText(
-					"<ruby>友<rt>とも</rt></ruby>だちの<ruby>迷路<rt>めいろ</rt></ruby>のQRコードを<ruby>写<rt>うつ</rt></ruby>してね",
+					"<ruby>友<rt>とも</rt></ruby>だちの<ruby>迷路<rt>めいろ</rt></ruby>のQRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってね",
 				),
 			),
 		).toBeVisible();

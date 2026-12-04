@@ -1,12 +1,16 @@
 /*
  * 「ロボットの試験場」のめいろをもらう画面の試作（UI設計の先行作業。仕様書の見た目とは別）
- * カメラとサーバーにはつながない。失敗は外から渡す
+ * カメラとサーバーにはつながない。失敗・カメラの映像・読み込み直す動きは外から渡す（MazeImportPageがつなぐ）
  * - 上部はほかの画面と同じ（もどる・画面の名前）。その下に何をすればよいかの文、残りの高さいっぱいにカメラ
  * - 失敗（迷路のQRではない・読みこめない・送れない・カメラが使えない）は、どの画面とも同じく、画面の下の真ん中に札で出す
  * - 開いたときに読み込めなかったら、もどるだけを残して「つながらない」に差し替える
  */
+import type { ReactNode } from "react";
+
+import { pathsOf } from "../../../../shared/lib/student-mode";
+import type { StudentMode } from "../../../../shared/lib/student-mode";
 import {
-	LabBackButton,
+	LabBackLink,
 	LabCamera,
 	LabNotice,
 	LabNoticeDock,
@@ -22,12 +26,16 @@ import classes from "./ImportLab.module.css";
 export type ImportLabFailure = ImportFailure | "cameraUnavailable" | "none";
 
 type Props = {
+	mode: StudentMode;
 	failure: ImportLabFailure;
 	// 開いたときに読み込めなかった
 	loadFailed: boolean;
+	onRetry?: () => void;
+	// カメラの映像（QRを読み取る部品）。渡さないとき（Storybook）は、映像の代わりに暗い色のまま
+	camera?: ReactNode;
 };
 
-export function ImportLab({ failure, loadFailed }: Props) {
+export function ImportLab({ mode, failure, loadFailed, onRetry, camera }: Props) {
 	return (
 		<div
 			className={`${labStyles.root} ${classes.screen}`}
@@ -35,7 +43,7 @@ export function ImportLab({ failure, loadFailed }: Props) {
 			lang="ja"
 		>
 			<header className={classes.header}>
-				<LabBackButton label="ホームにもどる" />
+				<LabBackLink {...pathsOf(mode).home()} label="ホームにもどる" />
 				<LabTitle>
 					<ruby>
 						迷路<rt>めいろ</rt>
@@ -45,7 +53,7 @@ export function ImportLab({ failure, loadFailed }: Props) {
 			</header>
 
 			{loadFailed ? (
-				<LabOffline />
+				<LabOffline onRetry={onRetry} />
 			) : (
 				<>
 					<p className={classes.instruction}>
@@ -66,7 +74,7 @@ export function ImportLab({ failure, loadFailed }: Props) {
 						</ruby>
 						ってね
 					</p>
-					<LabCamera />
+					<LabCamera>{camera}</LabCamera>
 				</>
 			)}
 

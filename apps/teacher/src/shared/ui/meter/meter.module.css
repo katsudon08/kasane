@@ -1,0 +1,104 @@
+/* 数を見せる表示器（Meter） */
+
+/*
+ * 表示器（Meter）。壁の色の面に灰色の枠を付け、名前と、太字の数字と単位を、ベースラインをそろえて一行に並べる
+ * 児童のプレイ画面の「カードは○まいまで」と同じ作り。色の面にはしない
+ * 主ボタンの横に並べて使うので、主ボタンと同じ高さ（72px）に収まる大きさにする
+ * 名前は左の端、数字と単位は右の端。数字は2桁分の幅を取り、0〜99のあいだは表示器の幅も単位の位置も変わらない
+ * どれも字の高さ（大文字の高さとベースライン）だけを箱にする
+ * BIZ UDPゴシックの数字は、大文字の高さより少し上（0.035em）と、ベースラインより少し下に出る。名前と単位のかなも下に少し出るので、
+ * 上下の余白は同じにして、字の形の範囲を上下の真ん中に置く
+ */
+.meter {
+	--p: round(var(--u) * 6, 1px);
+	--frame-edge: var(--steel-3);
+	--frame-face: var(--wall);
+
+	display: flex;
+	/* 高さを決めて使うときも、一行のまとまりを上下の真ん中に置く（折り返しを許すと、行の位置をalign-contentで決められる） */
+	flex-wrap: wrap;
+	align-content: center;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: calc(var(--u) * 16);
+	box-sizing: border-box;
+	min-height: round(var(--u) * 72, 1px);
+	padding: calc(var(--u) * 14) calc(var(--u) * 24);
+	/* 枠の色と面の色はframedが付ける */
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: var(--ink);
+}
+
+.meter > * {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+.meterLabel {
+	color: var(--ink-soft);
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+}
+
+.meterReading {
+	display: flex;
+	align-items: baseline;
+	gap: calc(var(--u) * 10);
+}
+
+.meterReading > * {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+/* 数字（40px・太字）。2桁分の幅（数字1字は0.76em）を取って右にそろえる */
+.meterValue {
+	min-width: 1.52em;
+	font-size: calc(var(--u) * 40);
+	font-weight: 700;
+	text-align: right;
+}
+
+/*
+ * 数がまだ分からないときの棒（2桁分）。数字2字と同じ大きさの箱の上下の真ん中に、1字ごとに短い棒を描く
+ * BIZ UDPゴシックの数字は、幅0.76em・大文字の高さ0.765em。棒は「-」と同じ太さ（0.1em）で、幅0.5emを1字の幅の真ん中に置く
+ * 中身のない箱なので、箱の下端がベースラインになり、単位と下端がそろう
+ */
+.meterBlank {
+	--bar: linear-gradient(currentColor, currentColor);
+
+	width: 1.52em;
+	height: 0.765em;
+	background:
+		var(--bar) 0.13em 50% / 0.5em 0.1em no-repeat,
+		var(--bar) 0.89em 50% / 0.5em 0.1em no-repeat;
+	font-size: calc(var(--u) * 40);
+}
+
+.meterUnit {
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+}
+
+/* 数が増えたときに、数字を弾ませる。増えるたびに要素を作り直して動きをやり直す */
+.bump {
+	animation: bump 600ms ease-out;
+}
+
+@keyframes bump {
+	30% {
+		transform: scale(1.25) translateY(-8%);
+	}
+	60% {
+		transform: scale(0.97);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bump {
+		animation: none;
+	}
+}

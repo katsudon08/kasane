@@ -99,17 +99,24 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		await teacher.getByRole("button", { name: "授業を始める" }).click();
 
 		await expect(teacher).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/invite$/);
+		// 映した画面を児童が読むので、説明にはルビがある
 		await expect(
-			teacher.getByText("児童のタブレットのカメラで、このQRコードを読み取ってください"),
+			teacher.getByText(
+				rubyText(
+					"タブレットで、このQRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってください",
+				),
+			),
 		).toBeVisible();
 		await capture(teacher, testInfo, "02-教師-QRコードを見せる");
 		return lessonIdOf(teacher.url());
 	});
 
-	const token = await test.step("児童: ニックネームを入れて参加すると、ホームへ移る", async () => {
+	const token = await test.step("児童: 名前を入れて参加すると、ホームへ移る", async () => {
 		await student.goto(`${STUDENT_URL}/join?lesson=${lessonId}`);
 		await expect(
-			student.getByText(rubyText("ニックネームを<ruby>入<rt>い</rt></ruby>れてね")),
+			student.getByText(
+				rubyText("<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてね"),
+			),
 		).toBeVisible();
 
 		const start = named(
@@ -119,7 +126,9 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		);
 		await expect(start).toBeDisabled();
 		await student
-			.getByRole("textbox", { name: rubyName("ニックネームを<ruby>入<rt>い</rt></ruby>れてね") })
+			.getByRole("textbox", {
+				name: rubyName("<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてね"),
+			})
 			.fill(NICKNAME);
 		await capture(student, testInfo, "03-児童-授業に参加する");
 
@@ -144,8 +153,8 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 
 		await expect(teacher).toHaveURL(`${TEACHER_URL}/lessons/${lessonId}`);
 		await expect(teacher.getByText(NICKNAME)).toBeVisible();
-		await expect(teacher.getByText(`チュートリアル1/${TUTORIAL_COUNT}`)).toBeVisible();
-		await expect(teacher.getByText("まだ送っていない")).toBeVisible();
+		await expect(teacher.getByText(`Lv.1/${TUTORIAL_COUNT}`)).toBeVisible();
+		await expect(teacher.getByText("まだ動かしていない")).toBeVisible();
 		await capture(teacher, testInfo, "05-教師-進み具合");
 	});
 
@@ -158,7 +167,7 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 			named(
 				student,
 				"heading",
-				"1. <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
+				"Lv. 1 <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
 			),
 		).toBeVisible();
 		// 迷路の3D。<Canvas>は一画面に一つ
@@ -193,7 +202,7 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 	});
 
 	await test.step("教師: 児童が送ると、進み具合がすぐ変わる", async () => {
-		await expect(teacher.getByText(`チュートリアル2/${TUTORIAL_COUNT}`)).toBeVisible();
+		await expect(teacher.getByText(`Lv.2/${TUTORIAL_COUNT}`)).toBeVisible();
 	});
 
 	await test.step("チュートリアル2〜7を、APIから解答の例でクリアする", async () => {
@@ -206,7 +215,7 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 			expect(await response.json(), `チュートリアル${no}`).toMatchObject({ outcome: "goal" });
 		}
 
-		await expect(teacher.getByText("チュートリアルをすべてクリア")).toBeVisible();
+		await expect(teacher.getByText("全問クリア")).toBeVisible();
 		await capture(teacher, testInfo, "09-教師-進み具合-すべてクリア");
 	});
 
@@ -221,13 +230,20 @@ test("授業を始める→参加→チュートリアル1をクリア→迷路�
 		);
 
 		await expect(student).toHaveURL(`${STUDENT_URL}/mazes/new`);
-		await student
-			.getByRole("textbox", {
-				name: rubyName("<ruby>迷路<rt>めいろ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>"),
-			})
-			.fill(MAZE_NAME);
+		// 作り始めに大きさを選ぶ
+		await press(student.getByRole("button", { name: /5×5/ }));
 		await capture(student, testInfo, "11-児童-めいろをつくる");
 		await press(named(student, "button", "できあがり"));
+		// 名前は、できあがりのときに板で決める
+		const nameSheet = student.getByRole("dialog");
+		await nameSheet
+			.getByRole("textbox", {
+				name: rubyName(
+					"<ruby>迷路<rt>めいろ</rt></ruby>に<ruby>名前<rt>なまえ</rt></ruby>をつけてね",
+				),
+			})
+			.fill(MAZE_NAME);
+		await press(nameSheet.getByRole("button", { name: "できあがり" }));
 
 		await expect(student).toHaveURL(/\/mazes\/[0-9a-f-]{36}$/);
 		await expect(student.getByRole("heading", { name: MAZE_NAME })).toBeVisible();

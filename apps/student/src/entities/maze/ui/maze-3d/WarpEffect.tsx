@@ -4,7 +4,7 @@
  * - 消える間: 柱が濃くなり、元の床に光の輪が広がる
  * - 現れる間: 先の床に光の輪が広がり、柱が薄くなって消える
  * - その間ずっと、光の粒がらせんを描いて元の階から先の階へ進み、輪が柱にそって移る
- * 上へは赤、下へは青。値はwarpLookで求め、useFrameから呼ばれるupdateでrefに書き込む
+ * 上へは黄色、下へは青（試験場のエレベーターのボタンと同じ色）。値はwarpLookで求め、useFrameから呼ばれるupdateでrefに書き込む
  */
 import { useImperativeHandle, useRef } from "react";
 import type { Ref } from "react";

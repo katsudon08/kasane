@@ -5,10 +5,10 @@
  */
 import type { Outcome } from "@kasane/core";
 
-import type { Notice } from "../model/play-reducer";
+import type { PlayNotice } from "../model/play-reducer";
 
 // 「つくる」の間の、カードを入れられなかった・送れなかったときの文言
-export function NoticeText({ notice }: { notice: Notice }) {
+export function NoticeText({ notice }: { notice: PlayNotice }) {
 	switch (notice.kind) {
 		case "offline":
 			return (
@@ -62,21 +62,21 @@ export function NoticeText({ notice }: { notice: Notice }) {
 							<ruby>
 								多<rt>おお</rt>
 							</ruby>
-							すぎるよ。{limit}
-							<ruby>
-								個<rt>こ</rt>
-							</ruby>
-							までにしてね
+							すぎるよ。{limit}まいまでにしてね
 						</>
 					);
 				case "tooDeep":
+					/*
+					 * limitは入れ子の深さ（一番外のくりかえすを1段と数える）。「中の『くりかえす』は{limit}つまで」と書くと、
+					 * 中に{limit}回入れられるように読めてしまうので、重ねられる段の数として書く
+					 */
 					return (
 						<>
-							「くりかえす」の
+							「くりかえす」を
 							<ruby>
-								中<rt>なか</rt>
+								重<rt>かさ</rt>
 							</ruby>
-							の「くりかえす」は、{limit}つまでだよ
+							ねられるのは、{limit}つまでだよ
 						</>
 					);
 			}

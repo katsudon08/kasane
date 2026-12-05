@@ -1,0 +1,84 @@
+/* 児童画面のボタン（Button・ButtonAnchor・ButtonLink） */
+
+/*
+ * ボタン。ふつうは副ボタン（3段目）: 白い面に灰色の枠と、細字の濃い文字
+ * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける（薄い面だけの副ボタンは、押せないように見えた）
+ */
+.button {
+	--p: round(var(--u) * 5, 1px);
+	--face: #fff;
+	--edge: var(--steel-3);
+	--text: #3d4751;
+	--frame-edge: var(--edge);
+	--frame-face: var(--face);
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: round(var(--u) * 8, 1px);
+	min-height: round(var(--u) * 64, 1px);
+	padding: round(var(--u) * 6, 1px) round(var(--u) * 12, 1px);
+	/* 枠の色と面の色はframedが付ける（border-colorを上書きしないよう、太さと線の種類だけを書く） */
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: var(--text);
+	font: inherit;
+	font-size: calc(var(--u) * 20);
+	line-height: 1.2;
+	/* リンク（ButtonLink）でも、文言に下線を付けない */
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/*
+ * 文言は、ベースラインの下の使われない余白を詰める（ルビは上に乗るので、詰めないとルビ込みのまとまりが上にずれる）
+ * かなはベースラインより少し下まではみ出すので、その分だけ下を空ける
+ */
+.label {
+	display: block;
+	padding-bottom: 0.1em;
+	text-box: trim-end text alphabetic;
+}
+
+.button:active:not(:disabled) {
+	filter: brightness(0.93);
+}
+
+.button:disabled {
+	--face: #f1f3f5;
+	--edge: #f1f3f5;
+	--text: #b3bac2;
+
+	cursor: default;
+}
+
+/* 主ボタン（1段目）: 高く、太字の文字と色の面 */
+.primary {
+	gap: round(var(--u) * 12, 1px);
+	min-height: round(var(--u) * 84, 1px);
+	font-size: calc(var(--u) * 26);
+	font-weight: 700;
+}
+
+/* 色の面のボタンは、枠を面と同じ色にする */
+.button[data-tone="go"]:not(:disabled) {
+	--face: var(--green);
+	--edge: var(--green);
+	--text: #fff;
+}
+
+.button[data-tone="hold"]:not(:disabled) {
+	--face: var(--amber);
+	--edge: var(--amber);
+	--text: var(--ink);
+}
+
+.button[data-tone="instruct"]:not(:disabled) {
+	--face: var(--blue);
+	--edge: var(--blue);
+	--text: #fff;
+}
+
+.layered > .button {
+	width: 100%;
+}

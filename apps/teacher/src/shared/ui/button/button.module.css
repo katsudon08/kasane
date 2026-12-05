@@ -1,0 +1,79 @@
+/* 教師画面のボタン（Button） */
+
+/*
+ * ボタン。ふつうは副ボタン（3段目）: 白い面に灰色の枠と、細字の濃い文字
+ * 押せないボタンは、枠をなくして面と字を薄くし、副ボタンとはっきり分ける
+ */
+.button {
+	--p: round(var(--u) * 5, 1px);
+	--face: #fff;
+	--edge: var(--steel-3);
+	--text: #3d4751;
+	--frame-edge: var(--edge);
+	--frame-face: var(--face);
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(var(--u) * 8);
+	box-sizing: border-box;
+	min-height: round(var(--u) * 64, 1px);
+	padding: calc(var(--u) * 6) calc(var(--u) * 20);
+	/* 枠の色と面の色はframedが付ける（border-colorを上書きしないよう、太さと線の種類だけを書く） */
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: var(--text);
+	font: inherit;
+	font-size: calc(var(--u) * 20);
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+/*
+ * 文言は、ベースラインの下の使われない余白を詰め、字の形の中央がボタンの上下の真ん中に来るように、下だけを空ける
+ * 箱の上端はベースラインから0.98em上（字の上端0.88em＋行の高さ1.2の上の余白0.1em）。字の形の中央は0.38em上
+ * 下を0.22em空けると、箱の中央が字の形の中央にそろう（児童画面はルビをボタンに入れるので0.1em。教師画面はルビを入れない）
+ */
+.label {
+	display: block;
+	padding-bottom: 0.22em;
+	text-box: trim-end text alphabetic;
+}
+
+.button:active:not(:disabled) {
+	filter: brightness(0.93);
+}
+
+.button:disabled {
+	--face: #f1f3f5;
+	--edge: #f1f3f5;
+	--text: #b3bac2;
+
+	cursor: default;
+}
+
+/* 主ボタン（1段目）: 高く、太字の文字と色の面。教師はマウスで押すので、児童画面（84px）より低い72px */
+.primary {
+	gap: calc(var(--u) * 12);
+	min-height: round(var(--u) * 72, 1px);
+	padding-inline: calc(var(--u) * 32);
+	font-size: calc(var(--u) * 26);
+	font-weight: 700;
+}
+
+/* 色の面のボタンは、枠を面と同じ色にする */
+.button[data-tone="go"]:not(:disabled) {
+	--face: var(--green);
+	--edge: var(--green);
+	--text: #fff;
+}
+
+.button[data-tone="instruct"]:not(:disabled) {
+	--face: var(--blue);
+	--edge: var(--blue);
+	--text: #fff;
+}
+
+.layered > .button {
+	width: 100%;
+}

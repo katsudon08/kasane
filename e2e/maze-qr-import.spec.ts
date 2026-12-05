@@ -42,7 +42,7 @@ test("友だちの迷路のQRを映すと自分の迷路として保存され、
 		await expect(
 			student.getByText(
 				rubyText(
-					"<ruby>友<rt>とも</rt></ruby>だちの<ruby>迷路<rt>めいろ</rt></ruby>のQRコードを<ruby>写<rt>うつ</rt></ruby>してね",
+					"<ruby>友<rt>とも</rt></ruby>だちの<ruby>迷路<rt>めいろ</rt></ruby>のQRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってね",
 				),
 			),
 		).toBeVisible();
@@ -55,7 +55,7 @@ test("友だちの迷路のQRを映すと自分の迷路として保存され、
 		await capture(student, testInfo, "02-児童-もらった迷路のしょうさい");
 	});
 
-	await test.step("「この迷路をQRコードで見せる」で、QRと名前がモーダルに出る", async () => {
+	await test.step("「この迷路をQRコードで見せる」で、QRが板に出る", async () => {
 		await action(
 			student,
 			"この<ruby>迷路<rt>めいろ</rt></ruby>をQRコードで<ruby>見<rt>み</rt></ruby>せる",
@@ -64,12 +64,12 @@ test("友だちの迷路のQRを映すと自分の迷路として保存され、
 		await expect(
 			dialog.getByText(
 				rubyText(
-					"<ruby>友<rt>とも</rt></ruby>だちのタブレットで、このQRコードを<ruby>写<rt>うつ</rt></ruby>してもらってね",
+					"<ruby>友<rt>とも</rt></ruby>だちのタブレットで、このQRコードを<ruby>読<rt>よ</rt></ruby>み<ruby>取<rt>と</rt></ruby>ってもらってね",
 				),
 			),
 		).toBeVisible();
 		await expect(dialog.getByRole("img", { name: "迷路のQRコード" })).toBeVisible();
-		await expect(dialog.getByText(FRIEND_MAZE_NAME)).toBeVisible();
+		// QRを大きくするため、板には迷路の名前を出さない（名前はしょうさい画面の見出しにある）
 		await capture(student, testInfo, "03-児童-迷路のQRコードを見せる");
 
 		await named(student, "button", "<ruby>閉<rt>と</rt></ruby>じる").click();

@@ -1,0 +1,66 @@
+/* 開いたときに読み込めなかったときの表示（Offline・OfflineScreen） */
+
+/*
+ * 読み込めないときの画面（Offline）。残りの場所の上下左右の真ん中に、ロボット・文・主ボタンを縦に並べる
+ * 主ボタンが整数のpxの位置に来るように、並べる場所（.offlineBody）の幅と高さを偶数のpxに切り捨てる
+ * 中身の高さ（ロボット176px・文44px・主ボタン84px・間20px）も偶数のpxなので、真ん中に置いても余りが割り切れる
+ * 残りの場所の大きさは置く画面ごとに違うので、残りの場所を基準にした絶対配置の%で測る
+ * （container queryの単位は、高さを決めずにmin-heightだけを決めた画面（ホーム）で0になった）
+ */
+/*
+ * 開いたときに読み込めなかった画面（OfflineScreen）。上部（もどるだけ）と、残りの高さいっぱいの「つながらない」
+ * 外側の余白と上部は、しょうさい・プレイ画面と同じ
+ */
+.offlineScreen {
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 14, 1px);
+	height: 100dvh;
+	min-height: round(var(--u) * 640, 1px);
+	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（--odd-right・--odd-bottom） */
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
+}
+
+.offlineHeader {
+	display: flex;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+}
+
+.offline {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+}
+
+.offlineBody {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: round(var(--u) * 20, 1px);
+	width: round(down, 100%, 2px);
+	height: round(down, 100%, 2px);
+}
+
+/*
+ * ロボット。置き方は、授業がおわりました・うまく動かなかったのロボットと同じ
+ * 箱の高さは偶数のpxにする
+ * ドット絵（頭の上の「…」を含めて35マス×5px＝175px）は箱の下に置く（真ん中に置くと0.5pxずれる）
+ * ロボットの体の大きさは、ほかの画面と同じ。「…」の分だけ箱が高い
+ */
+.offlineRobot {
+	display: grid;
+	place-items: end center;
+	height: round(var(--u) * 176, 1px);
+	color: var(--ink-soft);
+}
+
+.offlineAction {
+	display: grid;
+	width: min(round(var(--u) * 360, 1px), 100%);
+}

@@ -1,0 +1,60 @@
+/* 画面の下の真ん中に出す知らせの札（Notice・NoticeDock） */
+
+/*
+ * 注意の札（めいろをつくるの置けない理由・授業に参加するの失敗などで同じ）
+ * 黄と黒の規制線の縞で縁取る（プレイ画面の失敗の帯と同じ言葉の、小さな形）。モーダルにはしない
+ */
+.noticeCard {
+	--p: round(var(--u) * 6, 1px);
+	--frame-edge: repeating-linear-gradient(
+		-45deg,
+		#f5c400 0 round(var(--u) * 10, 1px),
+		#1d2126 round(var(--u) * 10, 1px) round(var(--u) * 20, 1px)
+	);
+	--frame-face: #fffbea;
+
+	display: flex;
+	align-items: center;
+	gap: round(var(--u) * 14, 1px);
+	max-width: 100%;
+	padding: round(var(--u) * 12, 1px) round(var(--u) * 18, 1px);
+	/* 枠の色と面の色はframedが付ける */
+	border-width: max(1px, round(var(--u) * 6, 1px));
+	border-style: solid;
+}
+
+.noticeIcon {
+	--p: round(var(--u) * 4, 1px);
+
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: round(var(--u) * 44, 1px);
+	height: round(var(--u) * 44, 1px);
+	background: var(--amber);
+	color: var(--ink);
+}
+
+.noticeText {
+	margin: 0;
+	color: var(--ink);
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+/*
+ * 注意の札を出す場所（NoticeDock）。どの画面でも、画面の下の真ん中に重ねて出す
+ * 板（モーダル）を開いているときも、暗くした背景と板より上に出す（どの場面でも、何かあったら画面の下を見ればよい）
+ * 札の下のものを押せるように、場所そのものは押されない
+ */
+.noticeDock {
+	position: fixed;
+	right: round(var(--u) * 24, 1px);
+	bottom: round(var(--u) * 32, 1px);
+	left: round(var(--u) * 24, 1px);
+	z-index: 20;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}

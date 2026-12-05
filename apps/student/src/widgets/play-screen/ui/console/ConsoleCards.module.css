@@ -1,0 +1,275 @@
+/*
+ * 操作盤のカードの並び
+ * - カードは平らな白い板。左から番号・命令のアイコンの札・名前
+ * - 情報の強弱: 名前（24px・太字・黒）がいちばん強く、番号と道具（ゴミ箱・開閉）は弱く（20px・細字・灰色、面なし）
+ * - 番号・アイコンの札・名前は一つの行の中に並べ、番号と名前のベースラインをそろえる
+ *   札は、名前の字の上下の中央に札の中央が来るように下げる（vertical-align）
+ * - 差し込み位置は、空いた差し込み口（青い点線の枠）で示す
+ * - 状態は色だけでなく、枠の形とアイコンも添える
+ */
+.list {
+	--indent: round(var(--u) * 34, 1px);
+
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 8, 1px);
+	padding: round(var(--u) * 12, 1px) round(var(--u) * 12, 1px) round(var(--u) * 28, 1px);
+}
+
+.row {
+	display: flex;
+	align-items: stretch;
+}
+
+/* 字下げのレール。くりかえしの中の命令をまとめる */
+.rail {
+	flex: 0 0 var(--indent);
+	background: linear-gradient(#2b3036, #2b3036) round(var(--u) * 10, 1px) 0 /
+		round(var(--u) * 4, 1px) 100% no-repeat;
+}
+
+.card {
+	--p: round(var(--u) * 6, 1px);
+	--frame-edge: #d6dce2;
+	--frame-face: #fff;
+
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: round(var(--u) * 4, 1px);
+	min-width: 0;
+	min-height: round(var(--u) * 72, 1px);
+	padding: round(var(--u) * 4, 1px) round(var(--u) * 4, 1px) round(var(--u) * 4, 1px)
+		round(var(--u) * 8, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	border-color: var(--frame-edge);
+	background: var(--frame-face);
+}
+
+/* 読み取ったカードが、差し込み位置に飛び込む（児童画面で動かす3か所の一つ、カードを読み取ったとき） */
+.card[data-arrived="true"] {
+	animation: fly-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes fly-in {
+	from {
+		opacity: 0;
+		transform: translateX(round(var(--u) * -48, 1px)) scale(0.6);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card[data-arrived="true"] {
+		animation: none;
+	}
+}
+
+/* カードの本体。押すとその直後が差し込み位置になる */
+.body {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-width: 0;
+	min-height: round(var(--u) * 64, 1px);
+	padding: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.body:disabled {
+	cursor: default;
+}
+
+/* 番号・札・名前を並べる一つの行。名前は折り返さない（「くりかえす」が2行に割れると読みにくい） */
+.line {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+/*
+ * カードの番号。見出しと同じドット絵のフォントで描く
+ * 補足なので太字にせず、灰色のまま。名前と同じ24pxにすると、字の形の中央（ベースラインから約0.38em）が名前とそろう
+ * 24pxは1点が1.5pxだが、タブレットの画面（1pxに2画素）では1点が3画素になり、点がにじまない
+ */
+.number {
+	display: inline-block;
+	min-width: round(var(--u) * 28, 1px);
+	margin-right: round(var(--u) * 8, 1px);
+	color: #8a949e;
+	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
+	font-size: calc(var(--u) * 24);
+	font-weight: 400;
+	font-synthesis: none;
+	text-align: center;
+	vertical-align: 0;
+}
+
+/*
+ * 命令のアイコンの札。命令は青、くりかえしは黒
+ * 札は名前の字（24px）の1.7倍ほど（40px）にし、名前より目立たせない
+ * 札（高さ40px）の中央を、名前の字の中央（ベースラインから約0.38em上）にそろえる
+ * inline-blockの中にblockのアイコンだけを置くと、札のベースラインは札の下端になる（vertical-alignの基準が決まる）
+ * アイコン（24px）は、まわりの余白で札の中央に置く
+ */
+.badge {
+	--p: round(var(--u) * 4, 1px);
+
+	display: inline-block;
+	/* ピクセル絵のアイコン（18px・1マス2px）は9×9マスいっぱいに描くので、札の中の余白を広く取る（札は40px） */
+	padding: round(var(--u) * 11, 1px);
+	margin-right: round(var(--u) * 12, 1px);
+	background: #1c6dd0;
+	color: #fff;
+	vertical-align: calc(0.38em - calc(var(--u) * 20));
+}
+
+.card[data-type="repeat"] .badge {
+	background: #2b3036;
+}
+
+/* 「くりかえし終わり」は命令ではないので、低く控えめにする。点線の枠なので、ピクセルの角のかわりに角を立てる */
+.card[data-type="end"] {
+	--frame-edge: #d6dce2;
+	--frame-face: #f6f8fa;
+
+	min-height: round(var(--u) * 64, 1px);
+	border-style: dashed;
+}
+
+.card[data-type="end"] .line {
+	color: #5b6670;
+	font-size: calc(var(--u) * 20);
+	font-weight: 400;
+}
+
+/* 「くりかえし終わり」の札は32px（アイコン20px） */
+/* 「くりかえし終わり」の札は34px（余白8px） */
+.card[data-type="end"] .badge {
+	padding: round(var(--u) * 8, 1px);
+	background: #8a949e;
+	vertical-align: calc(0.38em - calc(var(--u) * 17));
+}
+
+/* 回数（押すと回数を変える）。白い面に枠、数字だけを太く大きく */
+.times {
+	--p: round(var(--u) * 4, 1px);
+	--frame-edge: #c3cbd3;
+	--frame-face: #fff;
+
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	min-width: round(var(--u) * 76, 1px);
+	min-height: round(var(--u) * 64, 1px);
+	padding: 0 round(var(--u) * 10, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: #1d2329;
+	font: inherit;
+	font-size: calc(var(--u) * 20);
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+/* 数字と「回」は、ベースラインをそろえて一つのまとまりにし、まとまりを箱の中央に置く */
+.timesInner {
+	display: flex;
+	align-items: baseline;
+	gap: round(var(--u) * 2, 1px);
+}
+
+/* 数字は字の高さだけを箱にする（ふつうの文字の箱は上下の余白が均等でなく、数字が上にずれる） */
+.timesCount {
+	display: block;
+	font-size: calc(var(--u) * 30);
+	font-weight: 700;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+.times:disabled {
+	cursor: default;
+}
+
+/* 道具（開閉・ゴミ箱）。面を付けず、灰色のアイコンだけにする */
+.tool {
+	--p: round(var(--u) * 4, 1px);
+
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: round(var(--u) * 64, 1px);
+	height: round(var(--u) * 64, 1px);
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: #8a949e;
+	cursor: pointer;
+}
+
+.tool:active:not(:disabled) {
+	background: #eef1f4;
+}
+
+.tool:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* 動かしている間の今のカード: 緑の太い縁と、▶の印 */
+.card[data-highlight="current"] {
+	--frame-edge: #137537;
+	--frame-face: #dff5e7;
+
+	box-shadow: 0 0 0 max(1px, round(var(--u) * 2, 1px)) #137537;
+}
+
+/* 止まったカード（ぶつかった・落ちた）: 赤の太い縁と、×の印 */
+.card[data-highlight="failed"] {
+	--frame-edge: #8f1d18;
+	--frame-face: #fde7e6;
+
+	box-shadow: 0 0 0 max(1px, round(var(--u) * 2, 1px)) #8f1d18;
+}
+
+/* 行の中のアイコン（画面全体のsvgはblockにしているので、ここだけ行の中に並べる） */
+/* 行の中の印（▶・×）。27pxのピクセル絵の中央を、字の形の中央にそろえる */
+.line .mark {
+	display: inline-block;
+	margin-left: round(var(--u) * 10, 1px);
+	vertical-align: calc(0.38em - calc(var(--u) * 13.5));
+}
+
+.card[data-highlight="current"] .mark {
+	color: #137537;
+}
+
+.card[data-highlight="failed"] .mark {
+	color: #8f1d18;
+}
+
+/* 差し込み位置: 空いた差し込み口。青い点線の枠と「ここに入る」 */
+.slot {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: round(var(--u) * 10, 1px);
+	min-height: round(var(--u) * 60, 1px);
+	padding: 0 round(var(--u) * 16, 1px);
+	border: max(1px, round(var(--u) * 3, 1px)) dashed #1c6dd0;
+	background: #e2eefc;
+	color: #124a8f;
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+	line-height: 1.3;
+}

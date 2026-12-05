@@ -109,6 +109,16 @@ export async function closeLesson(request: APIRequestContext, lesson: Lesson): P
 	expect(response.status()).toBe(204);
 }
 
+/*
+ * 児童画面の「次に押すボタン」は動きで目立たせてよい（README.md「見た目と操作のルール」）
+ * 動き続ける部品は、Playwrightが「止まるまで待つ」確認を通らないので、見えて押せることを確かめてから、その確認を飛ばして押す
+ */
+export async function press(target: Locator): Promise<void> {
+	await expect(target).toBeVisible();
+	await expect(target).toBeEnabled();
+	await target.click({ force: true });
+}
+
 // 授業に参加し、全問クリアしたことにしてから、ホームを開く
 export async function joinAndClearAll(
 	student: Page,
@@ -117,17 +127,21 @@ export async function joinAndClearAll(
 ): Promise<void> {
 	await student.goto(`${STUDENT_URL}/join?lesson=${lessonId}`);
 	await student
-		.getByRole("textbox", { name: rubyName("ニックネームを<ruby>入<rt>い</rt></ruby>れてね") })
+		.getByRole("textbox", {
+			name: rubyName("<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてね"),
+		})
 		.fill("えだまめ");
 	const joined = student.waitForResponse(
 		(response) =>
 			response.request().method() === "POST" && new URL(response.url()).pathname === "/students",
 	);
-	await named(
-		student,
-		"button",
-		"この<ruby>名前<rt>なまえ</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>める",
-	).click();
+	await press(
+		named(
+			student,
+			"button",
+			"この<ruby>名前<rt>なまえ</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>める",
+		),
+	);
 	const response = await joined;
 	expect(response.status()).toBe(201);
 	const token = stringField(await response.json(), "token");

@@ -28,9 +28,13 @@ export function ImportFailureText({ reason }: { reason: ImportFailure }) {
 					</ruby>
 					のQRコードを
 					<ruby>
-						写<rt>うつ</rt>
+						読<rt>よ</rt>
 					</ruby>
-					してね
+					み
+					<ruby>
+						取<rt>と</rt>
+					</ruby>
+					ってね
 				</>
 			);
 		case "brokenMaze":
@@ -66,9 +70,13 @@ export function ImportFailureText({ reason }: { reason: ImportFailure }) {
 						一度<rt>いちど</rt>
 					</ruby>
 					<ruby>
-						写<rt>うつ</rt>
+						読<rt>よ</rt>
 					</ruby>
-					してね
+					み
+					<ruby>
+						取<rt>と</rt>
+					</ruby>
+					ってね
 				</>
 			);
 	}

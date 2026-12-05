@@ -1,6 +1,7 @@
 /*
  * プレイ画面の迷路の3D（仕様書README.mdの「プレイ」「ロボットを動かす」、backend.mdの「3D（React Three Fiber）」）
- * - カメラ映像の上に重ねるので、背景は透明にする。見た目はしょうさい画面の3Dと同じで、指で回せる
+ * - カメラ映像の上に重ねるので、背景は透明にする。見た目はしょうさい画面の3D（「ロボットの試験場」のFacilityScene）と同じで、指で回せる
+ * - 穴をうめるときは光る球、テレポートのときは光の柱を出す（ユーザーの判断で、試験場の見た目でも使う）
  * - 回す中心は、ロボットが今いる階に置き続ける。ロボットがいない階は透明に近づける
  * - ロボットの動きは、stepsをuseFrameの中で補間してrefを書き換える（1フレームごとにReactのstateを更新しない）
  * - frameloop="demand"。ロボットが動いている間と、指で回している間だけ描き直す
@@ -19,15 +20,21 @@ import type { Frame } from "../../lib/robot-motion";
 import { boardAt, robotAt } from "../../lib/run-playback";
 import { LAYER_GAP, WALL_HEIGHT, cellCenter } from "../../lib/scene-layout";
 import { warpAt } from "../../lib/warp";
-import { KEY_ROTATION, KeyModel, LayerModel } from "./LayerModel";
+import {
+	FADED_FACILITY,
+	KEY_CARD_GEOMETRY,
+	KEY_CARD_HEIGHT,
+	KEY_CARD_ROTATION,
+	SOLID_FACILITY,
+} from "../facility-3d/facility-parts";
+import { FacilityLayer } from "../facility-3d/FacilityLayer";
 import { OrbEffect } from "./OrbEffect";
 import type { OrbHandle } from "./OrbEffect";
-import { FADED_MATERIALS, KEY_HEIGHT, SOLID_MATERIALS } from "./parts";
 import { RobotModel } from "./Robot";
 import { WarpEffect } from "./WarpEffect";
 import type { WarpHandle } from "./WarpEffect";
 
-import classes from "./MazeScene.module.css";
+import classes from "./PlayScene.module.css";
 
 // 動かしているstepと、そこまでの結果
 export type PlayAnimation = {
@@ -65,6 +72,8 @@ export function PlayScene({ maze, animation, preparing, onTurnEnd }: PlayScenePr
 		<div className={classes.overlay}>
 			<Canvas
 				frameloop="demand"
+				// 白いコンクリートが灰色にくすまないよう、明るさを抑える変換（トーンマッピング）をかけない（FacilitySceneと同じ）
+				flat
 				dpr={[1, 1.5]}
 				camera={{ fov: CAMERA_FOV, near: 0.1, far: 500 }}
 				aria-label="迷路の3D"
@@ -96,19 +105,21 @@ function PlayModel({ maze, animation, preparing, onTurnEnd }: PlaySceneProps) {
 
 	return (
 		<>
-			<ambientLight intensity={1.4} />
-			<directionalLight position={[6, 12, 8]} intensity={1.6} />
+			{/* 光はFacilitySceneと同じ。天井の照明で全体を明るくし、斜め上からの光で箱の面の明暗を付ける */}
+			<hemisphereLight args={["#ffffff", "#8e99a5", 1.1]} />
+			<directionalLight position={[4, 12, 7]} intensity={1.5} />
+			<directionalLight position={[-8, 5, 2]} intensity={0.3} />
 			<PlayCameraRig size={size} layerCount={maze.layers.length} focusLayer={focusLayer} />
 
 			{layers.map((positions, layer) => (
-				<LayerModel
+				<FacilityLayer
 					// 階は並びが変わらないので、階の番号をkeyにする
 					key={layer}
 					size={size}
 					layer={layer}
 					positions={positions}
 					startDirection={maze.startDirection}
-					materials={layer === focusLayer ? SOLID_MATERIALS : FADED_MATERIALS}
+					materials={layer === focusLayer ? SOLID_FACILITY : FADED_FACILITY}
 				/>
 			))}
 
@@ -142,7 +153,7 @@ type RunActorsProps = {
 	onLayer: (layer: number) => void;
 };
 
-// ロボットと、鍵が上がって消える動き・穴をうめる光る球
+// ロボットと、鍵（カードキー）が上がって消える動き・穴をうめる光る球・テレポートの光の柱
 function RunActors({
 	size,
 	maze,
@@ -195,8 +206,12 @@ function RunActors({
 				key.visible = frame.key !== null && frame.key.scale > 0;
 				if (frame.key !== null) {
 					const [x, y, z] = cellCenter(size, frame.key);
-					key.position.set(x, y + KEY_HEIGHT + frame.key.lift, z);
-					key.rotation.set(KEY_ROTATION[0], KEY_ROTATION[1] + frame.key.angle, KEY_ROTATION[2]);
+					key.position.set(x, y + KEY_CARD_HEIGHT + frame.key.lift, z);
+					key.rotation.set(
+						KEY_CARD_ROTATION[0],
+						KEY_CARD_ROTATION[1] + frame.key.angle,
+						KEY_CARD_ROTATION[2],
+					);
 					key.scale.setScalar(Math.max(frame.key.scale, 0));
 				}
 			}
@@ -260,7 +275,7 @@ function RunActors({
 				</Suspense>
 			</group>
 			<group ref={keyRef} visible={false}>
-				<KeyModel material={SOLID_MATERIALS.key} />
+				<mesh geometry={KEY_CARD_GEOMETRY} material={SOLID_FACILITY.keyCard} />
 			</group>
 			<OrbEffect ref={orbRef} />
 			<WarpEffect ref={warpRef} />

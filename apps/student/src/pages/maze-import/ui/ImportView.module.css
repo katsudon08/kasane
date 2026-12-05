@@ -1,0 +1,29 @@
+/*
+ * 「ロボットの試験場」のめいろをもらう画面
+ * 上部・カメラ・注意の札・つながらないときの画面は、ほかの画面と共通の部品（shared/ui）にある。ここには、この画面の並びだけを置く
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 14, 1px);
+	height: 100dvh;
+	min-height: round(var(--u) * 640, 1px);
+	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+}
+
+/* 何をすればよいかの文。カメラのすぐ上に置く */
+.instruction {
+	margin: 0;
+	color: var(--ink);
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+	line-height: 1.6;
+}

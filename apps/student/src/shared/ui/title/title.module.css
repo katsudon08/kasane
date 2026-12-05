@@ -1,0 +1,82 @@
+/* 画面の名前（Title） */
+
+/*
+ * 画面の名前。地の色のまま、字の大きさと太さで目立たせる
+ * 番号の札と名前は一つの行に並べ、札の中央を名前の字の形の中央にそろえる
+ * BIZ UDPGothicの字の形の中央は、かな・漢字・数字とも、ベースラインから約0.38em上にある
+ */
+.sign {
+	/* ドット絵のフォントは16pxの方眼なので、32px（1マス2px）で描く */
+	--title-size: calc(var(--u) * 32);
+
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 0 round(var(--u) * 4, 1px);
+	overflow: hidden;
+	color: var(--ink);
+	font-size: var(--title-size);
+	font-weight: 700;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+/*
+ * 番号の札（44px）。overflowを切ると、札のベースラインは札の下端になる
+ * 札の下端を、名前の字の中央（ベースラインから0.38 × 32px上）から札の高さの半分だけ下に置く
+ * 数字は、枠の内側（40px）と同じ行の高さで置く（このフォントは行の中の字の中央が0.38emの高さに来るので、数字が札の中央に来る）
+ * 札は、壁の色の面に灰色の枠と濃い字（プレイ画面の「カードは○まいまで」と同じ作り）。色の面にはしない
+ * 紺の面にしていたが、色が増えて、伝えたいことが分からなくなるのでやめた
+ */
+.signNumber {
+	--p: round(var(--u) * 4, 1px);
+	--frame-edge: var(--steel-3);
+	--frame-face: var(--wall);
+
+	display: inline-block;
+	box-sizing: border-box;
+	min-width: round(var(--u) * 44, 1px);
+	height: round(var(--u) * 44, 1px);
+	margin-right: round(var(--u) * 14, 1px);
+	padding: 0 round(var(--u) * 10, 1px);
+	overflow: hidden;
+	/* 枠の色と面の色はframedが付ける */
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: var(--ink);
+	font-size: calc(var(--u) * 28);
+	line-height: round(var(--u) * 40, 1px);
+	text-align: center;
+	vertical-align: calc(0.38 * var(--title-size) - calc(var(--u) * 22));
+}
+
+/*
+ * 札の中: 「Lv.」と番号を、ベースラインをそろえて横に並べ、札の枠の内側（40px）の上下の真ん中に置く
+ * どちらも字の高さだけを箱にするので、まとまりの高さは番号（32px）の大文字の高さ（0.787em）になる
+ * 数字ごとの右の余白の違い（「1」は広く、「4」は狭い）で形が左右に寄る分を、半分だけずらして札の真ん中に置く
+ */
+.signLevel {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	margin-top: calc((round(var(--u) * 40, 1px) - round(var(--u) * 32, 1px) * 0.787) / 2);
+	translate: calc(var(--u) * -0.5) 0;
+}
+
+.signLevel[data-digit="1"] {
+	translate: calc(var(--u) * 1.5) 0;
+}
+
+.signLevel[data-digit="4"] {
+	translate: calc(var(--u) * -0.8) 0;
+}
+
+/* 札の中の「Lv.」。番号より小さくし、番号と同じ行に置く */
+.signLevelLabel {
+	display: block;
+	margin-right: round(var(--u) * 2, 1px);
+	/* 20pxの決まりより大きく、1点が1.5px（タブレットでは3画素）になる24px */
+	font-size: calc(var(--u) * 24);
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}

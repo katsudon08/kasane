@@ -1,0 +1,355 @@
+/*
+ * 「ロボットの試験場」のめいろをつくる / 変える画面
+ * 色・ボタン・上部・確認の板は、ほかの画面と共通の部品（shared/ui）にある。ここには、この画面の並びと部品だけを置く
+ * - 情報の強弱: 画面の名前（32px）、マス目と主ボタン、道具・階・大きさ（20px・太字）、見出し（20px・灰色）
+ * - タップできる部分は64px四方以上
+ */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 14, 1px);
+	height: 100dvh;
+	min-height: round(var(--u) * 640, 1px);
+	/* 右と下は、画面の幅や高さが奇数のpxのときだけ1px足す（共通の部品の--odd-right・--odd-bottom） */
+	padding: round(var(--u) * 14, 1px) calc(round(var(--u) * 18, 1px) + var(--odd-right))
+		calc(round(var(--u) * 18, 1px) + var(--odd-bottom)) round(var(--u) * 18, 1px);
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+}
+
+/*
+ * 作り始め: 大きさを選ぶ。問いを上に、3つの見本を横に並べ、画面の真ん中に置く
+ * 見本は、1マスを42pxにそろえて描く（大きい迷路ほど見本も大きい）。いちばん大きい見本の高さをどの台にも取り、見本は台の上下の真ん中に置く
+ */
+/*
+ * 問いと見本のまとまりを、画面全体の上下の真ん中に置く
+ * 上部（もどると画面の名前）の下の場所で真ん中にすると、上部の分だけ下に寄って見えるので、
+ * 上部の高さ（上の余白14px＋上部64px＋間14px）から下の余白（18px）を引いた分を、下にも空ける
+ */
+.sizeStep {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: round(var(--u) * 28, 1px);
+	min-height: 0;
+	padding-bottom: calc(
+		round(var(--u) * 14, 1px) + round(var(--u) * 64, 1px) + round(var(--u) * 14, 1px) -
+			round(var(--u) * 18, 1px)
+	);
+}
+
+.sizeQuestion {
+	margin: 0;
+	color: var(--ink);
+	font-size: calc(var(--u) * 28);
+	font-weight: 700;
+	line-height: 1.6;
+}
+
+.sizeChoices {
+	display: flex;
+	gap: round(var(--u) * 24, 1px);
+}
+
+.sizeChoice {
+	--p: round(var(--u) * 8, 1px);
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 18, 1px);
+	width: round(var(--u) * 340, 1px);
+	padding: round(var(--u) * 24, 1px) round(var(--u) * 20, 1px) round(var(--u) * 28, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
+	border-style: solid;
+	color: var(--ink);
+	font: inherit;
+	cursor: pointer;
+}
+
+.sizeChoice:active {
+	filter: brightness(0.95);
+}
+
+.sizeStage {
+	display: grid;
+	align-items: center;
+	justify-items: center;
+	height: round(var(--u) * 300, 1px);
+}
+
+.sizeMap {
+	--map-size: calc(var(--cells) * round(var(--u) * 42, 1px));
+
+	display: block;
+}
+
+.sizeMapImage {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* できあがり: 名前を決める板の中。文を上、入力欄を下に置く */
+.nameField {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 14, 1px);
+	/* 名前は20文字まで。入力欄とボタンの幅を取り、板を広げる */
+	width: round(var(--u) * 520, 1px);
+	max-width: 100%;
+}
+
+.nameBox {
+	--p: round(var(--u) * 4, 1px);
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	width: 100%;
+	min-height: round(var(--u) * 64, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+}
+
+/* 書いている間は、縁を青にして、今ここに字が入ることを示す */
+.nameBox:focus-within {
+	--frame-edge: var(--blue);
+}
+
+.nameInput {
+	width: 100%;
+	min-width: 0;
+	padding: 0 round(var(--u) * 16, 1px);
+	border: 0;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	font-size: calc(var(--u) * 22);
+	font-weight: 700;
+	outline: none;
+}
+
+/* 左にマス目の板、右に道具の板。プレイ画面と同じく半分ずつ */
+.main {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: round(var(--u) * 18, 1px);
+	min-height: 0;
+}
+
+.board,
+.console {
+	--p: round(var(--u) * 8, 1px);
+
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 14, 1px);
+	min-height: 0;
+	padding: round(var(--u) * 16, 1px);
+	background: #fff;
+}
+
+/*
+ * 作っている迷路の3Dの見本。右の板の残りの高さをすべて使う
+ * しょうさい画面の3Dの板と同じ、明るい灰色の地
+ */
+.preview {
+	--p: round(var(--u) * 6, 1px);
+
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	background: linear-gradient(180deg, #f3f6f9 0%, #dfe6ec 65%, #cdd6de 100%);
+}
+
+.previewScene {
+	position: absolute;
+	inset: 0;
+	/* 指で回す操作を、ページのスクロールに取られないようにする */
+	touch-action: none;
+}
+
+/* 階の切り替え: 減らす（−）・1F 2F 3F・足す（＋）を一列に並べる */
+.layerControls {
+	display: flex;
+	flex-shrink: 0;
+	justify-content: center;
+	gap: round(var(--u) * 10, 1px);
+}
+
+.tabs {
+	display: flex;
+	gap: round(var(--u) * 6, 1px);
+}
+
+/* 階・道具・足す減らすのボタンは、白い面に灰色の枠（副ボタンと同じ） */
+.step,
+.tab,
+.tool {
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: round(var(--u) * 64, 1px);
+	padding: round(var(--u) * 4, 1px) round(var(--u) * 12, 1px);
+	border-width: max(1px, round(var(--u) * 2, 1px));
+	border-style: solid;
+	color: var(--ink);
+	font: inherit;
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+/* 階の切り替えの行は、押しやすいよう80pxの高さにする（足す・減らすは正方形） */
+.step {
+	--p: round(var(--u) * 5, 1px);
+
+	width: round(var(--u) * 80, 1px);
+	min-height: round(var(--u) * 80, 1px);
+	padding: 0;
+}
+
+.tab {
+	--p: round(var(--u) * 5, 1px);
+
+	width: round(var(--u) * 84, 1px);
+	min-height: round(var(--u) * 80, 1px);
+}
+
+/*
+ * 選んでいるもの。塗る道具は青の塗りつぶし、今の階は黒（字の色）の塗りつぶしにして、色で分ける
+ * （どちらも青だと、どれが塗る道具なのか一目で分からなかった）
+ * 今の階は紺にしていたが、色を増やさないため、字と同じ黒にした
+ */
+.tab[data-selected] {
+	--frame-edge: var(--ink);
+	--frame-face: var(--ink);
+
+	color: #fff;
+}
+
+.tool[data-selected] {
+	--frame-edge: var(--blue);
+	--frame-face: var(--blue);
+
+	color: #fff;
+}
+
+/* まだない階は、枠と面を薄くする（押せない） */
+.tab:disabled {
+	--frame-edge: var(--steel-2);
+	--frame-face: var(--steel-1);
+
+	color: var(--ink-faint);
+	cursor: default;
+}
+
+/* マス目を置く場所。残りの高さと幅のうち、短いほうに合わせた正方形にする */
+.gridArea {
+	display: grid;
+	flex: 1;
+	place-items: center;
+	min-height: 0;
+	container-type: size;
+}
+
+/*
+ * マス目の枠（共通の迷路の2Dの枠）。残りの高さと幅のうち、短いほうに合わせた正方形にする
+ * 枠の太さは地図の大きさに比例し、横長のタブレットで10pxになる
+ */
+.grid {
+	--map-size: min(100cqw, 100cqh);
+}
+
+.gridInner {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+.gridMap {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.gridCells {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+}
+
+.gridCell {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.gridCell:focus-visible {
+	outline: max(1px, round(var(--u) * 4, 1px)) solid var(--blue);
+	outline-offset: round(var(--u) * -4, 1px);
+}
+
+/* 道具は4つずつ2段に並べる（3Dの見本に高さを譲る）。2段の高さはそろえる */
+.palette {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
+	gap: round(var(--u) * 8, 1px);
+}
+
+/*
+ * 道具の札。絵を上、名前を下に置く（名前はどれも1行）
+ * 3Dの見本に高さを譲るため、絵は36px、上下の余白と行の高さを詰める
+ */
+.tool {
+	--p: round(var(--u) * 5, 1px);
+
+	flex-direction: column;
+	gap: round(var(--u) * 2, 1px);
+	padding: round(var(--u) * 6, 1px) round(var(--u) * 4, 1px);
+	line-height: 1.2;
+	text-align: center;
+}
+
+/* 道具の印。マス目のマスと同じ絵を、同じ四角のまま描く（角を丸めたり欠いたりしない） */
+/* ルビ込みの行の高さ（20px×1.2＋ルビ）を、どの名前にも取る */
+.toolName {
+	display: grid;
+	align-items: end;
+	min-height: round(var(--u) * 32, 1px);
+}
+
+.toolIcon {
+	display: block;
+	flex-shrink: 0;
+	width: round(var(--u) * 36, 1px);
+	height: round(var(--u) * 36, 1px);
+}
+
+.toolIcon > svg {
+	width: 100%;
+	height: 100%;
+}
+
+.save {
+	display: grid;
+}

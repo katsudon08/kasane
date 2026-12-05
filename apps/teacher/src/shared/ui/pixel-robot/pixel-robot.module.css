@@ -1,0 +1,45 @@
+/* ピクセル絵のロボット（PixelRobot）の色 */
+
+/*
+ * ロボット（PixelRobot）のマスの色。児童画面のロボットと同じ色にする
+ * 白い面は地（壁の色）やモニター（白い板）と見分けがつくよう、字の色で縁取る
+ */
+.robotLine {
+	fill: var(--ink);
+}
+
+.robotFace {
+	fill: #fff;
+}
+
+.robotRecess {
+	fill: var(--steel-3);
+}
+
+.robotScreen {
+	fill: #0d1114;
+}
+
+/* 閉じた目。光っていないことが分かるよう、暗い灰色にする */
+.robotEye {
+	fill: var(--ink-soft);
+}
+
+/* 消えた明かりと×の目。光らせず、明るい灰色にする */
+.robotLamp {
+	fill: var(--steel-3);
+}
+
+/* 開いた目。robot.glbの目と同じ水色。光らせ方（にじみ）は付けず、色だけで光っていると分かるようにする */
+.robotEyeOpen {
+	fill: #62d6f5;
+}
+
+/* ついた明かり。robot.glbと同じく、黄と白っぽい青 */
+.robotLampYellow {
+	fill: var(--amber);
+}
+
+.robotLampBlue {
+	fill: #5aa8ff;
+}

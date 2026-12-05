@@ -5,7 +5,6 @@
  * 名前の初期値は、自分の迷路の名前と重ならない「めいろ1」など（一覧を読んでから決める）
  */
 import { canCreateMaze } from "@kasane/core";
-import { Container } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { Navigate } from "@tanstack/react-router";
 
@@ -14,7 +13,7 @@ import { meQueries } from "../../../entities/student";
 import { createMaze, defaultMazeName } from "../../../features/edit-maze";
 import { StudentAccessLost } from "../../../shared/api";
 import { pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { OfflineNotice } from "../../../shared/ui/failure-message";
+import { OfflineScreen } from "../../../shared/ui/offline";
 import { MazeEditor } from "../../../widgets/maze-editor";
 
 const INITIAL_SIZE = 5;
@@ -30,11 +29,13 @@ export function MazeNewPage() {
 		return null;
 	}
 	if (me.data === undefined) {
-		return me.isError ? <Offline onRetry={() => void me.refetch()} /> : null;
+		return me.isError ? <OfflineScreen mode={mode} onRetry={() => void me.refetch()} /> : null;
 	}
 	if (!unlocked) return <Navigate {...pathsOf(mode).home()} replace />;
 	if (mazes.data === undefined) {
-		return mazes.isError ? <Offline onRetry={() => void mazes.refetch()} /> : null;
+		return mazes.isError ? (
+			<OfflineScreen mode={mode} onRetry={() => void mazes.refetch()} />
+		) : null;
 	}
 
 	return (
@@ -43,13 +44,5 @@ export function MazeNewPage() {
 			initialName={defaultMazeName(mazes.data.map(({ name }) => name))}
 			initialMaze={createMaze(INITIAL_SIZE)}
 		/>
-	);
-}
-
-function Offline({ onRetry }: { onRetry: () => void }) {
-	return (
-		<Container size="lg" py="xl">
-			<OfflineNotice onRetry={onRetry} />
-		</Container>
 	);
 }

@@ -14,7 +14,7 @@ type Props = {
 	size: number;
 	positions: Position[];
 	geometry: BufferGeometry;
-	material: Material;
+	material: Material | Material[];
 };
 
 export function Instances({ size, positions, geometry, material }: Props) {

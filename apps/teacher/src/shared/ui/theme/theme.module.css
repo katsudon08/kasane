@@ -1,0 +1,181 @@
+/*
+ * 「管制室」の教師画面の見た目の土台（色・大きさ・ピクセルの角・重ね・見出し・モニター）
+ * ボタン・表示器・札などの部品の見た目は、部品ごとのフォルダー（shared/ui/buttonなど）に置く
+ * 児童画面の「ロボットの試験場」（apps/studentのshared/ui）と同じ世界の、試験場を見守る部屋として描く
+ * - 色の役割は児童画面と同じ安全色。緑は進む（次へ）、黄は注意、青は指示（もどる・直す）、赤は止まった
+ * - KASANEらしさは、ピクセルの角と主ボタンだけの重ねで出す。児童画面と違い、入れない形との切り替えは持たない
+ * - 字はすべてBIZ UDPゴシックにする（見出しや数字もドット絵のフォントにしない）
+ * - 部屋の地は、児童画面と同じ明るい壁の色にする（紺の部屋の案は使わない）。ドットは敷かない
+ * - 管制室らしさは、2つの部品で出す。光らせる・ぼかす・ネオンの演出は使わない
+ *   - モニター: 白い面の板。映すもの（QRコード・児童の様子）を入れる
+ *   - 表示器: 壁の色の面に灰色の枠と、濃い太字の大きな数字。数えるもの（参加している児童の数）を出す
+ * - 色を増やさない。色の面を使うのは、安全色の役割があるもの（ボタン・注意）と重ねだけにする
+ *   札や表示器は、白・灰色・濃い字で描く（紺などの色の面にすると、色が増えて伝えたいことが分からなくなる）
+ * - 画面の部品は平らにする（厚みの影や沈むボタンで立体にしない）
+ * - 情報の強弱は児童画面と同じ3段階
+ *   - 1: 画面の名前（30px・太字）と主ボタン（26px・太字・色の面）
+ *   - 2: 内容（24px・太字）
+ *   - 3: 副ボタン・補足（20px・細字）
+ * - 大きさは --u（1280×720の画面での1px）を掛けて書く
+ *   --u は画面の大きさに合わせて変え、パソコン・タブレット・プロジェクターや大型テレビのどの画面にも同じ割合で映す
+ *   枠の太さ・ピクセルの角の段・重ねのずれ・ピクセル絵のアイコンは、round()で整数のpxにそろえる
+ *   1366×768や4:3の画面では --u が整数にならず、そのままだと枠や階段の縁がぼやけ、太さや段の大きさもふぞろいになる
+ */
+
+/* 画面の一番外に付けて、色の決まりを配る */
+.root {
+	--ink: #1d2329;
+	--ink-soft: #5b6670;
+	--wall: #e4e9ee;
+	--steel-1: #eef1f4;
+	--steel-2: #dde2e7;
+	--steel-3: #c3cbd3;
+	--blue: #1c6dd0;
+	--green: #1fae55;
+	--amber: #f5b014;
+	--red-edge: #8f1d18;
+	--kasane-sky: #4dabf7;
+	--kasane-deep: #1452a8;
+	/*
+	 * 1280×720の画面での1px。画面の大きさに合わせ、横と縦の、縮める割合の小さいほうにする
+	 * パソコン（1280×720〜1920×1080）・横長のタブレット（1024×768・1180×820）・大きいモニター（4Kや横長の21:9）のどれにも、同じ割合で映す
+	 */
+	--u: min(calc(100dvh / 720), calc(100vw / 1280));
+	/* ピクセルの角の1段の大きさ。部品ごとに上書きする */
+	--p: round(var(--u) * 4, 1px);
+	/* 部屋の地。児童画面と同じ壁の色にし、部品だけで管制室らしさを出す */
+	--room: var(--wall);
+	--room-text: var(--ink);
+	--room-text-soft: var(--ink-soft);
+	/* モニターの枠。灰色の枠で壁と分ける */
+	--monitor-edge: var(--steel-3);
+
+	background: var(--room);
+	color: var(--room-text);
+	font-family: "BIZ UDPGothic", sans-serif;
+	/* 日本語の文を文節の切れ目で折り返す（lang="ja"を付けた画面で効く） */
+	word-break: auto-phrase;
+}
+
+/*
+ * ピクセルの角。角を、1段の大きさ --p の2段の階段で欠く（児童画面と同じ）
+ * 形は、部品ごとに、その部品の --p で計算する
+ */
+.root,
+.root *,
+.root *::before {
+	--pixel-clip: polygon(
+		0 calc(var(--p) * 2),
+		var(--p) calc(var(--p) * 2),
+		var(--p) var(--p),
+		calc(var(--p) * 2) var(--p),
+		calc(var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) var(--p),
+		calc(100% - var(--p)) var(--p),
+		calc(100% - var(--p)) calc(var(--p) * 2),
+		100% calc(var(--p) * 2),
+		100% calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) 100%,
+		calc(var(--p) * 2) 100%,
+		calc(var(--p) * 2) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p) * 2),
+		0 calc(100% - var(--p) * 2)
+	);
+}
+
+/*
+ * ピクセルの角にする部品
+ * - pixel: 面だけの部品。角を階段で欠く
+ * - framed: 枠のある部品。枠の色の面を階段で欠き、その内側に面の色の層を同じ階段で欠いて重ねる（枠も階段に沿う）
+ *   枠の色は --frame-edge、面の色は --frame-face、枠の太さはborderの太さ
+ */
+.pixel {
+	clip-path: var(--pixel-clip);
+}
+
+.framed {
+	position: relative;
+	border-color: transparent;
+	background: var(--frame-edge);
+	clip-path: var(--pixel-clip);
+}
+
+.framed::before {
+	position: absolute;
+	inset: 0;
+	background: var(--frame-face);
+	clip-path: var(--pixel-clip);
+	content: "";
+}
+
+.framed > * {
+	position: relative;
+}
+
+/*
+ * 重ね（主に押すもの一つだけに使う）
+ * 入口の「KASANE」の文字と同じく、水色と濃い青の層を右下へずらして後ろに重ねる。影ではなく、平らな色の層
+ * ずらす幅は、包んだ部品のピクセルの角の段と同じにする（ボタンは5px）
+ */
+.layers {
+	--layer-step: round(var(--u) * 5, 1px);
+
+	display: block;
+	filter: drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-sky))
+		drop-shadow(var(--layer-step) var(--layer-step) 0 var(--kasane-deep));
+}
+
+/*
+ * 押せない間は重ねを出さない（児童画面と同じ。押せないボタンは面と字を薄くしているのに、層だけがくっきり残って目を引くため）
+ * 包む要素は残すので、押せるようになって重ねが出ても、部品の位置は動かない
+ */
+.layers:has(> :disabled) {
+	filter: none;
+}
+
+/* アイコンはblockにして、文字の下の余白を持たせない（箱の中央に置いたときにずれない） */
+.root svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+/* 画面の名前（1段目: 30px・太字）。部屋の地の上に置く */
+.title {
+	margin: 0;
+	color: var(--room-text);
+	font-size: calc(var(--u) * 30);
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+/*
+ * 画面の名前のルビ。ふつうの大きさ（0.5em）だと、「授業（じゅぎょう）」のように親文字より長いルビで、親文字の間が空いてしまう
+ * 0.4emにして、かな5文字のルビが漢字2文字の幅に収まるようにする
+ */
+.title rt {
+	font-size: 0.4em;
+}
+
+/* ボタンの中のピクセル絵のアイコン（27px）。山形は、9マスの左右2マスずつが空いているので打ち消す */
+.pixelInButton {
+	margin-inline: calc(round(var(--u) * 27, 9px) * -2 / 9);
+}
+
+/*
+ * モニター（monitor）。白い面の板に、映すものを入れる
+ * 灰色の枠で壁と分ける
+ */
+.monitor {
+	--p: round(var(--u) * 8, 1px);
+	--frame-edge: var(--monitor-edge);
+	--frame-face: #fff;
+
+	box-sizing: border-box;
+	border-width: max(1px, round(var(--u) * 3, 1px));
+	border-style: solid;
+}

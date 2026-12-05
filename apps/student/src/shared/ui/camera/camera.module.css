@@ -1,0 +1,73 @@
+/* QRを読み取るカメラ（Camera） */
+
+/*
+ * QRを読み取るカメラ（Camera。授業に参加する・めいろをもらうで同じ）
+ * 残りの高さいっぱいに広げ、角はプレイ画面のモニターと同じ大きさ
+ * 映像を渡さないとき（Storybook）は、映像の代わりに、教室を写したような暗くぼやけた色を置く
+ */
+.camera {
+	--p: round(var(--u) * 8, 1px);
+
+	position: relative;
+	flex: 1;
+	min-height: round(var(--u) * 240, 1px);
+	overflow: hidden;
+	background:
+		radial-gradient(ellipse at 30% 70%, rgb(150 132 110 / 0.55), transparent 60%),
+		radial-gradient(ellipse at 75% 30%, rgb(120 130 140 / 0.5), transparent 55%),
+		linear-gradient(160deg, #5d5a55, #3c3a37);
+}
+
+/* 映像。枠いっぱいに敷き、かぎはその上に重ねる */
+.video {
+	position: absolute;
+	inset: 0;
+}
+
+/*
+ * 読み取る場所の目安。映像の真ん中の正方形（高さの6割）の四隅に、白い太いかぎを置く
+ * かぎは、ピクセルの角と同じく丸めない
+ */
+.finder {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	height: 60%;
+	aspect-ratio: 1;
+	translate: -50% -50%;
+}
+
+.corner {
+	position: absolute;
+	width: round(var(--u) * 56, 1px);
+	height: round(var(--u) * 56, 1px);
+	border: 0 solid #fff;
+}
+
+.corner[data-at="top-left"] {
+	top: 0;
+	left: 0;
+	border-top-width: max(1px, round(var(--u) * 8, 1px));
+	border-left-width: max(1px, round(var(--u) * 8, 1px));
+}
+
+.corner[data-at="top-right"] {
+	top: 0;
+	right: 0;
+	border-top-width: max(1px, round(var(--u) * 8, 1px));
+	border-right-width: max(1px, round(var(--u) * 8, 1px));
+}
+
+.corner[data-at="bottom-left"] {
+	bottom: 0;
+	left: 0;
+	border-bottom-width: max(1px, round(var(--u) * 8, 1px));
+	border-left-width: max(1px, round(var(--u) * 8, 1px));
+}
+
+.corner[data-at="bottom-right"] {
+	right: 0;
+	bottom: 0;
+	border-right-width: max(1px, round(var(--u) * 8, 1px));
+	border-bottom-width: max(1px, round(var(--u) * 8, 1px));
+}

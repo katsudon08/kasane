@@ -1,0 +1,255 @@
+/*
+ * 「ロボットの試験場」の児童画面の見た目の土台（色・大きさ・ピクセルの角・重ね・見出しのフォント）
+ * ボタン・札・板などの部品の見た目は、部品ごとのフォルダー（shared/ui/buttonなど）に置く
+ * - 色は安全色の役割にそろえる。緑は進む（動かす・次へ）、黄は一時停止（注意）、青は指示（差し込み位置・直す）、赤は止まった
+ * - 立体に見せるのは3Dの迷路だけにし、画面の部品は平らにする（厚みや影で立体にすると、うるさく感じられた）
+ * - 情報の強弱を3段階に分け、大きさ・太さ・色の濃さをそろえて変える
+ *   - 1: 画面の名前（30px・太字）と主ボタン（26px・太字・色の面）
+ *   - 2: 内容（24px・太字・黒）
+ *   - 3: 副ボタン・番号・補足（20px・細字）。副ボタンは白い面に灰色の枠と濃い字にして、押せないボタンと見分けられるようにする
+ * - タップできる部分は64px四方以上、文字は20px以上
+ * - 大きさは --u（横長のタブレット1180×820の画面での1px）を掛けて書く
+ *   --u は画面の大きさに合わせて変え、パソコン（1280×720〜1920×1080）や4:3のタブレット（1024×768）にも、同じ割合で映す
+ *   1180×820より小さい画面では字や押す部分も小さくなる（1280×720や1024×768では0.87倍。字は17px台、押す部分は56px前後）
+ *   余白・枠の太さ・ピクセルの角の段・重ねのずれ・ピクセル絵は、round()で整数のpxにそろえる（枠や階段の縁がぼやけないように）
+ */
+
+/* 画面の一番外に付けて、色の決まりを配る */
+.root {
+	--ink: #1d2329;
+	--ink-soft: #5b6670;
+	--ink-faint: #8a949e;
+	--wall: #e4e9ee;
+	--steel-1: #eef1f4;
+	--steel-2: #dde2e7;
+	--steel-3: #c3cbd3;
+	--navy: #17305a;
+	--blue: #1c6dd0;
+	--blue-soft: #e2eefc;
+	--green: #1fae55;
+	--green-edge: #137537;
+	--green-soft: #dff5e7;
+	--amber: #f5b014;
+	--red-edge: #8f1d18;
+	--red-soft: #fde7e6;
+	--kasane-sky: #4dabf7;
+	--kasane-deep: #1452a8;
+	/*
+	 * 横長のタブレット（1180×820）の画面での1px。画面の大きさに合わせ、横と縦の、縮める割合の小さいほうにする
+	 * 16:9の画面では横が、4:3の画面では縦が余るので、並びはその向きに広げる
+	 */
+	--u: min(calc(100dvh / 820), calc(100vw / 1180));
+	/* ピクセルの角の1段の大きさ。部品ごとに上書きする */
+	--p: round(var(--u) * 4, 1px);
+	/*
+	 * 画面の幅や高さが奇数のpxのときだけ1px、偶数のときは0になる値
+	 * 画面の一番外の要素の右と下のpaddingに足すと、中身の幅と高さが偶数のpxになり、真ん中に置いた主ボタンが整数のpxの位置に来る
+	 * （小数のpxの位置に来ると、ボタンの面と重ねの層の境目に、混ざった色の1行が出る）
+	 * 横は%（画面の幅に対する割合）で、縦は100dvhで測る（paddingの%は、縦も幅に対する割合になるため）
+	 */
+	--odd-right: calc(100% - round(down, 100%, 2px));
+	--odd-bottom: calc(100dvh - round(down, 100dvh, 2px));
+
+	/* 地。8pxごとに小さなドットを敷き、ドット絵の画面の上にいるように見せる。ドットは字の読みやすさを邪魔しないよう、ごく薄くする */
+	background:
+		radial-gradient(
+				circle,
+				rgb(23 48 90 / 0.09) round(var(--u), 1px),
+				transparent calc(var(--u) * 1.4)
+			)
+			0 0 / round(var(--u) * 8, 1px) round(var(--u) * 8, 1px),
+		var(--wall);
+	color: var(--ink);
+}
+
+/*
+ * 縦の割合で伸び縮みさせる画面（ホーム）。中身を横に送る棚にしていて、横が狭くても並びが崩れない画面に付ける
+ * 4:3の画面でも、1180×820と同じ割合で画面の下の端まで使う（横の割合に合わせると、下に大きな余白が出る）
+ * 横は1024×768の幅（1180×820の画面で1093px）までにする
+ */
+.root[data-fit="height"] {
+	--u: min(calc(100dvh / 820), calc(100vw / 1024));
+}
+
+/*
+ * ピクセルの角
+ * 角を、1段の大きさ --p の2段の階段で欠く（入口の「KASANE」の文字や、立方体で組んだロボットと同じ形の言葉）
+ * 角を丸めた四角は、どのアプリにもある形で、汎用的に見えるため
+ * 形は、部品ごとに、その部品の --p で計算する（.rootで一度だけ計算すると、どの部品も.rootの --p の段になる）
+ */
+.root,
+.root *,
+.root *::before {
+	--pixel-clip: polygon(
+		0 calc(var(--p) * 2),
+		var(--p) calc(var(--p) * 2),
+		var(--p) var(--p),
+		calc(var(--p) * 2) var(--p),
+		calc(var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) 0,
+		calc(100% - var(--p) * 2) var(--p),
+		calc(100% - var(--p)) var(--p),
+		calc(100% - var(--p)) calc(var(--p) * 2),
+		100% calc(var(--p) * 2),
+		100% calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p) * 2),
+		calc(100% - var(--p)) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) calc(100% - var(--p)),
+		calc(100% - var(--p) * 2) 100%,
+		calc(var(--p) * 2) 100%,
+		calc(var(--p) * 2) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p)),
+		var(--p) calc(100% - var(--p) * 2),
+		0 calc(100% - var(--p) * 2)
+	);
+}
+
+/*
+ * ピクセルの角にする部品
+ * 画面の中の部品のCSSより強く効かせるため、.rootの中に限って書く（部品のCSSに角の丸みや面の色があっても、こちらが勝つ）
+ * - pixel: 面だけの部品。角を階段で欠く
+ * - framed: 枠のある部品。枠の色の面を階段で欠き、その内側に面の色の層を同じ階段で欠いて重ねる（枠も階段に沿う）
+ *   枠の色は --frame-edge、面の色は --frame-face、枠の太さはborderの太さ
+ */
+.root .pixel {
+	border-radius: 0;
+	clip-path: var(--pixel-clip);
+}
+
+.framed {
+	position: relative;
+	border-color: var(--frame-edge);
+	background: var(--frame-face);
+}
+
+.root .framed {
+	border-color: transparent;
+	border-radius: 0;
+	background: var(--frame-edge);
+	clip-path: var(--pixel-clip);
+}
+
+.root .framed::before {
+	position: absolute;
+	inset: 0;
+	background: var(--frame-face);
+	clip-path: var(--pixel-clip);
+	content: "";
+}
+
+.root .framed > * {
+	position: relative;
+}
+
+/*
+ * 重ね（主に押すもの一つだけに使う）
+ * 入口の「KASANE」の文字と同じく、水色と濃い青の層を右下へずらして後ろに重ねる。影ではなく、平らな色の層
+ * 包む要素に付ける（重ねる層は、包まれた部品の形をなぞる）
+ * 例外: 入口は二つのボタンをどちらも主ボタンにしないので、ボタンではなくロゴの台に重ねを付ける（StartView.module.cssの.plateLayers）
+ */
+.layers {
+	display: block;
+	align-self: stretch;
+	/*
+	 * ずらす幅は、包んだ部品のピクセルの角の段と同じにする（ボタンは5px）
+	 * 段と違う幅でずらすと、右上と左下で、層の階段が部品の階段から外れて細い切れ端が出る
+	 * 段の違う部品を包むときは、包む要素で --layer-step を決める
+	 */
+	filter: drop-shadow(
+			var(--layer-step, round(var(--u) * 5, 1px)) var(--layer-step, round(var(--u) * 5, 1px)) 0
+				var(--kasane-sky)
+		)
+		drop-shadow(
+			var(--layer-step, round(var(--u) * 5, 1px)) var(--layer-step, round(var(--u) * 5, 1px)) 0
+				var(--kasane-deep)
+		);
+}
+
+/*
+ * 押せない間は重ねを出さない（押せないボタンは面と字を薄くしているのに、層だけがくっきり残って目を引いたため）
+ * 包む要素は残すので、押せるようになって重ねが出ても、部品の位置は動かない
+ */
+.layers:has(> :disabled) {
+	filter: none;
+}
+
+/* アイコンはblockにして、文字の下の余白を持たせない（箱の中央に置いたときにずれない） */
+.root svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+/* 次に押すもの。ゆっくり拡大縮小して目立たせる（児童画面で動かす3か所の一つ） */
+.next {
+	animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+	50% {
+		transform: scale(1.03);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.next {
+		animation: none;
+	}
+}
+
+/*
+ * ピクセル絵（アイコン・ロボット・ピクセルの字）の大きさ。部品（art-size.ts）が、--u から計算した幅と高さを変数に入れる
+ * styleに直接書かずにクラスで付け、画面ごとのCSSで大きさを決め直せるようにする（入口のロボットは、絵の箱いっぱいに広げる）
+ */
+.pixelArt {
+	width: var(--art-width);
+	height: var(--art-height);
+}
+
+/*
+ * ボタンの中のピクセル絵のアイコン（27px）。再生・一時停止・山形は、9マスの左右2マスずつ（6px）が空いているので打ち消す
+ * アイコンの大きさは9pxの倍数に丸めるので（Icon）、打ち消す幅も丸めた大きさの2マス分にする
+ */
+.pixelInButton {
+	margin-inline: calc(max(9px, round(var(--u) * 27, 9px)) * -2 / 9);
+}
+
+/*
+ * 見出しの言葉。ドット絵のフォントで描く
+ * 読ませる文（結果の説明・ボタン・名前）は、読みやすさを優先してBIZ UDPGothicのまま
+ * ルビは字が小さく、ドット絵だと点がつぶれて読めないので、BIZ UDPGothicのまま
+ */
+.root .display {
+	font-family: "DotGothic16", "BIZ UDPGothic", sans-serif;
+	font-weight: 400;
+	font-synthesis: none;
+	/*
+	 * 太字のかわりに、同じ字を右へ1マス（1/16em）ずらして重ね、縦の線を2マスの太さにする
+	 * ドット絵の太字の作り方で、点の形がにじまない（見出しは本文の太字より細く見えないようにする）
+	 */
+	text-shadow: 0.0625em 0 0 currentColor;
+}
+
+.root .display rt {
+	font-family: "BIZ UDPGothic", sans-serif;
+	font-weight: 700;
+	text-shadow: none;
+}
+
+/*
+ * 迷路の2Dの枠（めいろをつくるのマス目・プレイのミニマップ・ホームの迷路の絵で同じ）
+ * 同じ地図を縮めて描くので、枠の太さ・ピクセルの角の段も、地図の大きさに比例させる
+ * 割合は、横長のタブレット（1180×820）のエディタで、枠を含めた一辺528pxに対して、太さ10px・段4px
+ * --map-size に、枠を含めた一辺の長さを渡す（%は使わない。ピクセルの角の計算で、部品自身の大きさの割合になってしまうため）
+ */
+.mapFrame {
+	--map-frame: calc(var(--map-size) * 10 / 528);
+	/* ピクセルの角の段も、地図の大きさに比例させる */
+	--p: calc(var(--map-size) * 4 / 528);
+
+	box-sizing: border-box;
+	width: var(--map-size);
+	height: var(--map-size);
+	padding: var(--map-frame);
+	background: #3d4751;
+	clip-path: var(--pixel-clip);
+}

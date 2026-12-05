@@ -1,5 +1,5 @@
 /*
- * プレイ画面の迷路の3Dを、描くときに初めて読み込む（three.jsとdreiは大きいため。LazyMazeSceneと同じ）
+ * プレイ画面の迷路の3Dを、描くときに初めて読み込む（three.jsとdreiは大きいため）
  * 読み込む間は何も描かない（後ろのカメラ映像が見えている）
  */
 import { Suspense, lazy, memo } from "react";

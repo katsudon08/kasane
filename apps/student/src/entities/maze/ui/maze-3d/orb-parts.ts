@@ -6,15 +6,37 @@
  */
 import {
 	AdditiveBlending,
+	CanvasTexture,
 	DoubleSide,
 	MeshStandardMaterial,
 	PlaneGeometry,
 	RingGeometry,
+	SRGBColorSpace,
 	SphereGeometry,
 	TorusGeometry,
 } from "three";
 
-import { SOFT_GLOW_TEXTURE } from "./parts";
+// ぼんやりした光の模様。白でぼかして描き、色は材質の発光の色で付ける
+function softGlowTexture(): CanvasTexture {
+	const size = 256;
+	const center = size / 2;
+	const canvas = document.createElement("canvas");
+	canvas.width = size;
+	canvas.height = size;
+	const context = canvas.getContext("2d");
+	if (context === null) throw new Error("2Dの描画ができない");
+	const glow = context.createRadialGradient(center, center, 0, center, center, center);
+	glow.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+	glow.addColorStop(0.4, "rgba(255, 255, 255, 0.35)");
+	glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+	context.fillStyle = glow;
+	context.fillRect(0, 0, size, size);
+	const texture = new CanvasTexture(canvas);
+	texture.colorSpace = SRGBColorSpace;
+	return texture;
+}
+
+const SOFT_GLOW_TEXTURE = softGlowTexture();
 
 // 形（大きさ1のとき）
 

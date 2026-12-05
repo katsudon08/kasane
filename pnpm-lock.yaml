@@ -422,15 +422,6 @@ importers:
       '@kasane/lib-client':
         specifier: workspace:*
         version: link:../../packages/lib-client
-      '@kasane/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-      '@mantine/core':
-        specifier: 'catalog:'
-        version: 9.7.4(@mantine/hooks@9.7.4(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mantine/hooks':
-        specifier: 'catalog:'
-        version: 9.7.4(react@19.3.1)
       '@react-three/drei':
         specifier: 'catalog:'
         version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.186.1))(@types/react@19.3.0)(@types/three@0.186.0)(immer@10.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.186.1)
@@ -516,15 +507,6 @@ importers:
       '@kasane/lib-client':
         specifier: workspace:*
         version: link:../../packages/lib-client
-      '@kasane/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-      '@mantine/core':
-        specifier: 'catalog:'
-        version: 9.7.4(@mantine/hooks@9.7.4(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mantine/hooks':
-        specifier: 'catalog:'
-        version: 9.7.4(react@19.3.1)
       '@t3-oss/env-core':
         specifier: 'catalog:'
         version: 0.13.11(typescript@7.0.2)(zod@4.6.7)
@@ -534,9 +516,6 @@ importers:
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.71.0(@types/react@19.3.0)(react@19.3.1)
       qrcode.react:
         specifier: 'catalog:'
         version: 4.2.0(react@19.3.1)

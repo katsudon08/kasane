@@ -3,17 +3,14 @@
  * カメラで友だちの迷路のQRを読み取り、すぐにPOST /me/mazesで自分の迷路として保存して、しょうさい画面へ移る
  * - 確かめる画面は挟まない（間違えてもらった迷路は、しょうさい画面から消せる）
  * - 保存を送っている間は、次の読み取りを受け付けない（同じQRで2つできないようにする）
- * - 読み取れないときは保存せず、カメラ映像の下に3秒ほど理由の文言を出す（モーダルにしない）
+ * - 読み取れないときは保存せず、画面の下の札で3秒ほど理由を出す（モーダルにしない）
  * - チュートリアルを全部クリアするまでは、ホームへ移る（サーバーも403 mazeLockedで断る）
+ * 見た目は「試験場」の画面（ImportView）。ここでは、カメラ・保存の送信・画面の移り方をつなぐ
  */
 import { canCreateMaze } from "@kasane/core";
 import type { Maze } from "@kasane/core";
-import { ActionIcon, Box, Container, Group, Stack, Title } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate, useNavigate } from "@tanstack/react-router";
-import { Scanner } from "@yudiel/react-qr-scanner";
-import type { IDetectedBarcode, IScannerStyles } from "@yudiel/react-qr-scanner";
-import { ChevronLeft } from "lucide-react";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { mazeQueries } from "../../../entities/maze";
@@ -21,31 +18,10 @@ import { meQueries } from "../../../entities/student";
 import { decodeMazeQr } from "../../../features/share-maze";
 import { StudentAccessLost } from "../../../shared/api";
 import { networkModeOf, pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
-import { FailureMessage, OfflineNotice } from "../../../shared/ui/failure-message";
+import { QrScanner } from "../../../shared/ui/qr-scanner";
 import { saveMaze } from "../../../widgets/maze-editor";
 import type { ImportFailure } from "./ImportFailureText";
-import { ImportFailureText } from "./ImportFailureText";
-
-/*
- * 部品の既定は幅・高さとも最低640pxを求め、満たせないカメラでは映像が出ないので、望ましい大きさだけを伝える
- * 背面のカメラを使う（タブレットを友だちのタブレットの画面に向ける）
- */
-const CONSTRAINTS: MediaTrackConstraints = {
-	facingMode: "environment",
-	width: { ideal: 1280 },
-	height: { ideal: 720 },
-};
-
-// QRの読み取り間隔（仕様書backend.mdの「性能」のカメラ）
-const SCAN_INTERVAL_MS = 300;
-
-// 見出しと文言の残りの高さいっぱいに映す（枠に合わせて映像の端を切る）
-const SCANNER_STYLES: IScannerStyles = {
-	container: { position: "absolute", inset: 0, width: "auto", height: "auto", aspectRatio: "auto" },
-};
-
-// とても低い画面でも、QRコードが写る大きさは残す（そのときだけ縦に送る）
-const MIN_CAMERA_HEIGHT = 240;
+import { ImportView } from "./ImportView";
 
 // 読み取れない理由を出しておく時間（モーダルにせず、しばらくしたら消す）
 const FAILURE_DURATION_MS = 3000;
@@ -58,9 +34,7 @@ export function MazeImportPage() {
 	if (me.error instanceof StudentAccessLost) return null;
 	if (me.data === undefined) {
 		return me.isError ? (
-			<Container size="lg" py="xl">
-				<OfflineNotice onRetry={() => void me.refetch()} />
-			</Container>
+			<ImportView mode={mode} failure="none" loadFailed onRetry={() => void me.refetch()} />
 		) : null;
 	}
 	if (!canCreateMaze(me.data.clearedCount)) return <Navigate {...pathsOf(mode).home()} replace />;
@@ -106,11 +80,11 @@ function MazeScanner() {
 		throwOnError: (error) => !(error instanceof StudentAccessLost),
 	});
 
-	const handleScan = ([code]: IDetectedBarcode[]) => {
+	const handleScan = (rawValue: string) => {
 		// 保存を送っている間と、保存できて移る間は、次の読み取りを受け付けない
-		if (code === undefined || save.isPending || save.data?.ok === true) return;
+		if (save.isPending || save.data?.ok === true) return;
 
-		const decoded = decodeMazeQr(code.rawValue);
+		const decoded = decodeMazeQr(rawValue);
 		if (!decoded.ok) {
 			setFailure(decoded.reason);
 			return;
@@ -120,77 +94,12 @@ function MazeScanner() {
 	};
 
 	return (
-		// 画面の縦幅に収める。カメラは見出しと文言の残りの高さを使う
-		<Container size="md" py="xl" h="100dvh">
-			<Stack gap="lg" h="100%">
-				<Group gap="sm" wrap="nowrap">
-					<ActionIcon
-						renderRoot={(props) => <Link {...paths.home()} {...props} />}
-						variant="subtle"
-						aria-label="ホームにもどる"
-					>
-						<ChevronLeft aria-hidden size={40} />
-					</ActionIcon>
-					<Title order={1}>
-						<ruby>
-							迷路<rt>めいろ</rt>
-						</ruby>
-						をもらう
-					</Title>
-				</Group>
-				<Title order={2} size="h3">
-					<ruby>
-						友<rt>とも</rt>
-					</ruby>
-					だちの
-					<ruby>
-						迷路<rt>めいろ</rt>
-					</ruby>
-					のQRコードを
-					<ruby>
-						写<rt>うつ</rt>
-					</ruby>
-					してね
-				</Title>
-				<Box pos="relative" flex={1} mih={MIN_CAMERA_HEIGHT}>
-					<Scanner
-						onScan={handleScan}
-						onError={() => setCameraUnavailable(true)}
-						formats={["qr_code"]}
-						constraints={CONSTRAINTS}
-						retryDelay={SCAN_INTERVAL_MS}
-						/*
-						 * 部品の既定のライトのボタンは小さく、名前が英語なので出さない
-						 * 狙いの枠は横幅から決まる正方形で、横長の画面では上下が切れるので出さない（映像全体で読み取る）
-						 */
-						components={{ torch: false, finder: false }}
-						sound={false}
-						styles={SCANNER_STYLES}
-					/>
-				</Box>
-				{failure !== null && (
-					<FailureMessage>
-						<ImportFailureText reason={failure} />
-					</FailureMessage>
-				)}
-				{cameraUnavailable && (
-					<FailureMessage>
-						カメラが
-						<ruby>
-							使<rt>つか</rt>
-						</ruby>
-						えません。
-						<ruby>
-							先生<rt>せんせい</rt>
-						</ruby>
-						に
-						<ruby>
-							聞<rt>き</rt>
-						</ruby>
-						いてね
-					</FailureMessage>
-				)}
-			</Stack>
-		</Container>
+		<ImportView
+			mode={mode}
+			// カメラが使えないときは読み取れないので、そちらを先に知らせる
+			failure={cameraUnavailable ? "cameraUnavailable" : (failure ?? "none")}
+			loadFailed={false}
+			camera={<QrScanner onScan={handleScan} onError={() => setCameraUnavailable(true)} />}
+		/>
 	);
 }

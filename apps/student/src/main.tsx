@@ -1,13 +1,11 @@
-import "@mantine/core/styles.css";
+import "./app/styles/base.css";
 import "./app/styles/fonts.css";
 import "./app/styles/text.css";
-import { MantineProvider } from "@mantine/core";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { theme } from "./app/theme";
 import { ErrorPage } from "./pages/error";
 import { routeTree } from "./routeTree.gen";
 import { StudentAccessLost } from "./shared/api";
@@ -61,10 +59,8 @@ declare module "@tanstack/react-router" {
 const root = createRoot(document.getElementById("root")!);
 root.render(
 	<StrictMode>
-		<MantineProvider theme={theme}>
-			<QueryClientProvider client={queryClient}>
-				<RouterProvider router={router} />
-			</QueryClientProvider>
-		</MantineProvider>
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} />
+		</QueryClientProvider>
 	</StrictMode>,
 );

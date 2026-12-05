@@ -4,10 +4,10 @@
  */
 import { Navigate } from "@tanstack/react-router";
 
-import { usePaths } from "../../../shared/lib/student-mode";
+import { pathsOf, useStudentMode } from "../../../shared/lib/student-mode";
+import { OfflineScreen } from "../../../shared/ui/offline";
 import { MazeEditor } from "../../../widgets/maze-editor";
 import { useMyMaze } from "../model/use-my-maze";
-import { Offline } from "./MazeDetailPage";
 
 type Props = {
 	// URLの$mazeIdの値
@@ -16,11 +16,11 @@ type Props = {
 
 export function MazeEditPage({ mazeId }: Props) {
 	const access = useMyMaze(mazeId);
-	const paths = usePaths();
+	const mode = useStudentMode();
 
-	if (access.kind === "home") return <Navigate {...paths.home()} replace />;
+	if (access.kind === "home") return <Navigate {...pathsOf(mode).home()} replace />;
 	if (access.kind === "hidden") return null;
-	if (access.kind === "offline") return <Offline onRetry={access.retry} />;
+	if (access.kind === "offline") return <OfflineScreen mode={mode} onRetry={access.retry} />;
 
 	const { maze } = access;
 	return (

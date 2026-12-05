@@ -128,7 +128,11 @@ async function playFreeMode(page: Page, network: Network, testInfo: TestInfo): P
 		await settle(
 			page,
 			network,
-			named(page, "heading", "1. <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう"),
+			named(
+				page,
+				"heading",
+				"Lv. 1 <ruby>前<rt>まえ</rt></ruby>に<ruby>進<rt>すす</rt></ruby>もう",
+			),
 		);
 
 		await press(
@@ -186,12 +190,18 @@ async function playFreeMode(page: Page, network: Network, testInfo: TestInfo): P
 	await test.step("新しい迷路を作って保存すると、しょうさいへ移り、読み込み直しても残っている", async () => {
 		await press(action(page, NEW_MAZE));
 		await expect(page).toHaveURL(`${STUDENT_URL}/free/mazes/new`);
-		await page
+		// 作り始めに大きさを選び、名前は、できあがりのときに板で決める
+		await press(page.getByRole("button", { name: /5×5/ }));
+		await press(named(page, "button", "できあがり"));
+		const nameSheet = page.getByRole("dialog");
+		await nameSheet
 			.getByRole("textbox", {
-				name: rubyName("<ruby>迷路<rt>めいろ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>"),
+				name: rubyName(
+					"<ruby>迷路<rt>めいろ</rt></ruby>に<ruby>名前<rt>なまえ</rt></ruby>をつけてね",
+				),
 			})
 			.fill(MAZE_NAME);
-		await press(named(page, "button", "できあがり"));
+		await press(nameSheet.getByRole("button", { name: "できあがり" }));
 
 		await expect(page).toHaveURL(/\/free\/mazes\/[0-9a-f-]{36}$/);
 		await expect(page.getByRole("heading", { name: MAZE_NAME })).toBeVisible();

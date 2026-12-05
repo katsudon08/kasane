@@ -1,0 +1,324 @@
+/*
+ * 「管制室」の進み具合
+ * 部屋の地・ボタン・注意の札・モニターは、教師画面の共通の部品（shared/ui）にある。ここには、この画面の並びと、この画面だけの部品を置く
+ * 上から、見出しの行・児童ごとのモニターの並び
+ * 1280×720の画面で描き、--u（共通の部品で、画面の大きさから決める）で画面の大きさに合わせる
+ * - パソコン・横長のタブレット・大きいモニターのどれにも同じ割合で映すので、一行に並ぶモニターの数は画面の横縦の比で決まる
+ *   16:9や、それより横の狭い画面（4:3・16:10）では4枚、横長の21:9の画面では6枚
+ * - 児童が多いときは、画面ごと縦に送る（縦は画面からはみ出してよい）
+ * - 余白と部品の大きさは整数のpxにそろえる（--u が整数にならない画面で、枠や階段の縁がぼやけないように）
+ */
+.screen {
+	--green-edge: #137537;
+
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 20, 1px);
+	box-sizing: border-box;
+	min-height: 100dvh;
+	/* 下は、注意の札（画面の下に重ねて出す）が最後の行のモニターに重ならない分だけ空ける */
+	padding: round(var(--u) * 20, 1px) round(var(--u) * 24, 1px) round(var(--u) * 128, 1px);
+}
+
+/* 見出しの行。画面の名前は左、ボタンは右の端 */
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: round(var(--u) * 24, 1px);
+}
+
+.headerActions {
+	display: flex;
+	flex-shrink: 0;
+	gap: round(var(--u) * 12, 1px);
+}
+
+/* 授業を終えるは、もどせない操作なので、ほかのボタンから少し離す */
+.endButton {
+	margin-left: round(var(--u) * 16, 1px);
+}
+
+/* 児童ごとのモニターの並び。参加した順に、左上から右へ並べる（並びを変えないので、同じ児童はいつも同じ場所にいる） */
+.students {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(round(var(--u) * 256, 1px), 1fr));
+	gap: round(var(--u) * 16, 1px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/*
+ * 児童1人分のモニター。名前（上）・レベル（中）・今の問題の結果（下）
+ * レベルと結果はモニターの下に寄せ、名前が2行になっても、横に並んだモニターどうしで位置がそろうようにする
+ * 内側の余白は、文字が枠に詰まって見えないよう広めにとる（上下22px・左右24px、行の間18px）
+ */
+.student {
+	display: flex;
+	flex-direction: column;
+	gap: round(var(--u) * 18, 1px);
+	box-sizing: border-box;
+	height: 100%;
+	padding: round(var(--u) * 22, 1px) round(var(--u) * 24, 1px);
+	color: var(--ink);
+}
+
+/*
+ * 名前（2段目）。児童が入れた20字までの名前でも、モニターからはみ出さないよう折り返す
+ * 名前は文ではないので、文節の切れ目で折り返さず（「ながいなが／いなまえの」のように切れる）、行いっぱいまで詰める
+ */
+.name {
+	min-width: 0;
+	margin: 0;
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+	line-height: 1.3;
+	word-break: normal;
+	overflow-wrap: anywhere;
+	text-wrap: wrap;
+}
+
+/*
+ * レベルの行。「Lv.」・今のレベル・「/全体の数」を、ベースラインをそろえて一行に並べる（例: Lv.4/7）
+ * 教師が自分で見るときも、大きいモニターに映すときも、ぱっと見で今どこにいるかが分かるよう、今のレベルを一番大きく（48px）する
+ * 全体の数は、どこまであるかが分かれば足りるので、小さく薄くする
+ * どれも字の高さ（大文字の高さとベースライン）だけを箱にし、行の高さを今のレベルの大文字の高さ（0.765em）にする
+ */
+.progress {
+	display: flex;
+	align-items: flex-end;
+	gap: calc(var(--u) * 2);
+	height: calc(var(--u) * 48 * 0.765);
+	margin: auto 0 0;
+	/* 字の色（黒）。紺にしていたが、色を増やさないためやめた */
+	color: var(--ink);
+	font-weight: 700;
+}
+
+.progress > * {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+.levelLabel {
+	font-size: calc(var(--u) * 20);
+}
+
+.levelNumber {
+	font-size: calc(var(--u) * 48);
+}
+
+.levelTotal {
+	margin-left: calc(var(--u) * 2);
+	color: var(--ink-soft);
+	font-size: calc(var(--u) * 24);
+}
+
+/* 全問クリア。星と文言を、レベルの行と同じ高さの行の上下の真ん中に置く */
+.progress[data-all-cleared="true"] {
+	align-items: center;
+	gap: calc(var(--u) * 8);
+	color: var(--ink);
+}
+
+.progress[data-all-cleared="true"] > * {
+	text-box: none;
+}
+
+.allClearedLabel {
+	font-size: calc(var(--u) * 24);
+	line-height: 1.3;
+}
+
+.allClearedStar {
+	color: var(--amber);
+}
+
+/*
+ * 今の問題の結果。面は塗らず、字（と印）の色だけを変える
+ * 色だけで伝えず、印の形も変える（成功はチェック・失敗は×）。まだ動かしていないは印を付けず、薄い細字にする
+ */
+.result {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--u) * 8);
+	margin: 0;
+	font-size: calc(var(--u) * 20);
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.result[data-result="failed"] {
+	color: var(--red-edge);
+}
+
+.result[data-result="succeeded"] {
+	color: var(--green-edge);
+}
+
+.result[data-result="notSent"] {
+	color: var(--ink-soft);
+	font-weight: 400;
+}
+
+/*
+ * 文言は、行の高さのまま印の横の真ん中に置く
+ * BIZ UDPGothicは字の箱が上0.88em・下0.12emで、行の真ん中に置いた字は、形の真ん中も行の真ん中に来る
+ * （ルビがないので、児童画面のボタンのように下の余白を詰めると、字が下にずれる）
+ */
+.resultLabel {
+	display: block;
+}
+
+/*
+ * 読み込み中のスケルトン。本物のカードと同じ枠と高さで、名前・レベル・結果の場所を灰色の形で示す
+ * 人数はまだ分からないので、1行分だけ見せる（2行目からは行の高さを0にして隠す）
+ * 光が流れる動きは付けない（光る演出は使わない決まり）
+ */
+.skeletons {
+	grid-template-rows: auto;
+	grid-auto-rows: 0;
+	row-gap: 0;
+	overflow: hidden;
+}
+
+/* 灰色の形は、本物の行と同じ高さの箱の中に、上下の余白を空けて描く（カードの高さが本物とそろう） */
+.skeletonName,
+.skeletonLevel,
+.skeletonResult {
+	display: block;
+	box-sizing: border-box;
+	background: var(--steel-2);
+	background-clip: content-box;
+}
+
+/* 名前（24px・行の高さ1.3） */
+.skeletonName {
+	width: 45%;
+	height: calc(var(--u) * 24 * 1.3);
+	padding-block: calc(var(--u) * 5);
+}
+
+/* レベル（今のレベルの数字48pxの大文字の高さ）。本物と同じく、カードの下に寄せる */
+.skeletonLevel {
+	width: calc(var(--u) * 112);
+	height: calc(var(--u) * 48 * 0.765);
+	margin-top: auto;
+}
+
+/* 結果（20px・行の高さ1.3） */
+.skeletonResult {
+	width: 60%;
+	height: calc(var(--u) * 20 * 1.3);
+	padding-block: calc(var(--u) * 4);
+}
+
+/* 児童がまだいないときに、モニターの並びの代わりに出す板 */
+.waiting {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 12, 1px);
+	box-sizing: border-box;
+	padding: round(var(--u) * 48, 1px) round(var(--u) * 32, 1px);
+	color: var(--ink);
+	text-align: center;
+}
+
+/*
+ * 板の上のロボット（31マス×3px）を置く場所。題との間を、題と文の間より少し広げる（ホームの板と同じ）
+ * 板の幅は画面の幅で決まり、奇数のpxのときに真ん中に置くと、ロボットが0.5pxずれて段がにじむ
+ * 置く場所の幅を偶数のpxに切り捨てて板の左に寄せ、その真ん中に置く（ロボットの幅は90pxなので、整数のpxの位置に来る）
+ */
+.waitingRobot {
+	display: flex;
+	flex-shrink: 0;
+	align-self: flex-start;
+	justify-content: center;
+	width: round(down, 100%, 2px);
+	margin-bottom: round(var(--u) * 4, 1px);
+}
+
+.waitingTitle {
+	margin: 0;
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.waitingText {
+	max-width: 34em;
+	margin: 0;
+	color: var(--ink-soft);
+	font-size: calc(var(--u) * 20);
+	line-height: 1.7;
+}
+
+/*
+ * もどせない操作の前の確認の板
+ * 後ろを暗くして、真ん中にピクセルの角の白い板を出す。赤い縁と、頭の上に「！」を出したロボットで、もどせないことを示す
+ * 板は、位置を整数のpxにそろえる（中の主ボタンの面と重ねの境目がぼやけないように）
+ * 板の高さは文の行の数で変わるので、上の余白を計算せず、置く場所と板の幅と高さを偶数のpxにして真ん中に置く
+ * 画面の幅や高さが奇数のpxのときは、置く場所の右や下を1px空けて偶数のpxにする
+ */
+.sheetBackdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	padding: 0 calc(100% - round(down, 100%, 2px)) calc(100dvh - round(down, 100dvh, 2px)) 0;
+	background: rgb(13 20 28 / 0.55);
+}
+
+.sheet {
+	--p: round(var(--u) * 8, 1px);
+	--frame-edge: var(--red-edge);
+	--frame-face: #fff;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 20, 1px);
+	box-sizing: border-box;
+	/* 幅と高さを偶数のpxにする。高さは中身で決まるので切り上げる（calc-size()を使えないブラウザーでは、中身の高さのまま） */
+	width: round(down, min(var(--u) * 640, 100vw - round(var(--u) * 48, 1px)), 2px);
+	height: calc-size(auto, round(up, size, 2px));
+	padding: round(var(--u) * 28, 1px) round(var(--u) * 36, 1px) round(var(--u) * 32, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
+	border-style: solid;
+	color: var(--ink);
+}
+
+/* 問い（1段目の大きさ）と、押すとどうなるかの説明（3段目） */
+.sheetTitle {
+	margin: 0;
+	font-size: calc(var(--u) * 26);
+	font-weight: 700;
+	/* 1.4倍（36.4px）だと、下に並べる部品の位置が整数のpxにならないので、整数のpxにする */
+	line-height: round(var(--u) * 36, 1px);
+	text-align: center;
+}
+
+.sheetMessage {
+	margin: 0;
+	font-size: calc(var(--u) * 20);
+	line-height: 1.7;
+	text-align: center;
+}
+
+/* 2つのボタンは同じ幅で横に並べる。もどせない側は左の副ボタン、安全な側は右の主ボタン */
+.sheetButtons {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	gap: round(var(--u) * 16, 1px);
+	width: 100%;
+	margin-top: round(var(--u) * 4, 1px);
+}
+
+.sheetButton {
+	width: 100%;
+}

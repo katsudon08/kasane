@@ -1,0 +1,13 @@
+/* 箱の中に置く数字（DisplayNumber） */
+
+/*
+ * ドット絵のフォントの数字（DisplayNumberが付ける）
+ * 上下: 字の高さ（大文字の高さとベースライン）だけを箱にし、数字の形がベースラインより下へ出る分（0.028em）の半分だけ上げる
+ * 左右: このフォントの数字は左右の余白が同じ。太字にするために右へ1マス（1/16em）ずらして重ねた分の半分だけ左へずらす
+ */
+.dotDigits {
+	display: block;
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+	translate: -0.03125em -0.014em;
+}

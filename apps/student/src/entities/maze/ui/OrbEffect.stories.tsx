@@ -6,9 +6,15 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useLayoutEffect, useRef } from "react";
 
+import {
+	DECK_GEOMETRY,
+	PIT_HAZARD_GEOMETRY,
+	PIT_INNER_GEOMETRY,
+	PIT_RIM_GEOMETRY,
+	SOLID_FACILITY,
+} from "./facility-3d/facility-parts";
 import { OrbEffect } from "./maze-3d/OrbEffect";
 import type { OrbHandle } from "./maze-3d/OrbEffect";
-import { HOLE_GEOMETRY, HOLE_GLOW_GEOMETRY, SOLID_MATERIALS, TILE_GEOMETRY } from "./maze-3d/parts";
 
 type Props = { progress: number; loop: boolean };
 
@@ -34,9 +40,11 @@ function Scene({ progress, loop }: Props) {
 		<>
 			<ambientLight intensity={1.4} />
 			<directionalLight position={[6, 12, 8]} intensity={1.6} />
-			<mesh geometry={TILE_GEOMETRY} material={SOLID_MATERIALS.tile} />
-			<mesh geometry={HOLE_GEOMETRY} material={SOLID_MATERIALS.hole} />
-			<mesh geometry={HOLE_GLOW_GEOMETRY} material={SOLID_MATERIALS.holeGlow} />
+			{/* 落とし穴のマス（試験場の階と同じ形） */}
+			<mesh geometry={DECK_GEOMETRY} material={SOLID_FACILITY.pitShell} />
+			<mesh geometry={PIT_INNER_GEOMETRY} material={SOLID_FACILITY.pitInner} />
+			<mesh geometry={PIT_RIM_GEOMETRY} material={SOLID_FACILITY.pitRim} />
+			<mesh geometry={PIT_HAZARD_GEOMETRY} material={SOLID_FACILITY.pitHazard} />
 			<OrbEffect ref={orb} />
 		</>
 	);

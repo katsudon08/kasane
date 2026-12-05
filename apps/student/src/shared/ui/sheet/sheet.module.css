@@ -1,0 +1,76 @@
+/* 画面の上に出す板と確認（Sheet・Confirm） */
+
+/*
+ * 画面の上に出す板（QRコード・確認。しょうさい画面とめいろをつくる画面で同じ）
+ * 後ろを暗くして、真ん中にピクセルの角の白い板を出す
+ * toneで縁と印の色を決める。danger（赤・もどせない）、caution（黄・注意）
+ * 板の中の主ボタンが整数のpxの位置に来るように、置く場所と板の幅・高さを偶数のpxにする
+ * （小数のpxの位置に来ると、ボタンの面と重ねの層の境目に、混ざった色の1行が出る）
+ * - 置く場所: 画面の幅や高さが奇数のpxのときだけ、右と下を1px空ける
+ *   横のpaddingの%は置く場所の幅に対する割合。縦の%も幅に対する割合になるので、縦は100dvhで測る
+ * - 板: 幅と高さを、中身で決まる大きさから偶数のpxに切り上げる（余った1pxは右と下に入る）
+ *   板の中の部品の高さも整数のpxにそろえる（文の行の高さはpxで決める。.sheetMessage）
+ */
+.sheetBackdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	padding: 0 calc(100% - round(down, 100%, 2px)) calc(100dvh - round(down, 100dvh, 2px)) 0;
+	background: rgb(13 20 28 / 0.55);
+}
+
+.sheet {
+	--p: round(var(--u) * 8, 1px);
+	--frame-edge: var(--steel-3);
+	--frame-face: #fff;
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: round(var(--u) * 20, 1px);
+	width: calc-size(fit-content, round(up, size, 2px));
+	height: calc-size(auto, round(up, size, 2px));
+	/* 文言（24px・25字ほど）が1行に収まる幅 */
+	max-width: round(down, min(round(var(--u) * 720, 1px), 100vw - round(var(--u) * 48, 1px)), 2px);
+	padding: round(var(--u) * 28, 1px) round(var(--u) * 36, 1px) round(var(--u) * 32, 1px);
+	border-width: max(1px, round(var(--u) * 3, 1px));
+	border-style: solid;
+}
+
+/* 選ぶもの（「Lv.6 かぎを取ってゴールしよう」の形）を2列に並べられる幅 */
+.sheet[data-wide] {
+	max-width: round(down, min(round(var(--u) * 880, 1px), 100vw - round(var(--u) * 48, 1px)), 2px);
+}
+
+.sheet[data-tone="danger"] {
+	--frame-edge: var(--red-edge);
+}
+
+.sheet[data-tone="caution"] {
+	--frame-edge: var(--amber);
+}
+
+/*
+ * 板と読み込めないときの文（2段目: 24px・太字）
+ * 行の高さはpxで決める。40pxなら、ルビのある行は44px（ルビが4pxはみ出す）、ない行は40pxで、何行でも高さが偶数のpxになる
+ * 倍率（1.6）だと38.4pxの行にルビがはみ出して43.391pxになり、下に並べた主ボタンが小数のpxの位置に来た
+ */
+.sheetMessage {
+	margin: 0;
+	color: var(--ink);
+	font-size: calc(var(--u) * 24);
+	font-weight: 700;
+	line-height: round(var(--u) * 40, 1px);
+	text-align: center;
+}
+
+/* 確認の2つのボタンは、同じ幅で横に並べる */
+.sheetButtons {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	gap: round(var(--u) * 16, 1px);
+	width: 100%;
+}

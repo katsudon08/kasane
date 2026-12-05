@@ -1,0 +1,49 @@
+/* ピクセル絵のロボット（PixelRobot）の色 */
+
+/*
+ * ロボットのドット絵（PixelRobot。授業がおわりましたの印・入口のヒーローエリア）の色
+ * 白い面と字の色の縁に、画面と段だけ灰色を足す（色の面は増やさない）
+ */
+.robotLine {
+	fill: var(--ink);
+}
+
+.robotFace {
+	fill: #fff;
+}
+
+.robotRecess {
+	fill: var(--steel-3);
+}
+
+.robotScreen {
+	fill: #0d1114;
+}
+
+/* 閉じた目と消えた明かり。光っていないことが分かるよう、暗い灰色にする */
+.robotEye {
+	fill: var(--ink-soft);
+}
+
+.robotLamp {
+	fill: var(--steel-3);
+}
+
+/* 開いた目。robot.glbの目と同じ水色。光らせ方（にじみ）は付けず、色だけで光っていると分かるようにする */
+.robotEyeOpen {
+	fill: #62d6f5;
+}
+
+/* ついた明かり。robot.glbと同じく、黄と白っぽい青 */
+.robotLampYellow {
+	fill: var(--amber);
+}
+
+.robotLampBlue {
+	fill: #5aa8ff;
+}
+
+/* キャタピラの板。縁（字の色）と車輪（灰色）の間を、暗い灰色で埋める */
+.robotTread {
+	fill: var(--ink-soft);
+}

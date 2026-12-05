@@ -13,6 +13,10 @@ const config: StorybookConfig = {
 			title: "Teacher",
 			url: "http://localhost:6007",
 		},
+		ui: {
+			title: "UI",
+			url: "http://localhost:6008",
+		},
 	},
 };
 

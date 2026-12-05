@@ -1,0 +1,5 @@
+{
+	// このtsconfigでは何もチェックせず、tsc -bでreferencesからappとnodeのtsconfigをたどって型チェックを行う
+	"files": [],
+	"references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}

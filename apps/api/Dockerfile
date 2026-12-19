@@ -15,7 +15,7 @@ COPY apps/api apps/api
 COPY packages/core packages/core
 
 # 動かす。pnpmのnode_modulesは相対のシンボリックリンクなので、/appごと写せばそのまま動く
-FROM oven/bun:1.4.2-slim
+FROM oven/bun:1.4.5-slim
 ENV NODE_ENV=production
 COPY --from=deps /app /app
 WORKDIR /app/apps/api
